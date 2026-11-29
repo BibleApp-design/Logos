@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>اللوغوس</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1B2A4A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="اللوغوس">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
 <style id="st0">
 :root{--bg:#F1F4FA;--card:#fff;--ink:#1B2A4A;--muted:#5B6782;--gold:#B8892B;--line:#DCE3F0;--nav:#1B2A4A;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
@@ -130,7 +137,7 @@ var B="https://www.gstatic.com/firebasejs/10.14.1/";
 var A=await import(B+"firebase-app.js"),F=await import(B+"firebase-firestore.js"),Au=await import(B+"firebase-auth.js");
 var app=A.initializeApp({apiKey:"AIzaSyDzR4rua9UQgYMTPBfLArx5U17OI1xuF14",authDomain:"bibleapp-b9c3e.firebaseapp.com",projectId:"bibleapp-b9c3e",storageBucket:"bibleapp-b9c3e.firebasestorage.app",messagingSenderId:"851404789573",appId:"1:851404789573:web:49f01f86afe027ea79d02c"});
 var auth=Au.getAuth(app);auth.languageCode="ar";
-var db=F.initializeFirestore(app,{ignoreUndefinedProperties:true});
+var db;try{db=F.initializeFirestore(app,{ignoreUndefinedProperties:true,localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(_){db=F.initializeFirestore(app,{ignoreUndefinedProperties:true})}
 var cid=function(x){return String(x).replace(/\//g,"_")};
 var toE=function(e){return e.indexOf("@")>-1?e:e+"@phone.logos.app"};
 var pr=function(){var u=auth.currentUser;return u?F.doc(db,"profiles",u.uid):null};
@@ -653,5 +660,6 @@ new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==="characterD
 fx(document.body);
 })();
 </script>
+<script>if("serviceWorker"in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
 </body>
 </html>
