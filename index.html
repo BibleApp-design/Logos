@@ -766,7 +766,7 @@ st.textContent='.dvh{display:flex;justify-content:space-between;align-items:cent
 document.head.appendChild(st);
 document.addEventListener("input",function(e){var x=e.target;if(x&&x.id==="dv_q"){DVQ=x.value;var u=document.getElementById("dv_ul");if(u)u.innerHTML=userRows(DVQ)}});
 /* 4) فيديوهات ريلز بالمشاركة بين كل المستخدمين */
-function vlist(){return PUB.filter(function(p){return p.k==="v"}).concat(VV).sort(function(a,b){return b.ts-a.ts})}
+function vlist(){var d=isDev();return PUB.filter(function(p){return p.k==="v"}).concat(VV).filter(function(p){return d||!p.pv}).sort(function(a,b){return b.ts-a.ts})}
 function swp(l,id,d,ok,sv2){var i=-1;l.forEach(function(x,n){if(x.id===id)i=n});var j=i+d;if(i<0||j<0||j>=l.length)return;var A=l[i],B=l[j];if(!ok(A)||!ok(B))return;var t=A.ts;A.ts=B.ts;B.ts=t;sv2(A);sv2(B)}
 function vsv(p,del){if(del)VV=VV.filter(function(x){return x.id!==p.id});else{VV=VV.filter(function(x){return x.id!==p.id});VV.push(p)}
  try{localStorage.setItem("vv",JSON.stringify(VV))}catch(e){}
@@ -787,47 +787,49 @@ function cform(){var n=!!CX.isNew,h='<div class="card"><b>'+(n?L("قسم جدي�
  return h+'</div></div>'}
 function mediaHome(){var l=vlist(),h='',dv=isDev();
  if(dv&&CX)h+=cform();
- cats().forEach(function(c){var n=c.t==="f"?MF.length:l.filter(function(p){return vcat(p)===c.k}).length;
+ cats().forEach(function(c){var n=c.t==="f"?MF.filter(function(f){return dv||!f.pv}).length:l.filter(function(p){return vcat(p)===c.k}).length;
   h+='<div style="position:relative"><button type="button" class="card mdc" data-a="md_o" data-k="'+E(c.k)+'"><span class="mdi">'+c.i+'</span><span class="mdt">'+E(L(c.a,c.e||c.a))+'</span><span class="muted">'+n+' '+(c.t==="f"?L("ملف","files"):L("فيديو","videos"))+'</span></button>'+(dv?'<button type="button" class="ic mdp" data-a="mc_e" data-k="'+E(c.k)+'" aria-label="edit">'+PEN+'</button>':'')+'</div>'});
  if(dv&&!CX)h+='<div class="row" style="margin:0 0 10px"><button class="btn alt" data-a="mc_n">'+L("+ قسم جديد","+ New section")+'</button></div>';
  return h}
 function fsz(n){return n>1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB"}
 function filesPage(){var dv=isDev(),h=backBar(cn(MS));
- if(dv){if(FX){h+='<div class="card"><label>'+L("عنوان الملف (اختياري)","File title (optional)")+'</label><input class="acf" id="fl_t" maxlength="120"><label>'+L("الملف (PDF أو Word)","File (PDF or Word)")+'</label><input class="acf" type="file" id="fl_f" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><div class="row"><button class="btn" data-a="fl_s">'+L("رفع","Upload")+'</button><button class="btn alt" data-a="fl_x">'+L("إلغاء","Cancel")+'</button></div></div>'}
+ if(dv){if(FX){h+='<div class="card"><label>'+L("عنوان الملف (اختياري)","File title (optional)")+'</label><input class="acf" id="fl_t" maxlength="120"><label>'+L("الملف (PDF أو Word)","File (PDF or Word)")+'</label><input class="acf" type="file" id="fl_f" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><label>'+L("مين يشوفه؟","Who can see it?")+'</label><select class="acf" id="fl_pv"><option value="0"'+(!0?' selected':'')+'>'+L("عام (الكل)","Public")+'</option><option value="1"'+(0?' selected':'')+'>'+L("أنا بس (خاص)","Only me (private)")+'</option></select><div class="row"><button class="btn" data-a="fl_s">'+L("رفع","Upload")+'</button><button class="btn alt" data-a="fl_x">'+L("إلغاء","Cancel")+'</button></div></div>'}
   else if(!FX2)h+='<div class="row" style="margin:0 0 10px"><button class="btn" data-a="fl_n">'+L("+ رفع ملف","+ Upload file")+'</button></div>'}
- var l=MF.slice().sort(function(a,b){return b.ts-a.ts});
+ var l=MF.filter(function(f){return dv||!f.pv}).sort(function(a,b){return b.ts-a.ts});
  if(!l.length)return h+'<div class="card"><p class="muted" style="margin:0">'+L("لا توجد ملفات بعد.","No files yet.")+'</p></div>';
  l.forEach(function(f){var dl=String(f.s).indexOf("data:")===0;
-  if(dv&&FX2&&FX2.id===f.id){h+='<div class="card"><label>'+L("عنوان الملف","File title")+'</label><input class="acf" id="fl_et" maxlength="120" value="'+E(FX2.t)+'"><div class="row" style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn" data-a="fl_es">'+L("احفظ","Save")+'</button><button class="btn alt" data-a="fl_ex">'+L("إلغاء","Cancel")+'</button><button class="btn alt" data-a="fl_u">\u2191 '+L("فوق","Up")+'</button><button class="btn alt" data-a="fl_w">\u2193 '+L("تحت","Down")+'</button><button class="btn dg'+(FDEL===f.id?'':' o')+'" data-a="fl_d" data-id="'+E(f.id)+'">'+(FDEL===f.id?L("اضغط تاني للحذف","Tap again to delete"):L("حذف","Delete"))+'</button></div></div>';return}
-  h+='<div class="card"><div style="display:flex;gap:12px;align-items:center"><span style="font-size:28px;line-height:1">'+(f.ty==="pdf"?"\u{1F4D5}":"\u{1F4C4}")+'</span><div style="min-width:0;flex:1"><b dir="auto" style="word-break:break-word">'+E(f.t||f.n)+'</b><div class="muted" style="font-size:12px;margin-top:2px">'+E(String(f.ty||"").toUpperCase())+' \u00B7 '+fsz(f.sz||0)+' \u00B7 '+E(fd(f.ts))+'</div></div>'+(dv?'<button class="ic" data-a="fl_e" data-id="'+E(f.id)+'" aria-label="edit">'+PEN+'</button>':'')+'</div><div class="row"><a class="btn" style="text-decoration:none;display:inline-block" href="'+E(safe(f.s))+'" '+(dl?'download="'+E(f.n)+'"':'target="_blank" rel="noopener"')+'>'+L("فتح / تنزيل","Open / Download")+'</a></div></div>'});
+  if(dv&&FX2&&FX2.id===f.id){h+='<div class="card"><label>'+L("عنوان الملف","File title")+'</label><input class="acf" id="fl_et" maxlength="120" value="'+E(FX2.t)+'"><label>'+L("مين يشوفه؟","Who can see it?")+'</label><select class="acf" id="fl_epv"><option value="0"'+(!FX2.pv?' selected':'')+'>'+L("عام (الكل)","Public")+'</option><option value="1"'+(FX2.pv?' selected':'')+'>'+L("أنا بس (خاص)","Only me (private)")+'</option></select><div class="row" style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn" data-a="fl_es">'+L("احفظ","Save")+'</button><button class="btn alt" data-a="fl_ex">'+L("إلغاء","Cancel")+'</button><button class="btn alt" data-a="fl_u">\u2191 '+L("فوق","Up")+'</button><button class="btn alt" data-a="fl_w">\u2193 '+L("تحت","Down")+'</button><button class="btn dg'+(FDEL===f.id?'':' o')+'" data-a="fl_d" data-id="'+E(f.id)+'">'+(FDEL===f.id?L("اضغط تاني للحذف","Tap again to delete"):L("حذف","Delete"))+'</button></div></div>';return}
+  h+='<div class="card"><div style="display:flex;gap:12px;align-items:center"><span style="font-size:28px;line-height:1">'+(f.ty==="pdf"?"\u{1F4D5}":"\u{1F4C4}")+'</span><div style="min-width:0;flex:1"><b dir="auto" style="word-break:break-word">'+(f.pv?'🔒 ':'')+E(f.t||f.n)+'</b><div class="muted" style="font-size:12px;margin-top:2px">'+E(String(f.ty||"").toUpperCase())+' \u00B7 '+fsz(f.sz||0)+' \u00B7 '+E(fd(f.ts))+'</div></div>'+(dv?'<button class="ic" data-a="fl_e" data-id="'+E(f.id)+'" aria-label="edit">'+PEN+'</button>':'')+'</div><div class="row"><a class="btn" style="text-decoration:none;display:inline-block" href="'+E(safe(f.s))+'" '+(dl?'download="'+E(f.n)+'"':'target="_blank" rel="noopener"')+'>'+L("فتح / تنزيل","Open / Download")+'</a></div></div>'});
  return h}
 bvid=function(){if(MS===""||!cget(MS)){MS="";return mediaHome()}if(catT(MS)==="f")return filesPage();
  var l=vlist().filter(function(p){return vcat(p)===MS}),h=backBar(cn(MS)),dv=isDev();
- if(dv){if(VX2){h+='<div class="card"><label>'+L("القسم","Section")+'</label><select class="acf" id="vy_cat">'+cats().filter(function(c){return c.t!=="f"}).map(function(c){return '<option value="'+E(c.k)+'"'+(VX2.cat===c.k?' selected':'')+'>'+E(L(c.a,c.e||c.a))+'</option>'}).join("")+'</select><label>'+(VX2.id?L("رابط الفيديو","Video link"):L("روابط اليوتيوب (رابط في كل سطر)","YouTube links (one per line)"))+'</label>'+(VX2.id?'<input class="acf" id="vy_s" dir="ltr" value="'+E(VX2.s)+'">':'<textarea class="acf" id="vy_s" dir="ltr" style="min-height:90px" placeholder="https://youtube.com/shorts/...">'+E(VX2.s)+'</textarea>')+'<label>'+L("التعليق (اختياري)","Caption (optional)")+'</label><textarea class="acf" id="vy_c">'+E(VX2.c)+'</textarea><label>Caption (English)</label><textarea class="acf" id="vy_ce" dir="ltr">'+E(VX2.ce||"")+'</textarea><div class="row"><button class="btn" data-a="vy_s">'+L("احفظ","Save")+'</button><button class="btn alt" data-a="vy_x">'+L("إلغاء","Cancel")+'</button>'+(VX2.id?'<button class="btn alt" data-a="vy_u">\u2191 '+L("فوق","Up")+'</button><button class="btn alt" data-a="vy_w">\u2193 '+L("تحت","Down")+'</button><button class="btn dg'+(VYDEL===VX2.id?'':' o')+'" data-a="vy_d" data-id="'+E(VX2.id)+'">'+(VYDEL===VX2.id?L("اضغط تاني للحذف","Tap again to delete"):L("حذف","Delete"))+'</button>':'')+'</div></div>'}
+ if(dv){if(VX2){h+='<div class="card"><label>'+L("القسم","Section")+'</label><select class="acf" id="vy_cat">'+cats().filter(function(c){return c.t!=="f"}).map(function(c){return '<option value="'+E(c.k)+'"'+(VX2.cat===c.k?' selected':'')+'>'+E(L(c.a,c.e||c.a))+'</option>'}).join("")+'</select><label>'+(VX2.id?L("رابط الفيديو","Video link"):L("روابط اليوتيوب (رابط في كل سطر)","YouTube links (one per line)"))+'</label>'+(VX2.id?'<input class="acf" id="vy_s" dir="ltr" value="'+E(VX2.s)+'">':'<textarea class="acf" id="vy_s" dir="ltr" style="min-height:90px" placeholder="https://youtube.com/shorts/...">'+E(VX2.s)+'</textarea>')+'<label>'+L("التعليق (اختياري)","Caption (optional)")+'</label><textarea class="acf" id="vy_c">'+E(VX2.c)+'</textarea><label>Caption (English)</label><textarea class="acf" id="vy_ce" dir="ltr">'+E(VX2.ce||"")+'</textarea><label>'+L("مين يشوفه؟","Who can see it?")+'</label><select class="acf" id="vy_pv"><option value="0"'+(!VX2.pv?' selected':'')+'>'+L("عام (الكل)","Public")+'</option><option value="1"'+(VX2.pv?' selected':'')+'>'+L("أنا بس (خاص)","Only me (private)")+'</option></select><div class="row"><button class="btn" data-a="vy_s">'+L("احفظ","Save")+'</button><button class="btn alt" data-a="vy_x">'+L("إلغاء","Cancel")+'</button>'+(VX2.id?'<button class="btn alt" data-a="vy_u">\u2191 '+L("فوق","Up")+'</button><button class="btn alt" data-a="vy_w">\u2193 '+L("تحت","Down")+'</button><button class="btn dg'+(VYDEL===VX2.id?'':' o')+'" data-a="vy_d" data-id="'+E(VX2.id)+'">'+(VYDEL===VX2.id?L("اضغط تاني للحذف","Tap again to delete"):L("حذف","Delete"))+'</button>':'')+'</div></div>'}
   else h+='<div class="row" style="margin:0 0 10px"><button class="btn" data-a="vy_n">'+L("+ فيديو جديد","+ New video")+'</button></div>'}
  if(!l.length)return h+'<div class="card"><p class="muted" style="margin:0">'+L("لا توجد فيديوهات بعد.","No videos yet.")+'</p></div>';
  h+='<div class="reels">';
  l.forEach(function(p){var mine=VV.some(function(x){return x.id===p.id}),y=ytId(p.s),u=safe(p.s),cap=(lang==="en"&&p.be)?p.be:p.b;
   h+='<div class="reel">'+(y?'<iframe data-s="https://www.youtube.com/embed/'+y+'?autoplay=1&mute=1&loop=1&playlist='+y+'&playsinline=1&controls=0&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1" allow="autoplay;encrypted-media"></iframe><div class="yov"></div>':'<video src="'+E(u)+'" loop muted playsinline preload="metadata"></video>')
-   +'<div class="rc">'+(cap?'<p>'+E(cap)+'</p>':'')+'</div><div class="ra"><button class="btn" data-a="vx_m" aria-label="sound">\u{1F507}</button>'
+   +'<div class="rc">'+(p.pv?'<span class="bdg" style="color:#fff;border-color:#fff">🔒 '+L("أنا بس","Only me")+'</span>':'')+(cap?'<p>'+E(cap)+'</p>':'')+'</div><div class="ra"><button class="btn" data-a="vx_m" aria-label="sound">\u{1F507}</button>'
+   +(y?'<a class="btn" href="https://www.youtube.com/watch?v='+y+'" target="_blank" rel="noopener" style="text-decoration:none;text-align:center;font-size:13px;line-height:1.3">\u25B6<br>'+L("يوتيوب","YouTube")+'<br>\u{1F44D}\u{1F4AC}</a>':'')+'<button class="btn" data-a="sh_s" data-u="'+E(y?"https://youtu.be/"+y:u)+'" aria-label="share">\u{1F517}</button>'
    +((dv&&mine)?'<button class="btn" data-a="vy_e" data-id="'+E(p.id)+'">'+PEN+'</button>':'')+'</div></div>'});
  return h+'</div>'};
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest('button[data-a="sh_s"]');if(!b)return;e.stopImmediatePropagation();var u=b.dataset.u;if(navigator.share){navigator.share({title:document.title,url:u}).catch(function(){})}else{try{navigator.clipboard.writeText(u).then(function(){alert(L("اتنسخ الرابط","Link copied"))},function(){prompt("",u)})}catch(x){prompt("",u)}}},true);
 /* الأزرار */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b||!b.dataset||!b.dataset.a)return;var a=b.dataset.a;
  if(a.indexOf("dv_")!==0&&a.indexOf("vy_")!==0)return;e.stopImmediatePropagation();
  if(a==="dv_t"){DVO[b.dataset.k]=!DVO[b.dataset.k]}
  else if(a==="dv_m"){DVL+=30}
  else if(!isDev())return;
- else if(a==="vy_n"){VX2={id:"",s:"",c:"",ce:"",cat:MS||"sr"}}
+ else if(a==="vy_n"){VX2={id:"",s:"",c:"",ce:"",cat:MS||"sr",pv:0}}
  else if(a==="vy_x"){VX2=null}
  else if(a==="vy_u"||a==="vy_w"){if(VX2&&VX2.id)swp(vlist().filter(function(x){return vcat(x)===vcat(VV.filter(function(z){return z.id===VX2.id})[0]||{})}),VX2.id,a==="vy_u"?-1:1,function(x){return VV.indexOf(x)>-1},vsv)}
- else if(a==="vy_e"){var o=VV.filter(function(x){return x.id===b.dataset.id})[0];if(o)VX2={id:o.id,s:o.s,c:o.b||"",ce:o.be||"",cat:vcat(o)}}
+ else if(a==="vy_e"){var o=VV.filter(function(x){return x.id===b.dataset.id})[0];if(o)VX2={id:o.id,s:o.s,c:o.b||"",ce:o.be||"",cat:vcat(o),pv:o.pv?1:0}}
  else if(a==="vy_d"){var id=b.dataset.id;if(VYDEL!==id){VYDEL=id}else{var q=VV.filter(function(x){return x.id===id})[0];VYDEL="";VX2=null;if(q)vsv(q,1)}}
  else if(a==="vy_s"){var raw=gv("vy_s"),c=gv("vy_c").trim(),ce=gv("vy_ce").trim(),ct=gv("vy_cat")||MS||"sr";
   var us=raw.split(/\s+/).map(safe).filter(function(x){return /^https?:\/\//i.test(x)}).slice(0,VX2&&VX2.id?1:20);
   if(!us.length)return alert(L("حط رابط فيديو صحيح","Enter a valid video link"));
-  if(VX2&&VX2.id){var o2=VV.filter(function(x){return x.id===VX2.id})[0];if(o2){o2.s=us[0];o2.b=c;o2.be=ce;o2.cat=ct;o2.ed=Date.now();vsv(o2)}}
-  else{var t0=Date.now();us.forEach(function(u,i){vsv({id:"y"+(t0-i)+Math.random().toString(36).slice(2,5),s:u,b:c,be:ce,cat:ct,ts:t0-i,u:UID2})})}
+  if(VX2&&VX2.id){var o2=VV.filter(function(x){return x.id===VX2.id})[0];if(o2){o2.s=us[0];o2.b=c;o2.be=ce;o2.cat=ct;o2.pv=gv("vy_pv")==="1"?1:0;o2.ed=Date.now();vsv(o2)}}
+  else{var t0=Date.now();us.forEach(function(u,i){vsv({id:"y"+(t0-i)+Math.random().toString(36).slice(2,5),s:u,b:c,be:ce,cat:ct,pv:gv("vy_pv")==="1"?1:0,ts:t0-i,u:UID2})})}
   VX2=null}
  render()},true);
 (async function(){try{if(!window.claude||!claude.use)return;var d=await claude.use("db");if(!d)return;
@@ -858,9 +860,9 @@ document.addEventListener("click",async function(e){var b=e.target.closest&&e.ta
    if(c2.t==="f"){MF.forEach(function(f){if(MFB){try{MFB.doc(f.id).delete().catch(function(){})}catch(x){}}});MF=[]}
    else VV.filter(function(v){return vcat(v)===k}).forEach(function(v){vsv(v,1)})}
   render();return}
- if(a==="fl_e"){var f0=MF.filter(function(x){return x.id===b.dataset.id})[0];if(f0)FX2={id:f0.id,t:f0.t||f0.n};FDEL="";render();return}
+ if(a==="fl_e"){var f0=MF.filter(function(x){return x.id===b.dataset.id})[0];if(f0)FX2={id:f0.id,t:f0.t||f0.n,pv:f0.pv?1:0};FDEL="";render();return}
  if(a==="fl_ex"){FX2=null;FDEL="";render();return}
- if(a==="fl_es"){var f1=FX2&&MF.filter(function(x){return x.id===FX2.id})[0],nt=gv("fl_et").trim();if(f1){f1.t=nt||f1.n;if(MFB){try{MFB.doc(f1.id).set(f1).catch(function(){})}catch(x){}}}FX2=null;render();return}
+ if(a==="fl_es"){var f1=FX2&&MF.filter(function(x){return x.id===FX2.id})[0],nt=gv("fl_et").trim();if(f1){f1.t=nt||f1.n;f1.pv=gv("fl_epv")==="1"?1:0;if(MFB){try{MFB.doc(f1.id).set(f1).catch(function(){})}catch(x){}}}FX2=null;render();return}
  if(a==="fl_u"||a==="fl_w"){if(FX2)swp(MF.slice().sort(function(p,q){return q.ts-p.ts}),FX2.id,a==="fl_u"?-1:1,function(){return true},function(f){if(MFB){try{MFB.doc(f.id).set(f).catch(function(){})}catch(x){}}});render();return}
  if(a==="fl_n"){FX={};FX2=null;render();return}
  if(a==="fl_x"){FX=null;render();return}
@@ -872,7 +874,7 @@ document.addEventListener("click",async function(e){var b=e.target.closest&&e.ta
   var url="";
   if(ASSETS){alert(L("جارٍ الرفع…","Uploading…"));try{var r=await ASSETS.upload(f);url=r.url}catch(x){return alert(L("فشل الرفع","Upload failed"))}}
   else{if(f.size>600*1024)return alert(L("رفع الملفات الكبيرة بيشتغل في النسخة المنشورة بس. هنا الحد ٦٠٠ كيلو.","Large uploads work in the published version only. Limit here is 600 KB."));try{url=await rdu(f)}catch(x){return alert(L("فشلت قراءة الملف","Could not read file"))}}
-  var d={id:"f"+Date.now()+Math.random().toString(36).slice(2,5),t:ti||f.name.replace(/\.[^.]+$/,""),n:f.name,s:url,ty:ex==="pdf"?"pdf":"doc",sz:f.size,ts:Date.now(),u:UID2};
+  var d={id:"f"+Date.now()+Math.random().toString(36).slice(2,5),t:ti||f.name.replace(/\.[^.]+$/,""),n:f.name,s:url,ty:ex==="pdf"?"pdf":"doc",sz:f.size,pv:gv("fl_pv")==="1"?1:0,ts:Date.now(),u:UID2};
   MF.push(d);if(MFB){try{MFB.doc(d.id).set(d).catch(function(){alert(L("اتحفظ على جهازك بس","Saved on this device only"))})}catch(x){}}
   FX=null;render()}
 },true);
