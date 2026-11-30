@@ -154,7 +154,8 @@ send:function(o,x){var u=auth.currentUser;if(!u)return Promise.reject(new Error(
 del:function(id){return F.deleteDoc(F.doc(db,"dms",String(id)))},
 watch:function(o,ok,err){var a=null,b=null,c=F.collection(db,"dms"),emit=function(){if(a&&b){var m={};a.concat(b).forEach(function(x){m[x.id]=x});ok(Object.keys(m).map(function(k){return m[k]}))}};var u1=F.onSnapshot(F.query(c,F.where("from","==",String(o))),function(s){a=s.docs.map(function(d){return d.data()});emit()},err),u2=F.onSnapshot(F.query(c,F.where("to","==",String(o))),function(s){b=s.docs.map(function(d){return d.data()});emit()},err);return function(){u1();u2()}}}};
 var unApi=function(){return{check:function(x){return F.getDoc(F.doc(db,"usernames",String(x).toLowerCase())).then(function(s){return !s.exists()})},
-claim:function(x){var u=auth.currentUser;if(!u)return Promise.reject(new Error("auth"));x=String(x);var k=x.toLowerCase();return F.setDoc(F.doc(db,"usernames",k),{id:k,uid:u.uid,u:x,ts:Date.now()})}}};
+claim:function(x){var u=auth.currentUser;if(!u)return Promise.reject(new Error("auth"));x=String(x);var k=x.toLowerCase();return F.setDoc(F.doc(db,"usernames",k),{id:k,uid:u.uid,u:x,ts:Date.now()})},
+devSet:function(uid,old,x){x=String(x);var k=x.toLowerCase(),b=F.writeBatch(db);b.set(F.doc(db,"usernames",k),{id:k,uid:String(uid),u:x,ts:Date.now()});if(old&&String(old).toLowerCase()!==k)b.delete(F.doc(db,"usernames",String(old).toLowerCase()));b.set(F.doc(db,"users",cid(uid)),{un:x},{merge:true});return b.commit()}}};
 window.__fbReady(function(n){
 if(n==="un")return unApi();
 if(n==="dm")return dmApi();
@@ -292,7 +293,7 @@ function L(a,e){return lang==="en"?e:a}
 var VP=[],VN="",UID2="",CF=0,FB=null,VF=null,ASSETS=null;
 try{VP=JSON.parse(localStorage.getItem("vp"))||[]}catch(e){}
 try{VN=localStorage.getItem("vn")||"";UID2=localStorage.getItem("vu")||(Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem("vu",UID2)}catch(e){UID2=UID2||"u"+Date.now()}
-(function(){var s=document.createElement("style");s.textContent=".cmp{display:block;width:100%;text-align:start;background:var(--bg);color:var(--muted);border:1px solid var(--line);border-radius:22px;padding:10px 16px;font:inherit;font-size:15px;cursor:pointer}.reels{height:calc(100dvh - 215px);min-height:420px;overflow-y:auto;scroll-snap-type:y mandatory;border-radius:14px}.reel{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;background:#000;border-radius:14px;margin-bottom:8px;overflow:hidden}.reel video,.reel iframe{width:100%;height:100%;border:0;object-fit:contain;background:#000;display:block}.rc{position:absolute;inset:auto 0 0 0;padding:40px 14px 14px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;pointer-events:none}.rc p{margin:0;white-space:pre-wrap}.ra{position:absolute;inset-inline-start:10px;bottom:70px;display:flex;flex-direction:column;gap:8px}.ra .btn{background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.3);padding:8px 10px}";document.head.appendChild(s)})();
+(function(){var s=document.createElement("style");s.textContent=".cmp{display:block;width:100%;text-align:start;background:var(--bg);color:var(--muted);border:1px solid var(--line);border-radius:22px;padding:10px 16px;font:inherit;font-size:15px;cursor:pointer}.reels{height:calc(100dvh - 215px);min-height:420px;overflow-y:auto;scroll-snap-type:y mandatory;border-radius:14px}.reel{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;background:#000;border-radius:14px;margin-bottom:8px;overflow:hidden}.reel video,.reel iframe{width:100%;height:100%;border:0;object-fit:contain;background:#000;display:block}.rc{position:absolute;inset:auto 0 0 0;padding:40px 14px 14px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;pointer-events:none}.rc p{margin:0;white-space:pre-wrap}.ra{position:absolute;right:10px;left:auto;bottom:70px;display:flex;flex-direction:column;gap:8px}.ra .btn{background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.3);padding:8px 10px}";document.head.appendChild(s)})();
 function lsv(){try{localStorage.setItem("vp",JSON.stringify(VP))}catch(e){}}
 function vsave(p,del){lsv();if(FB){(del?FB.doc(p.id).delete():FB.doc(p.id).set(p)).catch(function(){alert(L("اتحفظ على جهازك بس (مفيش صلاحية للنشر للكل)","Saved on this device only"))})}}
 (async function(){try{if(!window.claude||!claude.use)return;var d=await claude.use("db");ASSETS=await claude.use("assets");if(!d)return;FB=d.collection("feed");FB.onSnapshot(function(s){var a=[];s.docs.forEach(function(x){var q=x.data();if(q&&q.id)a.push(q)});VP=a;lsv();if(!CF&&!VF&&!document.querySelector("#vc_b,#vn_i,.acf"))render()},function(){})}catch(e){}})();
@@ -377,20 +378,20 @@ vcomp=function(){if(!ACC())return '';return _vc7()};
 function acp(){var a=ACC(),h='';
  if(!a){var nw=ACT==="new";
   h='<div class="card"><b>'+L("حسابك","Your account")+'</b><div class="seg"><button data-a="ac_tn" aria-pressed="'+nw+'">'+L("حساب جديد","New account")+'</button><button data-a="ac_ti" aria-pressed="'+!nw+'">'+L("دخول","Sign in")+'</button></div>'
-  +(nw?'<label>'+L("الاسم","Name")+'</label><input class="acf" id="ac_n" maxlength="40" autocomplete="name" value="'+E(VN)+'"><label>'+L("اسم المستخدم (ثابت ولا يتغير)","Username (permanent, can't be changed)")+'</label><input class="acf" id="ac_un" dir="ltr" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false"><p class="muted" style="margin:4px 0 0;font-size:13px">'+L("٣ إلى ٢٠ حرف إنجليزي أو رقم أو _","3 to 20 English letters, digits or _")+'</p>':'')
-  +'<label>'+L("الإيميل","Email")+'</label><input class="acf" id="ac_e" type="text" dir="ltr" inputmode="email" autocomplete="username" value="'+E(ACPRE)+'">'
+  +(nw?'<label>'+L("الاسم","Name")+hnt(L("(يمكن تغييره لاحقًا)","(can be changed later)"))+'</label><input class="acf" id="ac_n" maxlength="40" autocomplete="name" value="'+E(VN)+'"><label>'+L("اسم المستخدم","Username")+hnt(L("(لا يمكن تغييره لاحقًا)","(can't be changed later)"))+'</label><input class="acf" id="ac_un" dir="ltr" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false"><p class="muted" style="margin:4px 0 0;font-size:13px">'+L("٣ إلى ٢٠ حرف إنجليزي أو رقم أو _","3 to 20 English letters, digits or _")+'</p>':'')
+  +'<label>'+L("الإيميل","Email")+(nw?hnt(L("(مخفي دائمًا)","(always hidden)")):'')+'</label><input class="acf" id="ac_e" type="text" dir="ltr" inputmode="email" autocomplete="username" value="'+E(ACPRE)+'">'
   +'<label>'+L("كلمة السر","Password")+(nw?' <span class="muted" style="font-size:13px;font-weight:400">('+L("٦ حروف أو أكتر","6+ characters")+')</span>':'')+'</label><div class="pw"><input class="acf" id="ac_p" type="password" dir="ltr" autocomplete="'+(nw?"new-password":"current-password")+'"><button type="button" class="pwb" data-a="ac_eye" aria-label="'+L("إظهار كلمة السر","Show password")+'">'+EYE+'</button></div>'
   +'<div class="row" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><button class="btn" data-a="'+(nw?"ac_up":"ac_in")+'">'+(nw?L("إنشاء الحساب","Create account"):L("دخول","Sign in"))+'</button>'+(nw?'':'<button class="btn alt" data-a="ac_fp" style="margin-inline-start:auto">'+L("نسيت كلمة السر","Forgot password")+'</button>')+'</div>'
   +'</div>'
   +'';
   return h}
- h=unCard()+'<div class="card"><div style="font-weight:700">'+L("الإيميل (مخفي)","Your email (hidden)")+'</div><div dir="ltr" style="display:flex;align-items:center;justify-content:flex-start;gap:8px;margin-top:8px"><span style="font-weight:700;min-width:0;word-break:break-all">'+E(a.e)+'</span></div>'+(EME?'<label>'+L("الإيميل أو الرقم الجديد","New email or phone")+'</label><input class="acf" id="ac_em" type="text" dir="ltr" inputmode="email" autocomplete="username" value="'+E(a.e)+'"><div class="row"><button class="btn" data-a="ac_es">'+L("احفظ","Save")+'</button></div>':'')+'</div>'
- +'<div class="card"><b>'+L("إعدادات صفحتي","My page settings")+'</b><label>'+L("الاسم","Name")+'</label><input class="acf" id="ac_n2" maxlength="40" value="'+E(a.n)+'"><label>'+L("الكنيسة","Church")+'</label><input class="acf" id="ac_ch" maxlength="60" value="'+E(VI.ch||"")+'"><label>'+L("المدينة / البلد","City / country")+'</label><input class="acf" id="ac_c" maxlength="60" value="'+E(VI.c)+'"><label>'+L("رقم التليفون","Phone number")+'</label><input class="acf" id="ac_ph" type="tel" dir="ltr" inputmode="tel" maxlength="16" value="'+E(VI.ph||"")+'"><label class="tg"><span>'+L("إظهار الرقم للناس","Show my number to others")+'</span><input type="checkbox" class="acf" id="pv_ph"'+((a.priv&&a.priv.ph)?' checked':'')+'></label><label class="tg"><span>'+L("إظهار آياتي المحفوظة للمسجّلين","Show my saved verses to signed-in users")+'</span><input type="checkbox" class="acf" id="pv_sv"'+((a.priv&&a.priv.sv)?' checked':'')+'></label><label>'+L("نبذة عني","About me")+'</label><textarea class="acf" id="ac_b" maxlength="200">'+E(VI.b)+'</textarea><div class="row"><button class="btn" data-a="ac_ps">'+L("احفظ","Save")+'</button></div></div>'
- +'<div class="card"><div class="row" style="margin-top:0;justify-content:space-between;gap:24px"><button class="btn alt" data-a="ac_out">'+L("تسجيل الخروج","Sign out")+'</button>'+(isDev()?'':'<button class="btn dg'+(DELA?'':' o')+'" data-a="ac_del">'+(DELA?L("اضغط تاني للتأكيد النهائي","Tap again to confirm"):L("حذف الحساب","Delete account"))+'</button>')+'</div></div>';
+ h=unCard()+'<div class="card"><div style="font-weight:700">'+L("الإيميل","Email")+hnt(L("(غير مرئي لأحد)","(not visible to anyone)"))+'</div><div dir="ltr" style="display:flex;align-items:center;justify-content:flex-start;gap:8px;margin-top:8px"><span style="font-weight:700;min-width:0;word-break:break-all">'+E(a.e)+'</span></div>'+(EME?'<label>'+L("الإيميل أو الرقم الجديد","New email or phone")+'</label><input class="acf" id="ac_em" type="text" dir="ltr" inputmode="email" autocomplete="username" value="'+E(a.e)+'"><div class="row"><button class="btn" data-a="ac_es">'+L("احفظ","Save")+'</button></div>':'')+'</div>'
+ +'<div class="card"><b>'+L("إعدادات صفحتي","My page settings")+'</b><label>'+L("الاسم","Name")+hnt(L("(يمكن تغييره)","(can be changed)"))+'</label><input class="acf" id="ac_n2" maxlength="40" value="'+E(a.n)+'"><label>'+L("الكنيسة","Church")+'</label><input class="acf" id="ac_ch" maxlength="60" value="'+E(VI.ch||"")+'"><label>'+L("المدينة / البلد","City / country")+'</label><input class="acf" id="ac_c" maxlength="60" value="'+E(VI.c)+'"><label>'+L("رقم التليفون","Phone number")+'</label><input class="acf" id="ac_ph" type="tel" dir="ltr" inputmode="tel" maxlength="16" value="'+E(VI.ph||"")+'"><label class="tg"><span>'+L("إظهار الرقم للناس","Show my number to others")+'</span><input type="checkbox" class="acf" id="pv_ph"'+((a.priv&&a.priv.ph)?' checked':'')+'></label><label class="tg"><span>'+L("إظهار آياتي المحفوظة للمسجّلين","Show my saved verses to signed-in users")+'</span><input type="checkbox" class="acf" id="pv_sv"'+((a.priv&&a.priv.sv)?' checked':'')+'></label><label>'+L("نبذة عني","About me")+'</label><textarea class="acf" id="ac_b" maxlength="200">'+E(VI.b)+'</textarea><div class="row"><button class="btn" data-a="ac_ps">'+L("احفظ","Save")+'</button></div></div>'
+ +'<div class="card"><div class="row" style="margin-top:0;flex-direction:column;align-items:center;justify-content:center;gap:12px"><button class="btn alt" data-a="ac_out">'+L("تسجيل الخروج","Sign out")+'</button>'+(isDev()?'':'<button class="btn dg'+(DELA?'':' o')+'" data-a="ac_del">'+(DELA?L("اضغط تاني للتأكيد النهائي","Tap again to confirm"):L("حذف الحساب","Delete account"))+'</button>')+'</div></div>';
  return '<div class="acp">'+h+pwCard()+(isDev()?devPanel():'')+'</div>'}
 
 var bprof=function(){var a=ACC(),mine=VP.filter(function(p){return p.u===UID2}).sort(function(x,y){return y.ts-x.ts});if(!EI){DELA=false;EME=false}
- return '<div class="card"><h2 style="margin:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button class="ic av'+(a?' on':'')+'" data-a="vp_ei" aria-label="account">'+ICO+'</button> '+E(a?a.n:L("زائر","Guest"))+'</h2><p class="muted" style="margin:6px 0 0;font-size:13px">'+(a?L("دوس على الأيقونة لإعدادات صفحتك والخصوصية","Tap the icon for page settings and privacy"):L("دوس على الأيقونة لتسجيل الدخول","Tap the icon to sign in"))+'</p><div class="row"><button class="btn'+(SS?'':' alt')+'" data-a="vp_sv" style="font-size:14px;display:inline-flex;align-items:center;gap:6px">'+CRS+' '+L("المحفوظات","Saved")+' ('+sv.length+')</button></div></div>'
+ return '<div class="card"><h2 style="margin:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button class="ic av'+(a?' on':'')+'" data-a="vp_ei" aria-label="account">'+ICO+'</button> '+E(a?a.n:L("زائر","Guest"))+(a?dmInbox():'')+'</h2>'+(a?unLine(a.uid):'')+'<p class="muted" style="margin:6px 0 0;font-size:13px">'+(a?L("دوس على الأيقونة لإعدادات صفحتك والخصوصية","Tap the icon for page settings and privacy"):L("دوس على الأيقونة لتسجيل الدخول","Tap the icon to sign in"))+'</p><div class="row"><button class="btn'+(SS?'':' alt')+'" data-a="vp_sv" style="font-size:14px;display:inline-flex;align-items:center;gap:6px">'+CRS+' '+L("المحفوظات","Saved")+' ('+sv.length+')</button></div></div>'
  +(SS?svh():'')+(EI?acp():'')+vcomp()+'<h2>'+L("آياتي","My verses")+'</h2>'+(mine.length?mine.map(vcard).join(""):'<div class="card"><p class="muted" style="margin:0">'+L("لسه ما شاركتش آيات.","No verses shared yet.")+'</p></div>')};
 
 document.addEventListener("click",async function(e){var b=e.target.closest("button");if(!b||!b.dataset.a||b.dataset.a.indexOf("ac_")!==0)return;e.stopImmediatePropagation();var a=b.dataset.a,ac;
@@ -934,24 +935,25 @@ function dmStop(){DMK++;if(DMS.un){try{DMS.un()}catch(e){}DMS.un=null}}
 function dmStart(o){dmStop();var k=DMK;DMS.ms=null;DMS.off=false;
  dmB().then(function(d){if(k!==DMK)return;if(!d){DMS.off=true;dmFill();return}
   DMS.un=d.listen(o,function(ms,uid){if(k!==DMK)return;DMS.ms=ms;DMS.me=uid;
-   if(DMS.v==="c"){var n=dmCur().length;if(n)DMS.had=true;else if(DMS.had){DMS.v="m";DMS.dr="";dmStart("");render();return}}
+   if(DMS.v==="c"){var n=dmCur().length;if(n)DMS.had=true;else if(DMS.had){DMS.v=DMS.inb?"i":"m";DMS.dr="";dmStart("");render();return}}
    dmFill()},function(){if(k!==DMK)return;DMS.off=true;DMS.ms=DMS.ms||[];dmFill()})})}
 function dmCur(){var c=dmCid(DMS.me,DMS.o);return (DMS.ms||[]).filter(function(m){return m.cid===c}).sort(function(a,b){return (a.ts-b.ts)||(a.id<b.id?-1:1)})}
 function dmConvs(){var g={};(DMS.ms||[]).forEach(function(m){var c=g[m.cid];if(!c||m.ts>c.ts)g[m.cid]={o:m.from===DMS.me?m.to:m.from,ts:m.ts,x:m.x}});return Object.keys(g).map(function(k){return g[k]}).sort(function(a,b){return b.ts-a.ts})}
 function dmNote(t){return '<p class="muted" style="margin:6px 0 0;font-size:13px">'+t+'</p>'}
 function dmList(){if(DMS.ms===null)return dmNote(DMS.off?L("الرسائل مش متاحة دلوقتي","Messages are unavailable right now"):L("جارٍ التحميل…","Loading…"));
  var cs=dmConvs();if(!cs.length)return dmNote(L("لا توجد محادثات بعد.","No conversations yet."));
- return cs.map(function(c){return '<button class="dmr" data-a="dm_c" data-id="'+E(c.o)+'"><b dir="auto">'+E(dmName(c.o))+'</b><span class="muted" dir="auto">'+E(String(c.x).replace(/\s+/g," ").slice(0,80))+'</span></button>'}).join("")}
+ return cs.map(function(c){return '<button class="dmr" data-a="dm_c" data-id="'+E(c.o)+'"><b dir="auto">'+E(dmName(c.o))+(dmUnC(c.o)?'<i class="dmbc"></i>':'')+'</b><span class="muted" dir="auto">'+E(String(c.x).replace(/\s+/g," ").slice(0,80))+'</span></button>'}).join("")}
 function dmMsg(m){var me=m.from===DMS.me,del="";
  if(me)del=DMS.dl===m.id?'<button class="dmc" data-a="dm_d" data-id="'+E(m.id)+'">'+L("تأكيد؟","Confirm?")+'</button>':'<button class="ic" data-a="dm_d" data-id="'+E(m.id)+'" aria-label="delete">'+TRASH+'</button>';
  return '<div class="dmm '+(me?'me':'th')+'"><span class="dmn" dir="auto">'+E(dmName(m.from))+'</span><div class="dmx"><div class="dmb" dir="auto">'+E(m.x)+'</div>'+del+'</div></div>'}
 function dmComp(){return '<div class="row" style="flex-wrap:nowrap;margin-top:0"><input class="acf" id="dm_q" maxlength="1000" dir="auto" autocomplete="off" style="flex:1;min-width:0" placeholder="'+L("اكتب رسالتك","Write a message")+'" value="'+E(DMS.dr)+'"><button class="btn" data-a="dm_s">'+L("إرسال","Send")+'</button></div>'}
 function dmShell(){
+if(DMS.v==="i")return '<button class="btn alt" data-a="dm_x">'+t("back")+'</button><div class="card" style="margin-top:12px"><h2 style="margin:0 0 10px">'+L("الرسائل","Messages")+'</h2><div id="dm_l"></div></div>';
  if(DMS.v==="m")return '<button class="btn alt" data-a="dm_x">'+t("back")+'</button><div class="card" style="margin-top:12px"><h2 id="dm_t" style="margin:0"></h2><div id="dm_u" style="margin-bottom:10px"></div>'+dmComp()+'</div><div id="dm_l"></div>';
  return '<div class="row" style="margin:0 0 12px;justify-content:space-between"><button class="btn alt" data-a="dm_b">'+t("back")+'</button><span id="dm_ad"></span></div><div class="card"><div id="dm_l" class="dml"></div><div id="dm_nt"></div><div id="dm_cp" style="margin-top:10px">'+dmComp()+'</div></div>'}
-function dmFill(){if(!DMS.v)return;var l=document.getElementById("dm_l");if(!l)return;
+function dmFill(){if(!DMS.v)return;var l=document.getElementById("dm_l");if(!l)return;if(DMS.v==="i"){l.innerHTML=dmList();return}
  if(DMS.v==="m"){var t0=document.getElementById("dm_t");if(t0)t0.innerHTML=L("أرسل رسالة إلى ","Send a message to ")+'<bdi>'+E(dmName(DMS.to))+'</bdi>';var u0=document.getElementById("dm_u");if(u0)u0.innerHTML=unLine(DMS.to);l.innerHTML=dmList();return}
- var ms=DMS.ms===null?null:dmCur(),first=!l.firstChild,end=l.scrollTop+l.clientHeight>=l.scrollHeight-40,gone=!!(UD[DMS.o]&&UD[DMS.o].del),mine=(ms||[]).some(function(m){return m.from===DMS.me});
+ dmSeen();var ms=DMS.ms===null?null:dmCur(),first=!l.firstChild,end=l.scrollTop+l.clientHeight>=l.scrollHeight-40,gone=!!(UD[DMS.o]&&UD[DMS.o].del),mine=(ms||[]).some(function(m){return m.from===DMS.me});
  l.innerHTML=ms===null?dmNote(DMS.off?L("الرسائل مش متاحة دلوقتي","Messages are unavailable right now"):L("جارٍ التحميل…","Loading…")):(ms.length?ms.map(dmMsg).join(""):dmNote(L("لا توجد رسائل.","No messages.")));
  if(first||end)l.scrollTop=l.scrollHeight;
  var ad=document.getElementById("dm_ad");if(ad)ad.innerHTML=mine?'<button class="btn dg'+(DMS.da?'':' o')+'" data-a="dm_da" style="font-size:14px">'+(DMS.da?L("اضغط تاني للمسح","Tap again to delete"):L("مسح كل رسائلي في هذه المحادثة","Delete all my messages in this chat"))+'</button>':'';
@@ -964,11 +966,12 @@ document.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.isComposi
 document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||!b.dataset.a||b.dataset.a.indexOf("dm_")!==0)return;e.stopImmediatePropagation();var a=b.dataset.a,id=b.dataset.id;
  if(a!=="dm_d"&&DMS.dl){DMS.dl="";dmFill()}
  if(a!=="dm_da"&&DMS.da){DMS.da=false;dmFill()}
- if(a==="dm_o"){if(!ACC())return alert(L("سجّل دخول الأول عشان تبعت رسالة","Sign in to send a message"));if(!PV||dmSelf(PV))return;dmStop();DMS=dmNew();DMS.v="m";DMS.to=PV;dmStart("");render();app.scrollTop=0;return}
+ if(a==="dm_i"){if(!ACC())return;dmStop();DMS=dmNew();DMS.v="i";DMS.inb=1;dmStart("");render();app.scrollTop=0;return}
+ if(a==="dm_o"){if(!ACC())return alert(L("سجّل دخول الأول عشان تبعت رسالة","Sign in to send a message"));if(!PV||dmSelf(PV))return;dmStop();DMS=dmNew();DMS.v="c";DMS.to=PV;DMS.o=PV;DMS.fp=1;dmStart(PV);render();app.scrollTop=0;return}
  if(!DMS.v)return;
  if(a==="dm_x"){dmStop();DMS=dmNew();render();return}
  if(a==="dm_c"){DMS.v="c";DMS.o=id;DMS.dr="";DMS.had=false;dmStart(id);render();return}
- if(a==="dm_b"){DMS.v="m";DMS.dr="";DMS.dl="";DMS.da=false;dmStart("");render();return}
+ if(a==="dm_b"){if(DMS.fp){dmStop();DMS=dmNew();render();return}DMS.v=DMS.inb?"i":"m";DMS.dr="";DMS.dl="";DMS.da=false;dmStart("");render();return}
  if(a==="dm_s"){var q=document.getElementById("dm_q"),x=(q?q.value:"").trim().slice(0,1000),to=DMS.v==="m"?DMS.to:DMS.o;if(!x||!to)return;q.value="";DMS.dr="";q.focus();
   dmB().then(function(d){if(!d)throw 0;return d.send(to,x)}).then(function(){if(DMS.v==="m")alert(L("تم الإرسال ✓","Sent ✓"))}).catch(function(){alert(L("ما اتبعتش الرسالة","Message not sent"));var q2=document.getElementById("dm_q");if(q2&&!q2.value){q2.value=x;DMS.dr=x}});return}
  if(a==="dm_d"){if(!(DMS.ms||[]).some(function(m){return m.id===id&&m.from===DMS.me}))return;if(DMS.dl!==id){DMS.dl=id;DMS.da=false;dmFill();return}DMS.dl="";dmFill();
@@ -977,7 +980,23 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
   var ids=dmCur().filter(function(m){return m.from===DMS.me}).map(function(m){return m.id});
   dmB().then(function(d){if(!d)throw 0;return Promise.all(ids.map(function(i){return d.del(i).then(function(){return 0},function(){return 1})}))}).then(function(r){if(r.some(function(z){return z}))alert(L("بعض الرسائل ما اتمسحتش","Some messages were not deleted"))}).catch(function(){alert(L("ما اتمسحتش","Not deleted"))});return}
 },true);
-window.dmBtn=function(){var a=ACC(),u=UD[PV];if(a){if(dmSelf(PV)||!u||u.del)return "";}return '<button class="btn" data-a="dm_o" style="font-size:14px;margin-inline-start:auto">'+L("أرسل رسالة","Send message")+'</button>'};
+window.dmBtn=function(){var a=ACC(),u=UD[PV];if(a&&dmSelf(PV))return dmInbox();if(a){if(!u||u.del)return ""}return '<button class="btn" data-a="dm_o" style="font-size:14px;margin-inline-start:auto">'+L("أرسل رسالة","Send message")+'</button>'};
+/* ===== صندوق الرسائل + العلامة الحمراء ===== */
+var DMU=null,DMUid="",DMUme="",DMUS=null,DMUK=0;
+function sk(){var a=ACC();return a?"dmseen_"+a.uid:""}
+function seenGet(){try{return JSON.parse(localStorage.getItem(sk()))||{}}catch(e){return{}}}
+function seenSet(m){try{localStorage.setItem(sk(),JSON.stringify(m))}catch(e){}}
+function dmUnreadN(){if(!DMU||!sk())return 0;var s=seenGet(),g={};DMU.forEach(function(m){if(m.to===DMUme&&m.ts>(s[m.cid]||0))g[m.cid]=1});return Object.keys(g).length}
+function dmUnC(o){var me=DMUme||DMS.me;if(!DMU||!me||!sk())return false;var c=dmCid(me,o),s=seenGet();return DMU.some(function(m){return m.cid===c&&m.to===me&&m.ts>(s[c]||0)})}
+function dmSeen(){if(DMS.v!=="c"||!DMS.ms||!DMS.me||!sk())return;var c=dmCid(DMS.me,DMS.o),mx=0;DMS.ms.forEach(function(m){if(m.cid===c&&m.to===DMS.me&&m.ts>mx)mx=m.ts});if(!mx)return;var s=seenGet();if((s[c]||0)<mx){s[c]=mx;seenSet(s);dmBadge()}}
+function dmBadge(){var n=dmUnreadN();document.querySelectorAll(".dmbd").forEach(function(e){e.style.display=n?"inline-block":"none"})}
+function dmBgSync(){var a=ACC(),id=a?a.uid:"";if(id===DMUid)return;if(DMUS){try{DMUS()}catch(e){}DMUS=null}DMUid=id;DMU=null;DMUme="";var k=++DMUK;if(!id)return;
+ dmB().then(function(d){if(k!==DMUK||!d)return;DMUS=d.listen("",function(ms,uid){if(k!==DMUK)return;DMU=ms;DMUme=uid;dmBadge()},function(){})}).catch(function(){})}
+function dmNavDot(){try{DB.tabs.forEach(function(x){if(x.blocks&&x.blocks.some(function(b){return b.t==="profile"})){var e=document.querySelector('#nav button[data-v="'+x.id+'"]');if(e&&!e.querySelector(".dmbd"))e.insertAdjacentHTML("beforeend",'<span class="dmbd" style="display:none"></span>')}})}catch(e){}}
+window.dmInbox=function(){if(!ACC())return "";return '<button class="btn" data-a="dm_i" style="font-size:14px;margin-inline-start:auto">\u2709\uFE0F '+L("الرسائل","Messages")+'<span class="dmbd" style="display:'+(dmUnreadN()?'inline-block':'none')+'"></span></button>'};
+(function(){var s=document.createElement("style");s.textContent='.dmbd{display:inline-block;width:10px;height:10px;border-radius:50%;background:#dc2626;margin-inline-start:6px;vertical-align:middle}.dmbc{display:inline-block;width:9px;height:9px;border-radius:50%;background:#dc2626;margin-inline-start:6px}';document.head.appendChild(s)})();
+var _rdBG=render;render=function(){_rdBG();dmBgSync();dmNavDot();dmBadge()};
+
 })();
 
 /* ===== اسم المستخدم الثابت ===== */
@@ -988,9 +1007,9 @@ window.unLine=function(id){var u=unOf(id);return u?'<p class="muted" style="marg
 window.unFree=function(x){return claude.use("un").then(function(d){if(!d)throw new Error("off");return d.check(x)})};
 window.unClaim=function(x){return claude.use("un").then(function(d){if(!d)throw new Error("off");return d.claim(x)})};
 window.unCard=function(){var a=ACC();if(!a)return "";var u=unOf(a.uid);
- if(u)return '<div class="card"><b>'+L("اسم المستخدم","Username")+'</b><p style="margin:6px 0 0"><bdi dir="ltr" style="font-weight:700">@'+E(u)+'</bdi></p><p class="muted" style="margin:6px 0 0;font-size:13px">'+L("ثابت ولا يمكن تغييره. اسمك الظاهر تقدر تعدّله براحتك.","Permanent and can't be changed. Your display name can be edited anytime.")+'</p></div>';
+ if(u)return '<div class="card"><b>'+L("اسم المستخدم","Username")+'</b>'+hnt(L("(لا يمكن تغييره)","(can't be changed)"))+'<p style="margin:6px 0 0"><bdi dir="ltr" style="font-weight:700">@'+E(u)+'</bdi></p><p class="muted" style="margin:6px 0 0;font-size:13px">'+L("ثابت ولا يمكن تغييره. اسمك الظاهر تقدر تعدّله براحتك.","Permanent and can't be changed. Your display name can be edited anytime.")+'</p></div>';
  return '<div class="card"><b>'+L("اختار اسم المستخدم","Choose your username")+'</b><p class="muted" style="margin:6px 0 0;font-size:13px">'+L("مرة واحدة بس، ومش هتقدر تغيّره بعد كده. ٣ إلى ٢٠ حرف إنجليزي أو رقم أو _","One time only, it can't be changed later. 3 to 20 English letters, digits or _")+'</p><input class="acf" id="ac_un" dir="ltr" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" style="margin-top:8px"><div class="row"><button class="btn" data-a="un_s">'+L("احجز الاسم","Reserve username")+'</button></div></div>'};
-var _rdUN=render;render=function(){var a=ACC();if(a&&!a.un&&UD[a.uid]&&UD[a.uid].un){a.un=UD[a.uid].un;asv()}_rdUN()};
+var _rdUN=render;render=function(){var a=ACC();if(a&&UD[a.uid]&&UD[a.uid].un&&a.un!==UD[a.uid].un){a.un=UD[a.uid].un;asv()}_rdUN()};
 document.addEventListener("click",async function(e){var b=e.target.closest("button");if(!b||b.dataset.a!=="un_s")return;e.stopImmediatePropagation();
  var a=ACC();if(!a||unOf(a.uid))return;var x=gv("ac_un").trim();
  if(!RXU.test(x))return alert(L("اسم المستخدم: ٣ إلى ٢٠ حرف إنجليزي أو رقم أو _","Username: 3 to 20 English letters, digits or _"));
@@ -1000,15 +1019,17 @@ document.addEventListener("click",async function(e){var b=e.target.closest("butt
  a.un=x;asv();upUser();alert(L("تم حجز اسم المستخدم ✓","Username reserved ✓"));render()},true);
 })();
 /* ===== رسائل المستخدم (تظهر للمطور فقط داخل صفحة المستخدم) ===== */
+function hnt(t){return ' <span class="muted" style="font-size:13px;font-weight:400">'+t+'</span>'}
 (function(){
 var S={uid:"",ms:null,off:0,un:null,open:{},P:null};
 function api(){return S.P||(S.P=(window.claude&&claude.use)?claude.use("dm"):Promise.resolve(null))}
+function rr(){var e=document.getElementById("dx_unv"),v=e?e.value:"";render();var e2=document.getElementById("dx_unv");if(e2&&v)e2.value=v}
 function stop(){if(S.un){try{S.un()}catch(e){}S.un=null}S.uid="";S.ms=null;S.off=0}
 function start(uid){if(S.uid===uid)return;stop();S.uid=uid;
  api().then(function(d){if(S.uid!==uid)return;
-  if(!d||!d.watch){S.off=1;S.ms=[];render();return}
-  S.un=d.watch(uid,function(ms){if(S.uid!==uid)return;S.ms=ms;render()},function(){if(S.uid!==uid)return;S.off=1;S.ms=S.ms||[];render()})
- }).catch(function(){if(S.uid!==uid)return;S.off=1;S.ms=[];render()})}
+  if(!d||!d.watch){S.off=1;S.ms=[];rr();return}
+  S.un=d.watch(uid,function(ms){if(S.uid!==uid)return;S.ms=ms;rr()},function(){if(S.uid!==uid)return;S.off=1;S.ms=S.ms||[];rr()})
+ }).catch(function(){if(S.uid!==uid)return;S.off=1;S.ms=[];rr()})}
 function nm(id){var u=UD[id]||{};return (u.del?L("مستخدم محذوف","Deleted user"):nmOf(id))+(u.un?" @"+u.un:"")}
 function tm(ts){try{return new Date(ts).toLocaleString(lang==="en"?"en-US":"ar-EG",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return""}}
 function note(t){return '<p class="muted" style="margin:8px 0 0">'+t+'</p>'}
@@ -1025,11 +1046,15 @@ function card(){
   body=ks.map(function(k){var l=g[k],o=l[0].from===S.uid?l[0].to:l[0].from,op=!!S.open[k];
    return '<div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)">'+hdr(k,E(nm(o)),String(l.length),op)+(op?l.map(msg).join(""):'')+'</div>'}).join("")}
  return '<div class="card">'+hdr("_all",'\u2709\uFE0F '+L("الرسائل","Messages"),cnt,open)+(open?'<div style="margin-top:6px">'+body+'</div>':'')+'</div>'}
-document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b||!b.dataset||b.dataset.a!=="dx_t")return;e.stopImmediatePropagation();if(!isDev())return;var k=b.dataset.k;S.open[k]=!S.open[k];render()},true);
+function ucard(){var u=UD[PV]||{};return '<div class="card"><b>'+L("اسم المستخدم (المطور)","Username (developer)")+'</b><p style="margin:6px 0 0" dir="ltr">'+(u.un?'@'+E(u.un):'<span class="muted">\u2014</span>')+'</p><input class="acf" id="dx_unv" dir="ltr" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="'+L("اسم مستخدم جديد","New username")+'" style="margin-top:8px"><div class="row"><button class="btn" data-a="dx_un">'+L("تغيير","Change")+'</button></div></div>'}
+function chg(){var el=document.getElementById("dx_unv"),x=el?el.value.trim():"",uid=PV,old=(UD[uid]||{}).un||"";
+ if(!window.RXU||!RXU.test(x))return alert(L("اسم المستخدم: ٣ إلى ٢٠ حرف إنجليزي أو رقم أو _","Username: 3 to 20 English letters, digits or _"));
+ claude.use("un").then(function(d){if(!d||!d.devSet)throw 0;var same=old&&old.toLowerCase()===x.toLowerCase();return (same?Promise.resolve(true):d.check(x)).then(function(free){if(!free){alert(L("اسم المستخدم ده مأخوذ","This username is taken"));return}return d.devSet(uid,old,x).then(function(){if(el)el.value="";alert(L("تم تغيير اسم المستخدم ✓","Username changed ✓"))})})}).catch(function(){alert(L("ما اتغيّرش، تأكد إن القواعد اتنشرت","Not changed, make sure the rules are published"))})}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b||!b.dataset||(b.dataset.a!=="dx_t"&&b.dataset.a!=="dx_un"))return;e.stopImmediatePropagation();if(!isDev())return;if(b.dataset.a==="dx_un"){chg();return}var k=b.dataset.k;S.open[k]=!S.open[k];rr()},true);
 var _pvM=pvHTML;
 pvHTML=function(){var h=_pvM();if(!isDev()||!PV)return h;start(PV);
  var mk='<div class="card"><h2 style="margin:0;display:flex',i=h.indexOf(mk);
- return i<0?h+card():h.slice(0,i)+card()+h.slice(i)};
+ var c=ucard()+card();return i<0?h+c:h.slice(0,i)+c+h.slice(i)};
 var _rdM=render;
 render=function(){if(!PV||!isDev()||(window.DMS&&DMS.v))stop();_rdM()};
 })();
