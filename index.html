@@ -1430,94 +1430,26 @@ function sch(){if(!q){q=1;(window.requestAnimationFrame||setTimeout)(fx)}}
 new MutationObserver(sch).observe(document.body,{childList:true,subtree:true});sch();
 })();
 </script>
+<style id="pcs">.card>p.pom~p.verse{font-size:calc(var(--fs,24px)*.8);line-height:1.8;margin-bottom:6px}.card>p.pom~p.ref{font-size:.92em;margin-bottom:4px}</style>
 <script>
-/* التعليقات: كل تعليق مستند مستقل في collection اسمها comments */
-var CMP=null,CMD="",CMN=30,CMC=[],CMU=null,CMB=null,CMERR=false,CME=null;
-(async function(){try{if(!window.claude||!claude.use)return;var d=await claude.use("db");if(d){CMB=d.collection("comments");if(window.cmSub)window.cmSub();if(window.cmKick)window.cmKick()}}catch(e){}})();
+/* زر الإبلاغ على المنشورات */
 (function(){
-var CMR=null,CMEC="",CMLD=false;
-function cmSave(id){try{if(id)sessionStorage.setItem("cmp",id);else sessionStorage.removeItem("cmp")}catch(e){}
- try{var u=location.pathname+location.search+(id?"#post="+encodeURIComponent(id):"");history.replaceState(history.state,"",u)}catch(e){}}
-function cmLoad(){var id=null;try{var m=/[#&]post=([^&]+)/.exec(location.hash||"");if(m)id=decodeURIComponent(m[1])}catch(e){}
- if(!id)try{id=sessionStorage.getItem("cmp")}catch(e){}return id||null}
-window.cmKick=function(){if(CMP&&CMB){var id=CMP;cmGo(id);render()}};
-var RE=/<button class="btn alt" data-a="vp_h"[^>]*>[\s\S]*?<\/button>/;
 var _vcCM=vcard,POM="";
 var RDEL=/<button class="btn alt" data-a="vp_d"[^>]*>[\s\S]*?<\/button>/,RRP=/<button class="btn alt"(?: disabled>|[^>]*data-a="rp_s")[\s\S]*?<\/button>/,RPEN=/<button class="ic" data-a="vp_e"[^>]*>[\s\S]*?<\/button>/;
 vcard=function(p){var h=_vcCM(p);if(!p||h.indexOf('data-a="vp_es"')>-1)return h;
  var own=p.u===UID2&&ACC(),open=POM===p.id,ex='',idq=E(p.id);
  h=h.replace(RDEL,'').replace(RRP,'');if(own)h=h.replace(RPEN,'');
- h=h.replace(/<button class="btn alt" data-a="vp_h"[^>]*>[\s\S]*?<\/button>/,function(m){return m+'<button class="btn alt" data-a="cm_o" data-id="'+idq+'">\u{1F4AC} '+L("تعليق","Comment")+' '+cmCnt(p.id)+'</button>'});
- if(own){h=h.replace('<div class="card">','<div class="card" data-own="'+idq+'">');
+  if(own){h=h.replace('<div class="card">','<div class="card" data-own="'+idq+'">');
   }
  else{var rk=p.id+"_"+UID2,bb='';
   if(open)bb=(RPD&&RPD[rk])?'<button class="btn alt" disabled style="position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;z-index:5;background:var(--card);box-shadow:0 6px 18px rgba(0,0,0,.28)">'+L("تم الإبلاغ ✓","Reported ✓")+'</button>':'<button class="btn alt" data-a="rp_s" data-id="'+idq+'" style="position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;z-index:5;background:var(--card);box-shadow:0 6px 18px rgba(0,0,0,.28)">'+(RPC===p.id?L("اضغط تاني للتأكيد","Tap again"):L("إبلاغ","Report"))+'</button>';
   var rd=!!(RPD&&RPD[rk]);
   ex='<span style="position:relative;display:inline-flex"><button class="btn alt" data-a="pm_t" data-id="'+idq+'" aria-label="'+(rd?L("إلغاء الإبلاغ","Cancel report"):L("إبلاغ","Report"))+'" style="'+(rd?'color:#d93025;border-color:#d93025;background:rgba(217,48,37,.12)':'filter:grayscale(1);opacity:.75')+'">\u{1F6A9}</button>'+(rd?'':bb)+'</span>'}
  return h.replace(/<\/div><\/div>$/,function(){return ex+'</div></div>'})};
-function cmName(c){if(c.u===UID2&&ACC())return VN||c.n;return (UD&&UD[c.u]&&UD[c.u].n)||c.n||L("مستخدم","User")}
-function cmStop(){CMC=[]}
-var CMSU=null,CMALL={},CMM="";
-function cmCnt(id){return (CMALL[id]||[]).length}
-window.cmSub=function(){if(!CMB||CMSU)return;
- var tmr=setTimeout(function(){if(!CMLD){CMERR=true;var l=document.getElementById("cm_l");if(l)l.innerHTML=cmList()}},10000);
- CMSU=CMB.onSnapshot(function(sn){clearTimeout(tmr);CMERR=false;CMLD=true;var m={};
-   sn.docs.forEach(function(x){var q=x.data();if(q&&q.id&&q.pid&&q.x){(m[q.pid]=m[q.pid]||[]).push(q)}});CMALL=m;
-   if(CMP){CMC=m[CMP]||[];var l=document.getElementById("cm_l");if(l){if(!document.getElementById("cm_et"))l.innerHTML=cmList();var h=document.getElementById("cm_h");if(h)h.textContent=cmHead()}else if(!document.querySelector(".acf"))render()}
-   else if(!document.querySelector(".acf"))render()},
-  function(er){clearTimeout(tmr);CMERR=true;CMEC=(er&&(er.code||er.message))||"";var l=document.getElementById("cm_l");if(l)l.innerHTML=cmList()})};
-function cmGo(id){CMP=id;CMN=30;cmSave(id);CMC=CMALL[id]||[];window.cmSub()}
-function cmHead(){return L("التعليقات","Comments")+" ("+CMC.length+")"}
-function cmList(){
- if(CMERR)return '<div class="card"><p class="muted" style="margin:0">'+L("التعليقات مش متاحة دلوقتي.","Comments are unavailable right now.")+'</p></div>';
- if(!CMLD)return '<div class="card"><p class="muted" style="margin:0">'+L("بيحمّل التعليقات…","Loading comments…")+'</p></div>';
- var cs=CMC.slice().sort(function(x,y){return x.ts-y.ts}),h="";
- if(!cs.length)return '<div class="card"><p class="muted" style="margin:0">'+L("لسه مفيش تعليقات.","No comments yet.")+'</p></div>';
- if(cs.length>CMN)h+='<button class="btn alt" data-a="cm_m" style="margin-bottom:8px">'+L("عرض تعليقات أقدم","Show older comments")+' ('+(cs.length-CMN)+')</button>';
- var a=ACC(),pp=f2(VP,CMP),powner=!!(a&&pp&&pp.u===UID2),dv=isDev();
- cs.slice(-CMN).forEach(function(c){
-  var mine=!!(a&&c.u===UID2),canE=mine||dv,canD=mine||dv||powner,ed=CME===c.id;
-  var pen=(canE||canD)?'<button class="lnk" data-a="cm_p" data-id="'+E(c.id)+'" aria-label="'+L("خيارات","Options")+'" style="text-decoration:none;font-size:15px">✏️</button> ':'';
-  var body=ed?'<textarea class="acf" id="cm_et" maxlength="300" dir="auto" style="min-height:70px">'+E(c.x)+'</textarea><div class="row"><button class="btn" data-a="cm_es" data-id="'+E(c.id)+'">'+L("حفظ","Save")+'</button><button class="btn alt" data-a="cm_ex">'+L("إلغاء","Cancel")+'</button></div>':'<p class="po" dir="auto">'+E(c.x)+'</p>';
-  var menu=(CMM===c.id&&!ed)?'<div class="row">'+(canE?'<button class="btn alt" data-a="cm_e" data-id="'+E(c.id)+'">✏️ '+L("تعديل","Edit")+'</button>':'')+(canD?'<button class="btn alt" data-a="cm_d" data-id="'+E(c.id)+'">'+(CMD===c.id?L("اضغط تاني للحذف","Tap again to delete"):L("حذف","Delete"))+'</button>':'')+'</div>':'';
-  h+='<div class="card"><p class="pom" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>'+pen+'<button class="lnk" data-a="pv_o" data-id="'+E(c.u)+'">'+E(cmName(c))+'</button></span><span dir="auto">'+E(tm(c.ts))+(c.ed?' · '+L("معدّل","edited"):'')+'</span></p>'+body+menu+'</div>'});
- return h}
-function cmHTML(p){
- var a=ACC(),h='<button class="btn alt" data-a="cm_x">'+L("رجوع","Back")+'</button>'+vcard(p)+'<h2 id="cm_h">'+cmHead()+'</h2>';
- if(a)h+='<div class="card"><p class="pom">\u{1F464} '+E(VN)+'</p><textarea class="acf" id="cm_t" maxlength="300" dir="auto" style="min-height:80px" placeholder="'+E(L("اكتب تعليقك…","Write a comment…"))+'"></textarea><div class="row"><button class="btn" data-a="cm_s">'+L("نشر التعليق","Post comment")+'</button></div></div>';
- else h+='<div class="card"><p class="muted" style="margin:0 0 8px">'+L("سجّل دخول عشان تعلق.","Sign in to comment.")+'</p><button class="btn" data-a="cm_si">'+L("تسجيل الدخول","Sign in")+'</button></div>';
- return h+'<div id="cm_l">'+cmList()+'</div>'}
-var _rdCM=render;
-render=function(){if(!CMP&&CMR&&f2(VP,CMR)){var rid=CMR;CMR=null;cmGo(rid)}
- _rdCM();if(!CMP)return;var p=f2(VP,CMP);if(!p){cmStop();CMP=null;cmSave(null);return}app.innerHTML=cmHTML(p)};
-window.addEventListener("click",function(e){var t0=e.target;
+window.addEventListener("click",function(e){
   var b=e.target.closest&&e.target.closest("button");if(!b||!b.dataset)return;var a=b.dataset.a;if(!a)return;
  if(a==="pm_t"){e.stopImmediatePropagation();e.preventDefault();var _k=b.dataset.id+"_"+UID2;if(RPD&&RPD[_k]){delete RPD[_k];if(RB)RB.doc(_k).delete().catch(function(){});rpSave();POM="";RPC="";render();return}POM=POM===b.dataset.id?"":b.dataset.id;try{RPC=""}catch(x){}render();return}
- if(a==="tab"||a==="pv_o"){cmStop();CMP=null;CMD="";CMR=null;cmSave(null);return}
- if(a.indexOf("cm_")!==0)return;
- e.stopImmediatePropagation();e.preventDefault();
- if(a==="cm_o"){cmGo(b.dataset.id);render();try{window.scrollTo(0,0)}catch(x){}return}
- if(a==="cm_x"){cmStop();CMP=null;CMD="";CMR=null;cmSave(null);render();return}
- var _cl=function(){var l=document.getElementById("cm_l");if(l)l.innerHTML=cmList()};
- if(a==="cm_p"){var pid0=b.dataset.id;CMM=CMM===pid0?"":pid0;CMD="";CME=null;_cl();return}
- if(a==="cm_e"){CME=b.dataset.id;CMD="";CMM="";_cl();var te=document.getElementById("cm_et");if(te)te.focus();return}
- if(a==="cm_ex"){CME=null;_cl();return}
- if(a==="cm_es"){var eid=b.dataset.id,et=gv("cm_et").trim().slice(0,300),oc=CMC.filter(function(x){return x.id===eid})[0];
-  if(!oc||!CMB){CME=null;_cl();return}
-  if(!et||et===oc.x){CME=null;_cl();return}
-  CMB.doc(eid).set(Object.assign({},oc,{x:et,ed:1})).then(function(){CME=null;CMM="";_cl()},function(){alert(L("التعديل ما اتحفظش، جرّب تاني","Couldn't save the edit, try again"))});return}
- if(a==="cm_d"){var did=b.dataset.id;if(CMD!==did){CMD=did;_cl();return}CMD="";CMM="";
-  if(CMB)CMB.doc(did).delete().catch(function(){alert(L("ما اتحذفش","Couldn't delete"))});return}
- if(a==="cm_m"){CMN+=30;var l=document.getElementById("cm_l");if(l)l.innerHTML=cmList();return}
- if(a==="cm_si"){var tb=DB.tabs.filter(function(t){return t.blocks&&t.blocks.some(function(k){return k.t==="profile"})})[0];cmStop();CMP=null;CMR=null;cmSave(null);PV=null;if(tb)view=tb.id;EI=true;render();return}
- if(a==="cm_s"){if(!ACC()){alert(L("سجّل دخول الأول عشان تعلق","Sign in to comment"));return}
-  var t=gv("cm_t").trim().slice(0,300);if(!t||!CMP||!CMB)return;
-  var nc={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),pid:CMP,u:UID2,n:VN,x:t,ts:Date.now()},tx=document.getElementById("cm_t");
-  if(tx)tx.value="";
-  CMB.doc(nc.id).set(nc).then(function(){},function(){alert(L("التعليق ما اتنشرش، جرّب تاني","Couldn't post the comment, try again"));if(tx&&!tx.value)tx.value=t});return}
 },true);
-CMR=cmLoad();try{render()}catch(e){}
-window.cmKick();
 })();
 </script>
 <script>
