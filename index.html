@@ -321,8 +321,10 @@ function vsave(p,del){lsv();if(FB){(del?FB.doc(p.id).delete():FB.doc(p.id).set(p
 function vcomp(){
  if(!CF)return '<div class="card"><p class="pom" style="margin:0 0 8px">👤 '+E(VN)+'</p><button class="cmp" data-a="vp_o">'+L("شارك بآية اليوم…","Share a verse of the day…")+'</button></div>';
  return '<div class="card"><p class="pom">👤 '+E(VN)+'</p><label>'+L("المرجع (مثال: رومية ٨: ٢٨)","Reference (e.g. Romans 8:28)")+'</label><input id="vc_r" maxlength="60"><label>'+L("الآية","Verse")+'</label><textarea id="vc_b" maxlength="800"></textarea><div class="row"><button class="btn" data-a="vp_p">'+L("نشر","Post")+'</button><button class="btn alt" data-a="vp_x">'+L("إلغاء","Cancel")+'</button></div></div>'}
+function pmAr(p){var m=String(p.n||"").match(/[A-Za-z\u0600-\u06FF]/);return m?/[\u0600-\u06FF]/.test(m[0]):lang!=="en"}
+function pmDate(p){try{return new Date(p.ts).toLocaleDateString(pmAr(p)?"ar-EG":"en-US",{day:"numeric",month:"long",year:"numeric"})}catch(e){return""}}
 function vcard(p){var h=p.h||[],rf=p.r||(L("آية من ","Verse by ")+p.n),del=p.u===UID2;
- return '<div class="card"><p class="pom"><button class="ic'+((inf(p).b||inf(p).c||inf(p).ch||inf(p).ph)?' on':'')+'" data-a="vp_i" data-id="'+E(p.id)+'" aria-label="info">'+ICO+'</button> <b>'+E(p.n)+'</b> · '+E(fd(p.ts))+'</p>'+(INF===p.id?'<div class="note">'+unLine(p.u)+((inf(p).b||inf(p).c||inf(p).ch||inf(p).ph)?(inf(p).ch?'⛪ '+E(inf(p).ch)+'<br>':'')+(inf(p).c?'📍 '+E(inf(p).c)+'<br>':'')+(inf(p).ph?'📞 <span dir="ltr">'+E(inf(p).ph)+'</span><br>':'')+E(inf(p).b||""):L("ما كتبش بيانات عن نفسه.","No info shared."))+devNote(p)+'</div>':'')+'<p class="ref">'+E(rf)+'</p><p class="verse">'+E(p.x)+'</p><div class="row"><button class="btn alt" data-a="vp_h" data-id="'+E(p.id)+'">'+(h.indexOf(UID2)>-1?"❤️":"🤍")+" "+(h.length+(p.hx||0))+'</button><button class="btn alt'+(isS(rf)?' svr':'')+'" data-a="save" data-r="'+E(rf)+'" data-x="'+E(p.x)+'">'+(isS(rf)?L("محفوظة","Saved"):L("حفظ","Save"))+'</button>'+(del?'<button class="btn alt" data-a="vp_d" data-id="'+E(p.id)+'">'+(PDEL===p.id?L("اضغط تاني للحذف","Tap again"):L("حذف","Delete"))+'</button>':'')+'</div></div>'}
+ return '<div class="card"><p class="pom" dir="'+(pmAr(p)?"rtl":"ltr")+'" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><button class="ic'+((inf(p).b||inf(p).c||inf(p).ch||inf(p).ph)?' on':'')+'" data-a="vp_i" data-id="'+E(p.id)+'" aria-label="info">'+ICO+'</button> <b>'+E(p.n)+'</b></span><span dir="auto">'+E(pmDate(p))+'</span></p>'+(INF===p.id?'<div class="note">'+unLine(p.u)+((inf(p).b||inf(p).c||inf(p).ch||inf(p).ph)?(inf(p).ch?'⛪ '+E(inf(p).ch)+'<br>':'')+(inf(p).c?'📍 '+E(inf(p).c)+'<br>':'')+(inf(p).ph?'📞 <span dir="ltr">'+E(inf(p).ph)+'</span><br>':'')+E(inf(p).b||""):L("ما كتبش بيانات عن نفسه.","No info shared."))+devNote(p)+'</div>':'')+'<p class="ref">'+E(rf)+'</p><p class="verse">'+E(p.x)+'</p><div class="row"><button class="btn alt" data-a="vp_h" data-id="'+E(p.id)+'">'+(h.indexOf(UID2)>-1?"❤️":"🤍")+" "+(h.length+(p.hx||0))+'</button><button class="btn alt'+(isS(rf)?' svr':'')+'" data-a="save" data-r="'+E(rf)+'" data-x="'+E(p.x)+'">'+(isS(rf)?L("محفوظة","Saved"):L("حفظ","Save"))+'</button>'+(del?'<button class="btn alt" data-a="vp_d" data-id="'+E(p.id)+'">'+(PDEL===p.id?L("اضغط تاني للحذف","Tap again"):L("حذف","Delete"))+'</button>':'')+'</div></div>'}
 var HMX=30;document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b||!b.dataset||b.dataset.a!=="hm_m")return;e.stopImmediatePropagation();HMX+=30;render()},true);
 var postsHTML=function(){
  var ow=PUB.map(function(p){return{p:p,pub:1,ts:p.ts}}).concat(OWN?PRV.map(function(p){return{p:p,pub:0,ts:p.ts}}):[]).filter(function(x){return x.p.k!=="v"}).sort(function(a,b){return a.ts-b.ts}),all=VP.map(function(p){return{v:p,ts:p.ts}}).sort(function(a,b){return b.ts-a.ts}),h="";
@@ -894,7 +896,7 @@ bvid=function(){if(MS===""||!cget(MS)){MS="";return mediaHome()}if(catT(MS)==="f
  l.forEach(function(p){var mine=VV.some(function(x){return x.id===p.id}),y=ytId(p.s),u=safe(p.s),cap=(lang==="en"&&p.be)?p.be:p.b;
   h+='<div class="reel">'+(y?'<iframe data-s="https://www.youtube.com/embed/'+y+'?autoplay=1&mute=1&loop=1&playlist='+y+'&playsinline=1&controls=0&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1" allow="autoplay;encrypted-media"></iframe><div class="yov"></div>':'<video src="'+E(u)+'" loop muted playsinline preload="metadata"></video>')
    +'<div class="rc">'+(p.pv?'<span class="bdg" style="color:#fff;border-color:#fff">🔒 '+L("أنا بس","Only me")+'</span>':'')+(cap?'<p>'+E(cap)+'</p>':'')+'</div><div class="ra"><button class="btn" data-a="vx_m" aria-label="sound">\u{1F507}</button>'
-   +'<button class="btn" data-a="sh_s" data-u="'+E(y?"https://youtu.be/"+y:u)+'" aria-label="share">\u{1F517}</button>'+(y?'<a class="btn" href="https://www.youtube.com/watch?v='+y+'" target="_blank" rel="noopener" aria-label="YouTube">\u{1F44D}\u270D\uFE0F</a>':'')
+   +'<button class="btn" data-a="sh_s" data-u="'+E(y?"https://youtu.be/"+y:u)+'" aria-label="share">\u{1F517}</button>'+(y?'<a class="btn" href="https://www.youtube.com/watch?v='+y+'" target="_blank" rel="noopener" aria-label="YouTube">\u270D\uFE0F</a>':'')
    +((dv&&mine)?'<button class="btn" data-a="vy_e" data-id="'+E(p.id)+'">'+PEN+'</button>':'')+'</div></div>'});
  return h+'</div>'};
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest('button[data-a="sh_s"]');if(!b)return;e.stopImmediatePropagation();var u=b.dataset.u;if(navigator.share){navigator.share({title:document.title,url:u}).catch(function(){})}else{try{navigator.clipboard.writeText(u).then(function(){alert(L("اتنسخ الرابط","Link copied"))},function(){prompt("",u)})}catch(x){prompt("",u)}}},true);
@@ -1357,7 +1359,7 @@ function rObs(){if(RIO){try{RIO.disconnect()}catch(e){}RIO=null}var rs=document.
 document.addEventListener("load",function(e){var f=e.target;if(!f||f.tagName!=="IFRAME"||!f.closest)return;var r=f.closest(".reel");if(!r||!RS)return;[600,1500,3000].forEach(function(t){setTimeout(function(){if(RS&&f.getAttribute("src"))rSnd(r,true)},t)})},true);
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-a=vx_m]");if(!b)return;setTimeout(function(){RS=(b.textContent==="\uD83D\uDD0A")},0)},true);
 var _rdRS=render;render=function(){_rdRS();rObs();rlTog()};
-var rlSt=document.createElement("style");rlSt.textContent=":root.rl.rl{--bg:#000;--card:#0d0d0d;--ink:#f2f2f2;--muted:#9a9a9a;--line:#262626}html.rl,html.rl body{background:#000}";document.head.appendChild(rlSt);
+var rlSt=document.createElement("style");rlSt.textContent=":root.rl.rl{--bg:#000;--card:#0d0d0d;--ink:#f2f2f2;--muted:#9a9a9a;--line:#262626}html.rl,html.rl body{background:#000}html.rl header,html.rl nav,html.rl nav#nav{background:#000!important}";document.head.appendChild(rlSt);
 var rlMeta=null,rlOrig="";
 function rlTog(){var on=!!document.querySelector(".reels");document.documentElement.classList.toggle("rl",on);
  var m=document.querySelector('meta[name="theme-color"]');if(m){if(on&&m.content!=="#000000"){rlOrig=m.content;m.content="#000000"}else if(!on&&rlOrig){m.content=rlOrig;rlOrig=""}}}
@@ -1417,6 +1419,14 @@ document.addEventListener("touchend",function(e){if(!on)return;on=false;var t=e.
  bs.forEach(function(b,k){if(b.getAttribute("aria-selected")==="true")i=k});if(i<0)return;
  var rtl=getComputedStyle(nav).direction==="rtl",step=(dx<0)?(rtl?-1:1):(rtl?1:-1),b=bs[i+step];
  if(b){b.click();try{b.scrollIntoView({inline:"nearest",block:"nearest"})}catch(x){}}},{passive:true});
+})();
+</script>
+<script>
+/* أي نص عربي يتكتب من اليمين حتى لو التطبيق بالإنجليزي */
+(function(){var q=0,SEL='p.ref:not([dir]),p.verse:not(.en):not([dir]),.po:not([dir]),.pot:not([dir])';
+function fx(){q=0;try{document.querySelectorAll(SEL).forEach(function(e){e.setAttribute("dir","auto")})}catch(x){}}
+function sch(){if(!q){q=1;(window.requestAnimationFrame||setTimeout)(fx)}}
+new MutationObserver(sch).observe(document.body,{childList:true,subtree:true});sch();
 })();
 </script>
 </body>
