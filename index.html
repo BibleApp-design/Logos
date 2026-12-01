@@ -126,7 +126,7 @@ nav{overflow-x:auto}nav button{white-space:nowrap}.yov{position:absolute;inset:0
 var r1,r2;window.__fbReady=null;
 var P=new Promise(function(a){r1=a});window.__fbReady=r1;
 window.NURP=new Promise(function(a){r2=a});window.__nurR=r2;
-if(!(window.claude&&window.claude.use))window.claude={use:function(n){return P.then(function(m){try{return m(n)}catch(e){return null}})}};
+if(!(window.claude&&window.claude.use)){window.__fbShim=1;window.claude={use:function(n){return P.then(function(m){try{return m(n)}catch(e){return null}})}}};
 /* close settings when leaving the profile tab */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b||b.dataset.a!=="tab")return;try{var tb=DB.tabs.filter(function(x){return x.id===b.dataset.v})[0];if(!tb||!tb.blocks.some(function(k){return k.t==="profile"}))window.EI=false}catch(x){window.EI=false}},true);
 })();
@@ -217,7 +217,7 @@ function svKey(o,r){var h=0,x=String(o)+"|"+String(r),i;for(i=0;i<x.length;i++)h
 function svCard(ref,x,owner,mine){var k=svKey(owner,ref),st="padding:4px 10px;font-size:14px;min-height:0",hb=dlyHeart(k),
  db=mine?'<button class="btn alt" data-a="save" data-r="'+E(ref)+'" data-x="'+E(x)+'" style="'+st+'">'+L("حذف","Delete")+'</button>':'<button class="btn alt'+(isS(ref)?' svr':'')+'" data-a="save" data-r="'+E(ref)+'" data-x="'+E(x)+'" style="'+st+'">'+L("حفظ","Save")+'</button>',
  en=lang==="en";
- return '<div class="card"><p class="ref" dir="auto">'+E(ref)+'</p><p class="verse" dir="auto">'+E(x)+'</p><div class="row" dir="ltr" style="display:flex;gap:6px;align-items:center;justify-content:flex-start">'+db+hb+'</div></div>'}
+ return '<div class="card svc"><p class="ref" dir="auto">'+E(ref)+'</p><p class="verse" dir="auto">'+E(x)+'</p><div class="row" dir="ltr" style="display:flex;gap:6px;align-items:center;justify-content:flex-start">'+db+hb+'</div></div>'}
 function svh(){var h='<h2>'+t("sv")+'</h2>';if(!sv.length)h+='<div class="card"><p class="muted">'+t("none")+'</p></div>';sv.forEach(function(s){h+=svCard(s.ref,s.x,(ACC()&&ACC().uid)||UID2,true)});return h}function svv(){app.innerHTML=svh()}
 function v(id){return document.getElementById(id).value.trim()}
 document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||!b.dataset.a)return;var a=b.dataset.a,d=b.dataset;
@@ -278,7 +278,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id=
 view="home";
 
 /* ===== v5: منشورات الصفحة الرئيسية (عام / أنا بس / تعديل / حذف) ===== */
-var SA=!(window.claude&&window.claude.use),PUB=[],PRV=[],OWN=false,USR=null,DBC=null,ART=null,UID=null,PF=null,PDEL=null;
+var SA=!(window.claude&&window.claude.use&&!window.__fbShim),PUB=[],PRV=[],OWN=false,USR=null,DBC=null,ART=null,UID=null,PF=null,PDEL=null;
 try{PUB=JSON.parse(document.getElementById("pp").textContent)||[]}catch(e){}
 try{PRV=JSON.parse(localStorage.getItem("prv"))||[]}catch(e){}
 if(SA)try{var _l=JSON.parse(localStorage.getItem("pubL"));if(_l)PUB=_l}catch(e){}
@@ -1430,7 +1430,7 @@ function sch(){if(!q){q=1;(window.requestAnimationFrame||setTimeout)(fx)}}
 new MutationObserver(sch).observe(document.body,{childList:true,subtree:true});sch();
 })();
 </script>
-<style id="pcs">.card>p.pom~p.verse{font-size:calc(var(--fs,24px)*.8);line-height:1.8;margin-bottom:6px}.card>p.pom~p.ref{font-size:.92em;margin-bottom:4px}</style>
+<style id="pcs">.card.svc>p.verse{font-size:calc(var(--fs,24px)*.8);line-height:1.8;margin-bottom:6px}.card.svc>p.ref{font-size:.92em;margin-bottom:4px}.card>p.pom~p.verse{font-size:calc(var(--fs,24px)*.8);line-height:1.8;margin-bottom:6px}.card>p.pom~p.ref{font-size:.92em;margin-bottom:4px}</style>
 <script>
 /* زر الإبلاغ على المنشورات */
 (function(){
