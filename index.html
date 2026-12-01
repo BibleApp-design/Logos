@@ -552,7 +552,7 @@ function pvHTML(){if(PVS)return '<button class="btn alt" data-a="pv_x">'+L("رج
  h+=pvBtn();if(isDev()){var a=null;Object.keys(ACCS).forEach(function(k){if(ACCS[k].uid===PV)a=ACCS[k]});h+='<hr style="border:0;border-top:1px dashed currentColor;opacity:.3"><div dir="ltr" style="font-size:13px">\u{1F6E1}️ Dev: '+(a?E(a.e):'contact is only visible on the device where the account was registered')+(u.ls?' · last seen '+E(fd(u.ls)):'')+'</div>'+((ACCS[DEV_ID]&&ACCS[DEV_ID].uid===PV)?'':'<div class="row"><button class="btn dg'+(PVDEL?'':' o')+'" data-a="pv_del">'+(PVDEL?L("اضغط تاني للحذف","Tap again"):L("حذف الحساب ومنشوراته","Delete account and posts"))+'</button></div>')}
  h+='</div><h2>'+L("آياته","Verses")+'</h2>';
  return h+(ps.length?ps.map(vcard).join(""):'<div class="card"><p class="muted" style="margin:0">'+L("لم يشارك آيات بعد.","No verses shared yet.")+'</p></div>')}
-document.addEventListener("click",function(e){var b=e.target.closest("button");if(b&&b.dataset.a==="tab"){PV=null;PVS=false;PVDEL=false}},true);
+document.addEventListener("click",function(e){var b=e.target.closest("button");if(b&&b.dataset.a==="tab"){PV=null;PVS=false;PVDEL=false;SS=false}},true);
 document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||!b.dataset.a||b.dataset.a.indexOf("pv_")!==0)return;e.stopImmediatePropagation();var a=b.dataset.a;
  if(a!=="pv_del")PVDEL=false;
  if(a==="pv_o"){PV=b.dataset.id;PVDEL=false;PVS=false}else if(a==="pv_sv"){PVS=true}else if(a==="pv_x"){if(PVS)PVS=false;else PV=null}
@@ -1359,7 +1359,7 @@ function rObs(){if(RIO){try{RIO.disconnect()}catch(e){}RIO=null}var rs=document.
 document.addEventListener("load",function(e){var f=e.target;if(!f||f.tagName!=="IFRAME"||!f.closest)return;var r=f.closest(".reel");if(!r||!RS)return;[600,1500,3000].forEach(function(t){setTimeout(function(){if(RS&&f.getAttribute("src"))rSnd(r,true)},t)})},true);
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-a=vx_m]");if(!b)return;setTimeout(function(){RS=(b.textContent==="\uD83D\uDD0A")},0)},true);
 var _rdRS=render;render=function(){_rdRS();rObs();rlTog()};
-var rlSt=document.createElement("style");rlSt.textContent=":root.rl.rl{--bg:#000;--card:#0d0d0d;--ink:#f2f2f2;--muted:#9a9a9a;--line:#262626}html.rl,html.rl body{background:#000}html.rl header,html.rl nav,html.rl nav#nav{background:#000!important}";document.head.appendChild(rlSt);
+var rlSt=document.createElement("style");rlSt.textContent=":root.rl.rl{--bg:#000;--card:#0d0d0d;--ink:#f2f2f2;--muted:#9a9a9a;--line:#262626}html.rl,html.rl body{background:#000}html.rl header{background:#000!important}html.rl nav,html.rl nav#nav{display:none!important}html.rl .reels{height:calc(100dvh - 165px)}";document.head.appendChild(rlSt);
 var rlMeta=null,rlOrig="";
 function rlTog(){var on=!!document.querySelector(".reels");document.documentElement.classList.toggle("rl",on);
  var m=document.querySelector('meta[name="theme-color"]');if(m){if(on&&m.content!=="#000000"){rlOrig=m.content;m.content="#000000"}else if(!on&&rlOrig){m.content=rlOrig;rlOrig=""}}}
