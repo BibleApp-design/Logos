@@ -356,7 +356,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
  if(a==="vp_sv"){SS=!SS}else if(a==="vp_i"){INF=INF===id?null:id}else if(a==="vp_ei"){EI=!EI}else if(a==="vp_o"){CF=1}else if(a==="vp_x"){CF=0}
  else if(a==="vp_p"){if(!ACC())return alert(L("سجّل دخول الأول عشان تنشر","Sign in to post"));var tx=v("vc_b");if(!tx)return alert(L("اكتب الآية","Write the verse"));var p={id:"v"+Date.now()+UID2.slice(0,4),u:UID2,n:PN(),r:v("vc_r"),x:tx,ts:Date.now(),h:[]};VP.unshift(p);CF=0;vsave(p)}
  else if(a==="vp_h"){var q=f2(VP,id);if(q){if(isDev()){if(Date.now()-(window.DLP||0)>900)q.hx=(q.hx||0)+1;vsave(q)}else{q.h=q.h||[];var k=q.h.indexOf(UID2);if(k>-1)q.h.splice(k,1);else q.h.push(UID2);vsave(q)}}}
- else if(a==="vp_e"){if(!isDev())return;VEDIT=id}else if(a==="vp_ec"){VEDIT=""}else if(a==="vp_es"){if(!isDev())return;var qe=f2(VP,id);if(!qe)return;var tx2=v("ve_x");if(!tx2)return alert(L("اكتب الآية","Write the verse"));qe.x=tx2;qe.r=v("ve_r");qe.ed=Date.now();VEDIT="";vsave(qe)}
+ else if(a==="vp_e"){var qo=f2(VP,id);if(!isDev()&&!(qo&&qo.u===UID2))return;VEDIT=id}else if(a==="vp_ec"){VEDIT=""}else if(a==="vp_es"){var qe=f2(VP,id);if(!qe||(!isDev()&&qe.u!==UID2))return;var tx2=v("ve_x");if(!tx2)return alert(L("اكتب الآية","Write the verse"));qe.x=tx2;qe.r=v("ve_r");qe.ed=Date.now();VEDIT="";vsave(qe)}
  else if(a==="vp_d"){var q0=f2(VP,id);if(!q0||(q0.u!==UID2&&!isDev()))return;if(PDEL!==id){PDEL=id;render();return}var q2=f2(VP,id);VP=VP.filter(function(x){return x.id!==id});PDEL=null;VEDIT="";if(q2)vsave(q2,1)}
  else if(a==="vx_n"){VF={id:"",s:"",c:"",pub:true}}else if(a==="vx_x"){VF=null}
  else if(a==="vx_e"){var o=f2(PUB,id)||f2(PRV,id);if(o)VF={id:o.id,s:o.s,c:o.b,ce:o.be||"",pub:!!f2(PUB,id)}}
@@ -491,7 +491,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
  render()},true);
 var _rd9=render;render=function(){bfApply();subInfo();_rd9()};
 function liveName(p){try{if(!p||!p.u||p.n==="مجهول"||p.n==="Anonymous")return p;var n="";if(p.u===UID2&&ACC())n=VN;else{var d=(typeof UD==="object"&&UD)||{};n=(d[p.u]&&d[p.u].n)||""}if(n&&n!==p.n){var c={};for(var k in p)c[k]=p[k];c.n=n;return c}}catch(e){}return p} var _vcard8=vcard;vcard=function(p){p=liveName(p);
- if(isDev()&&VEDIT===p.id)return '<div class="card"><label>'+L("المرجع","Reference")+'</label><input class="acf" id="ve_r" maxlength="60" value="'+E(p.r||"")+'"><label>'+L("الآية","Verse")+'</label><textarea class="acf" id="ve_x" maxlength="800">'+E(p.x)+'</textarea><div class="row"><button class="btn" data-a="vp_es" data-id="'+E(p.id)+'">'+L("احفظ","Save")+'</button><button class="btn alt" data-a="vp_ec">'+L("إلغاء","Cancel")+'</button><button class="btn dg'+(PDEL===p.id?'':' o')+'" data-a="vp_d" data-id="'+E(p.id)+'">'+(PDEL===p.id?L("اضغط تاني للحذف","Tap again to delete"):L("حذف","Delete"))+'</button></div></div>';
+ if((isDev()||p.u===UID2)&&VEDIT===p.id)return '<div class="card"><label>'+L("المرجع","Reference")+'</label><input class="acf" id="ve_r" maxlength="60" value="'+E(p.r||"")+'"><label>'+L("الآية","Verse")+'</label><textarea class="acf" id="ve_x" maxlength="800">'+E(p.x)+'</textarea><div class="row"><button class="btn" data-a="vp_es" data-id="'+E(p.id)+'">'+L("احفظ","Save")+'</button><button class="btn alt" data-a="vp_ec">'+L("إلغاء","Cancel")+'</button><button class="btn dg'+(PDEL===p.id?'':' o')+'" data-a="vp_d" data-id="'+E(p.id)+'">'+(PDEL===p.id?L("اضغط تاني للحذف","Tap again to delete"):L("حذف","Delete"))+'</button></div></div>';
  var h=_vcard8(p);if(p.n!==L("مجهول","Anonymous")&&p.u)h=h.replace('<b>'+E(p.n)+'</b>','<button class="lnk" data-a="pv_o" data-id="'+E(p.u)+'">'+E(p.n)+'</button>');
  var ex='';
  if(p.u!==UID2){var rk=p.id+"_"+UID2;ex+=RPD[rk]?'<button class="btn alt" disabled>'+L("تم الإبلاغ ✓","Reported ✓")+'</button>':'<button class="btn alt" data-a="rp_s" data-id="'+E(p.id)+'">'+(RPC===p.id?L("اضغط تاني لتأكيد الإبلاغ","Tap again to confirm"):'\u{1F6A9} '+L("إبلاغ","Report"))+'</button>'}
@@ -1433,24 +1433,39 @@ new MutationObserver(sch).observe(document.body,{childList:true,subtree:true});s
 <script>
 /* التعليقات: كل تعليق مستند مستقل في collection اسمها comments */
 var CMP=null,CMD="",CMN=30,CMC=[],CMU=null,CMB=null,CMERR=false,CME=null;
-(async function(){try{if(!window.claude||!claude.use)return;var d=await claude.use("db");if(d)CMB=d.collection("comments")}catch(e){}})();
+(async function(){try{if(!window.claude||!claude.use)return;var d=await claude.use("db");if(d){CMB=d.collection("comments");if(window.cmKick)window.cmKick()}}catch(e){}})();
 (function(){
+var CMR=null,CMEC="",CMLD=false;
+function cmSave(id){try{if(id)sessionStorage.setItem("cmp",id);else sessionStorage.removeItem("cmp")}catch(e){}
+ try{var u=location.pathname+location.search+(id?"#post="+encodeURIComponent(id):"");history.replaceState(history.state,"",u)}catch(e){}}
+function cmLoad(){var id=null;try{var m=/[#&]post=([^&]+)/.exec(location.hash||"");if(m)id=decodeURIComponent(m[1])}catch(e){}
+ if(!id)try{id=sessionStorage.getItem("cmp")}catch(e){}return id||null}
+window.cmKick=function(){if(CMP&&!CMU&&CMB){var id=CMP;cmGo(id);render()}};
 var RE=/<button class="btn alt" data-a="vp_h"[^>]*>[\s\S]*?<\/button>/;
-var _vcCM=vcard;
-vcard=function(p){var h=_vcCM(p);if(!p||CMP===p.id)return h;
- return h.replace(RE,function(m){return m+'<button class="btn alt" data-a="cm_o" data-id="'+E(p.id)+'" aria-label="comments">\u{1F4AC}'+((p.cc||0)>0?' '+p.cc:'')+'</button>'})};
+var _vcCM=vcard,POM="";
+var RDEL=/<button class="btn alt" data-a="vp_d"[^>]*>[\s\S]*?<\/button>/,RRP=/<button class="btn alt"(?: disabled>|[^>]*data-a="rp_s")[\s\S]*?<\/button>/,RPEN=/<button class="ic" data-a="vp_e"[^>]*>[\s\S]*?<\/button>/;
+vcard=function(p){var h=_vcCM(p);if(!p||h.indexOf('data-a="vp_es"')>-1)return h;
+ var own=p.u===UID2&&ACC(),open=POM===p.id,ex='',idq=E(p.id);
+ h=h.replace(RDEL,'').replace(RRP,'');if(own)h=h.replace(RPEN,'');
+ if(CMP!==p.id)h=h.replace(/<button class="btn alt" data-a="vp_h"[^>]*>[\s\S]*?<\/button>/,function(m){return m+'<button class="btn alt" data-a="cm_o" data-id="'+idq+'">'+L("تعليق","Comment")+((p.cc||0)>0?' '+p.cc:'')+'</button>'});
+ if(own){h=h.replace('<div class="card">','<div class="card" data-own="'+idq+'" style="cursor:pointer">');
+  if(open)ex+='<button class="btn alt" data-a="vp_e" data-id="'+idq+'">'+L("تعديل","Edit")+'</button><button class="btn alt" data-a="vp_d" data-id="'+idq+'">'+(PDEL===p.id?L("اضغط تاني للحذف","Tap again"):L("حذف","Delete"))+'</button>'}
+ else{var rk=p.id+"_"+UID2;ex='<button class="btn alt" data-a="pm_t" data-id="'+idq+'" aria-label="'+L("إبلاغ","Report")+'">\u{1F6A9}</button>';
+  if(open)ex+=(RPD&&RPD[rk])?'<button class="btn alt" disabled>'+L("تم الإبلاغ ✓","Reported ✓")+'</button>':'<button class="btn alt" data-a="rp_s" data-id="'+idq+'">'+(RPC===p.id?L("اضغط تاني لتأكيد الإبلاغ","Tap again to confirm"):L("إبلاغ","Report"))+'</button>'}
+ return h.replace(/<\/div><\/div>$/,function(){return ex+'</div></div>'})};
 function cmName(c){if(c.u===UID2&&ACC())return VN||c.n;return (UD&&UD[c.u]&&UD[c.u].n)||c.n||L("مستخدم","User")}
-function cmStop(){if(CMU){try{CMU()}catch(e){}CMU=null}CMC=[];CMERR=false;CME=null}
-function cmGo(id){cmStop();CMP=id;CMD="";CMN=30;
- if(!CMB||!CMB.where){CMERR=true;return}
- try{CMU=CMB.where("pid",id,function(sn){if(CMP!==id)return;CMERR=false;
+function cmStop(){if(CMU){try{CMU()}catch(e){}CMU=null}CMLD=false;CMC=[];CMERR=false;CME=null}
+function cmGo(id){cmStop();CMP=id;CMD="";CMN=30;cmSave(id);
+ if(!CMB||!CMB.where){CMERR=false;CME=null;return}
+ try{CMU=CMB.where("pid",id,function(sn){if(CMP!==id)return;CMERR=false;CMLD=true;
    CMC=sn.docs.map(function(x){return x.data()}).filter(function(q){return q&&q.id&&q.x});
    var l=document.getElementById("cm_l");if(l){if(!document.getElementById("cm_et"))l.innerHTML=cmList();var h=document.getElementById("cm_h");if(h)h.textContent=cmHead()}else render()},
-  function(){if(CMP!==id)return;CMERR=true;var l=document.getElementById("cm_l");if(l)l.innerHTML=cmList()})}catch(e){CMERR=true}}
+  function(er){if(CMP!==id)return;CMERR=true;CMEC=(er&&(er.code||er.message))||"";try{console.warn("comments error",er)}catch(x){}var l=document.getElementById("cm_l");if(l)l.innerHTML=cmList()})}catch(e){CMERR=true;CMEC=String(e&&e.message||e)}}
 function cmHead(){return L("التعليقات","Comments")+" ("+CMC.length+")"}
 function cmList(){
- if(CMERR)return '<div class="card"><p class="muted" style="margin:0">'+L("التعليقات مش متاحة دلوقتي.","Comments are unavailable right now.")+'</p></div>';
+ if(CMERR)return '<div class="card"><p class="muted" style="margin:0">'+L("التعليقات مش متاحة دلوقتي.","Comments are unavailable right now.")+(CMEC?' <span dir="ltr" style="font-size:12px">('+E(CMEC)+')</span>':'')+'</p></div>';
  var a=ACC(),p=f2(VP,CMP),own=p&&p.u===UID2&&a,cs=CMC.slice().sort(function(x,y){return x.ts-y.ts}),h="";
+ if(!CMLD&&!CMERR)return '<div class="card"><p class="muted" style="margin:0">'+L("بيحمّل التعليقات…","Loading comments…")+'</p></div>';
  if(!cs.length)return '<div class="card"><p class="muted" style="margin:0">'+L("لسه مفيش تعليقات.","No comments yet.")+'</p></div>';
  if(cs.length>CMN)h+='<button class="btn alt" data-a="cm_m" style="margin-bottom:8px">'+L("عرض تعليقات أقدم","Show older comments")+' ('+(cs.length-CMN)+')</button>';
  cs.slice(-CMN).forEach(function(c){var mine=(c.u===UID2&&a)||own||isDev();
@@ -1463,15 +1478,19 @@ function cmHTML(p){
  else h+='<div class="card"><p class="muted" style="margin:0 0 8px">'+L("سجّل دخول عشان تعلق.","Sign in to comment.")+'</p><button class="btn" data-a="cm_si">'+L("تسجيل الدخول","Sign in")+'</button></div>';
  return h+'<div id="cm_l">'+cmList()+'</div>'}
 var _rdCM=render;
-render=function(){_rdCM();if(!CMP)return;var p=f2(VP,CMP);if(!p){cmStop();CMP=null;return}app.innerHTML=cmHTML(p)};
-window.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b||!b.dataset)return;var a=b.dataset.a;if(!a)return;
- if(a==="tab"||a==="pv_o"){cmStop();CMP=null;CMD="";return}
+render=function(){if(!CMP&&CMR&&f2(VP,CMR)){var rid=CMR;CMR=null;cmGo(rid)}
+ _rdCM();if(!CMP)return;var p=f2(VP,CMP);if(!p){cmStop();CMP=null;cmSave(null);return}app.innerHTML=cmHTML(p)};
+window.addEventListener("click",function(e){var t0=e.target;
+ if(t0&&t0.closest&&!t0.closest("button,a,input,textarea,select,label")){var oc=t0.closest("[data-own]");if(oc){var sl=window.getSelection&&String(window.getSelection());if(!sl){POM=POM===oc.dataset.own?"":oc.dataset.own;try{RPC=""}catch(x){}render();return}}}
+ var b=e.target.closest&&e.target.closest("button");if(!b||!b.dataset)return;var a=b.dataset.a;if(!a)return;
+ if(a==="pm_t"){e.stopImmediatePropagation();e.preventDefault();POM=POM===b.dataset.id?"":b.dataset.id;try{RPC=""}catch(x){}render();return}
+ if(a==="tab"||a==="pv_o"){cmStop();CMP=null;CMD="";CMR=null;cmSave(null);return}
  if(a.indexOf("cm_")!==0)return;
  e.stopImmediatePropagation();e.preventDefault();
  if(a==="cm_o"){cmGo(b.dataset.id);render();try{window.scrollTo(0,0)}catch(x){}return}
- if(a==="cm_x"){cmStop();CMP=null;CMD="";render();return}
+ if(a==="cm_x"){cmStop();CMP=null;CMD="";CMR=null;cmSave(null);render();return}
  if(a==="cm_m"){CMN+=30;var l=document.getElementById("cm_l");if(l)l.innerHTML=cmList();return}
- if(a==="cm_si"){var tb=DB.tabs.filter(function(t){return t.blocks&&t.blocks.some(function(k){return k.t==="profile"})})[0];cmStop();CMP=null;PV=null;if(tb)view=tb.id;EI=true;render();return}
+ if(a==="cm_si"){var tb=DB.tabs.filter(function(t){return t.blocks&&t.blocks.some(function(k){return k.t==="profile"})})[0];cmStop();CMP=null;CMR=null;cmSave(null);PV=null;if(tb)view=tb.id;EI=true;render();return}
  if(a==="cm_s"){if(!ACC()){alert(L("سجّل دخول الأول عشان تعلق","Sign in to comment"));return}
   var t=gv("cm_t").trim().slice(0,300);if(!t||!CMP||!CMB)return;
   var nc={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),pid:CMP,u:UID2,n:VN,x:t,ts:Date.now()},tx=document.getElementById("cm_t");
@@ -1487,7 +1506,8 @@ window.addEventListener("click",function(e){var b=e.target.closest&&e.target.clo
  if(a==="cm_d"){var id=b.dataset.id;if(CMD!==id){CMD=id;var l2=document.getElementById("cm_l");if(l2)l2.innerHTML=cmList();return}CMD="";
   var pid=CMP;if(CMB)CMB.doc(id).delete().then(function(){try{if((f2(VP,pid)||{}).cc>0)FB.doc(pid).inc("cc",-1).catch(function(){})}catch(x){}},function(){alert(L("ما اتحذفش","Couldn't delete"))})}
 },true);
-try{render()}catch(e){}
+CMR=cmLoad();try{render()}catch(e){}
+window.cmKick();
 })();
 </script>
 </body>
