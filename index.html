@@ -1098,14 +1098,65 @@ function g2End(){var sc=G2.sc,old=g2Lb(),best=g2Best();g2Abort();G2.over=1;G2.nw
  var a=gmMe();if(!a||!G2B||sc<=0||sc<=old)return;
  var d={id:a.uid,n:String(a.n||a.un||"?").slice(0,40),s:sc,ts:Date.now()};
  G2B.doc(a.uid).set(d).then(function(){G2M=G2M.filter(function(x){return x.id!==d.id});G2M.push(d);g2Fill()}).catch(function(){})}
-var _gp0=gamePage;gamePage=function(){var t='<div class="row" style="margin:0 0 10px">'+[["1","\u2B50 "+L("صيد النجوم","Star Catcher")],["2","\u{1F54A}\uFE0F "+L("ذاكرة الرموز","Symbol Memory")]].map(function(x){return'<button class="btn'+(+x[0]===GSEL?'':' alt')+'" style="flex:1;padding:9px 8px" data-a="g2_t" data-g="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>';return t+(GSEL===2?g2Page():_gp0())};
+var _gp0=gamePage;gamePage=function(){var t='<div class="row" style="margin:0 0 10px">'+[["1","\u2B50 "+L("صيد النجوم","Star Catcher")],["2","\u{1F54A}\uFE0F "+L("ذاكرة الرموز","Symbol Memory")],["3","\u{1F50D} "+L("اكتشف المختلف","Odd One Out")]].map(function(x){return'<button class="btn'+(+x[0]===GSEL?'':' alt')+'" style="flex:1;padding:9px 4px;font-size:13px" data-a="g2_t" data-g="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>';return t+(GSEL===3?g3Page():GSEL===2?g2Page():_gp0())};
 var _rdG2=render;render=function(){if(G2.p&&document.getElementById("g2Stage"))return;_rdG2()};
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b||!b.dataset)return;var a=b.dataset.a;
  if(a==="g2_p"){e.stopImmediatePropagation();g2Press(+b.dataset.i);return}
  if(a==="g2_s"){e.stopImmediatePropagation();g2Start();return}
- if(a==="g2_t"){e.stopImmediatePropagation();g2Abort();GSEL=+b.dataset.g===2?2:1;render();return}
+ if(a==="g2_t"){e.stopImmediatePropagation();g2Abort();g3Abort();GSEL=+b.dataset.g===3?3:+b.dataset.g===2?2:1;render();return}
  if(G2.p)g2Abort()},true);
 document.addEventListener("visibilitychange",function(){if(document.hidden&&G2.p)g2End()});
+var G3M=[],G3B=null,G3SUB=0,G3ERR=0,G3={sc:0,p:0,over:0,nw:0,odd:-1,end:0,t:0};
+var G3P=[["\u{1F41F}","\u{1F420}"],["\u2B50","\u{1F31F}"],["\u{1F34E}","\u{1F345}"],["\u{1F319}","\u{1F31B}"],["\u{1F514}","\u{1F6CE}\uFE0F"],["\u{1F339}","\u{1F337}"],["\u{1F411}","\u{1F410}"],["\u{1F33F}","\u2618\uFE0F"],["\u{1F35E}","\u{1F956}"],["\u{1F54A}\uFE0F","\u{1F985}"],["\u{1F34A}","\u{1F351}"]];
+var g3css=document.createElement("style");
+g3css.textContent='.g3st{position:relative;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 30% 15%,#1f6b57,#0a2420);padding:44px 10px 12px;user-select:none;-webkit-user-select:none}'
++'.g3g{display:grid;gap:6px;direction:ltr;width:100%;max-width:320px;aspect-ratio:1;margin:0 auto}'
++'.g3c{border:0;border-radius:10px;background:rgba(255,255,255,.12);font:inherit;font-size:clamp(20px,7vw,32px);line-height:1;color:#fff;cursor:pointer;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}'
++'.g3c.bad{background:#b3362f}';
+document.head.appendChild(g3css);
+function g3Sub(){if(G3SUB)return;G3SUB=1;(async function(){try{if(!window.BE||!BE.use){G3SUB=0;return}var d=await BE.use("db");if(!d){G3SUB=0;return}G3B=d.collection("gscores3");G3B.onSnapshot(function(sn){G3ERR=0;G3M=sn.docs.map(function(x){return x.data()}).filter(function(q){return q&&q.id&&typeof q.s==="number"});g3Fill()},function(){G3ERR=1;g3Fill()})}catch(e){G3SUB=0}})()}
+function g3Lb(){var a=gmMe(),m=a&&G3M.filter(function(x){return x.id===a.uid})[0];return m?m.s:0}
+function g3Loc(){try{return +localStorage.getItem("g3b")||0}catch(e){return 0}}
+function g3Best(){return Math.max(g3Lb(),g3Loc())}
+function g3BoardHTML(){if(G3ERR&&!G3M.length)return'<p class="muted" style="margin:8px 0 0">'+L("القائمة مش متاحة دلوقتي.","Leaderboard unavailable.")+'</p>';
+ var l=G3M.slice().sort(function(a,b){return b.s-a.s||a.ts-b.ts}),me=gmMe(),md=["\u{1F947}","\u{1F948}","\u{1F949}"];
+ if(!l.length)return'<p class="muted" style="margin:8px 0 0">'+L("لسه مفيش حد سجّل. كن أول واحد!","No scores yet. Be the first!")+'</p>';
+ var row=function(x,i){return'<div class="gmrow'+(me&&x.id===me.uid?' me':'')+'"><span class="gmk">'+(md[i]||(i+1))+'</span><span class="gmn" dir="auto">'+E(x.n||"?")+'</span><b>'+x.s+'</b></div>'};
+ var h=l.slice(0,30).map(row).join("");
+ if(me){var ix=l.findIndex(function(x){return x.id===me.uid});if(ix>=30)h+='<div class="muted" style="text-align:center">\u22EF</div>'+row(l[ix],ix)}
+ return h}
+function g3OvHTML(){var me=gmMe(),b=g3Best(),h;
+ if(G3.over)h='<b>'+L("خلص الوقت!","Time's up!")+'</b><p style="font-size:30px;font-weight:800">'+G3.sc+' \u{1F50D}</p>'+(G3.nw?'<p>\u{1F389} '+L("رقم قياسي جديد ليك!","New personal best!")+'</p>':'')+(me?'':'<p>'+L("سجّل دخول عشان اسمك يظهر في القائمة","Sign in to get on the board")+'</p>');
+ else h='<b>\u{1F50D} '+L("اكتشف المختلف","Odd One Out")+'</b><p>'+L("دوس على الرمز المختلف بسرعة. معاك 30 ثانية، والغلطة بتخصم 3 ثواني.","Tap the odd symbol fast. You have 30 seconds, and a miss costs 3 seconds.")+'</p>'+(b?'<p>'+L("أحسن رقم ليك: ","Your best: ")+b+'</p>':'');
+ return h+'<button class="btn" data-a="g3_s">'+(G3.over?L("العب تاني","Play again"):L("ابدأ","Start"))+'</button>'}
+function g3Hud(){var a=document.getElementById("g3Sc"),b=document.getElementById("g3Tm");if(a)a.textContent=L("النقاط ","Score ")+G3.sc;if(b)b.textContent=Math.max(0,Math.ceil((G3.end-Date.now())/1000))+"s"}
+function g3Fill(){var b=document.getElementById("g3Board");if(b)b.innerHTML=g3BoardHTML();var o=document.getElementById("g3Ov");if(o&&!G3.p)o.innerHTML=g3OvHTML()}
+function g3Abort(){G3.p=0;clearInterval(G3.t)}
+function g3Page(){g3Sub();if(G3.p)g3Abort();G3.over=0;G3.sc=0;
+ return'<div class="card" style="padding:10px"><div class="g3st" id="g3Stage"><div class="gmhud"><span id="g3Sc">'+L("النقاط ","Score ")+'0</span><span id="g3Tm">30s</span></div><div class="g3g" id="g3G"></div><div class="gmov" id="g3Ov" style="gap:6px;padding:10px">'+g3OvHTML()+'</div></div></div><div class="card"><b>\u{1F3C6} '+L("قائمة الأبطال","Leaderboard")+'</b><div id="g3Board">'+g3BoardHTML()+'</div></div>'+backBar(cn(MS),1)}
+function g3Round(){var s=G3.sc,n=s<5?3:s<12?4:s<20?5:6,N=n*n,P=G3P[Math.floor(Math.random()*G3P.length)],f=Math.random()<.5?0:1,g=document.getElementById("g3G");
+ if(!g){g3Abort();return}
+ G3.odd=Math.floor(Math.random()*N);g.style.gridTemplateColumns="repeat("+n+",1fr)";
+ var h="";for(var i=0;i<N;i++)h+='<button class="g3c" data-a="g3_p" data-i="'+i+'">'+(i===G3.odd?P[1-f]:P[f])+'</button>';
+ g.innerHTML=h;g3Hud()}
+function g3Start(){g3Abort();G3.sc=0;G3.over=0;G3.nw=0;G3.p=1;G3.end=Date.now()+30000;var o=document.getElementById("g3Ov");if(o)o.style.display="none";g3Round();
+ G3.t=setInterval(function(){if(!G3.p||!document.getElementById("g3Stage")){g3Abort();return}if(Date.now()>=G3.end){g3End();return}g3Hud()},200)}
+function g3Press(i,btn){if(!G3.p)return;
+ if(i===G3.odd){G3.sc++;g3Round();return}
+ G3.end-=3000;btn.classList.add("bad");setTimeout(function(){btn.classList.remove("bad")},250);
+ if(Date.now()>=G3.end)g3End();else g3Hud()}
+function g3End(){var sc=Math.min(G3.sc,200),old=g3Lb(),best=g3Best();g3Abort();G3.sc=sc;G3.over=1;G3.nw=sc>best&&sc>0;
+ if(sc>g3Loc()){try{localStorage.setItem("g3b",sc)}catch(e){}}
+ var o=document.getElementById("g3Ov");if(o){o.innerHTML=g3OvHTML();o.style.display="flex"}
+ var a=gmMe();if(!a||!G3B||sc<=0||sc<=old)return;
+ var d={id:a.uid,n:String(a.n||a.un||"?").slice(0,40),s:sc,ts:Date.now()};
+ G3B.doc(a.uid).set(d).then(function(){G3M=G3M.filter(function(x){return x.id!==d.id});G3M.push(d);g3Fill()}).catch(function(){})}
+var _rdG3=render;render=function(){if(G3.p&&document.getElementById("g3Stage"))return;_rdG3()};
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b||!b.dataset)return;var a=b.dataset.a;
+ if(a==="g3_p"){e.stopImmediatePropagation();g3Press(+b.dataset.i,b);return}
+ if(a==="g3_s"){e.stopImmediatePropagation();g3Start();return}
+ if(G3.p)g3Abort()},true);
+document.addEventListener("visibilitychange",function(){if(document.hidden&&G3.p)g3End()});
 
 
 render();
