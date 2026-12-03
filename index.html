@@ -1058,6 +1058,13 @@ document.head.appendChild(gwc);
 var _mh=mediaHome;mediaHome=function(){return _mh().replace(/(data-k="gm"[\s\S]*?<span class="muted">)[^<]*(<\/span>)/,function(m,a,b){return a+L("العب وسجّل اسمك \u{1F3C6}","Play & join the board \u{1F3C6}")+b})};
 var _bg=bvid;bvid=function(){return(MS&&catT(MS)==="g")?gamePage():_bg()};
 var _rdG=render;render=function(){if(GP&&MS&&catT(MS)==="g"&&document.getElementById("gmStage"))return;_rdG()};
+function gToast(m){alert(m);try{clearTimeout(window._t);window._t=setTimeout(function(){var x=document.getElementById("ts");if(x)x.style.display="none"},7000)}catch(e){}}
+function gSaveErr(n,e){var c=(e&&(e.code||e.message))||"error";try{console.error("gscores"+(n>1?n:"")+" save failed:",e)}catch(x){}gToast(L("السكور ما اتسجّلش على السيرفر. ","Score was not saved to the server. ")+"("+c+")")}
+function gSave(n,col,d,done){(async function(){try{var NA=await window.NURP,u=NA&&NA.uid?NA.uid():"";
+ if(!u){gToast(L("حسابك مش متصل بالسيرفر. اطلع وادخل تاني بكلمة السر","Your account is not connected to the server. Sign out and sign in again"));return}
+ d.id=u;var cur=null;try{cur=await col.doc(u).get()}catch(e){}
+ if(cur&&typeof cur.s==="number"&&cur.s>=d.s){done(cur);return}
+ await col.doc(u).set(d);done(d)}catch(e){gSaveErr(n,e)}})()}
 function gmMe(){var a=ACC();return a&&a.uid?a:null}
 var GU={};
 function gUnsub(except){[[1,"GSUB"],[2,"G2SUB"],[3,"G3SUB"],[4,"G4SUB"]].forEach(function(x){if(x[0]===except)return;var f=GU[x[0]];if(f){try{f()}catch(e){}GU[x[0]]=null}if(x[0]===1)GSUB=0;else if(x[0]===2)G2SUB=0;else if(x[0]===3)G3SUB=0;else G4SUB=0})}
@@ -1126,7 +1133,7 @@ function gmEnd(){GP=0;cancelAnimationFrame(GT);var sc=Math.min(GG.sc,2000),old=g
  var o=document.getElementById("gmOv");if(o){o.innerHTML=gmOvHTML();o.style.display="flex"}
  var a=gmMe();if(!a||!GB||sc<=0||sc<=gmLb())return;
  var d={id:a.uid,n:String(a.n||a.un||"?").slice(0,40),s:sc,ts:Date.now()};
- GB.doc(a.uid).set(d).then(function(){GM=GM.filter(function(x){return x.id!==d.id});GM.push(d);GOWN[1]=d;gmFill()}).catch(function(){})}
+ gSave(1,GB,d,function(x){GM=GM.filter(function(q){return q.id!==x.id});GM.push(x);GOWN[1]=x;gmFill()})}
 function g1Loc(){try{return +localStorage.getItem("g1b")||0}catch(e){return 0}}
 function gmLb(){var a=gmMe(),m=a&&GM.filter(function(x){return x.id===a.uid})[0];return m?m.s:0}
 document.addEventListener("pointerdown",function(e){var st=e.target.closest&&e.target.closest("#gmStage");if(!st||!GP||e.target.closest(".gmov"))return;e.preventDefault();g1Drop()},true);
@@ -1178,7 +1185,7 @@ function g2End(){var sc=G2.sc,old=g2Lb(),best=g2Best();g2Abort();G2.over=1;G2.nw
  var o=document.getElementById("g2Ov");if(o){o.innerHTML=g2OvHTML();o.style.display="flex"}
  var a=gmMe();if(!a||!G2B||sc<=0||sc<=old)return;
  var d={id:a.uid,n:String(a.n||a.un||"?").slice(0,40),s:sc,ts:Date.now()};
- G2B.doc(a.uid).set(d).then(function(){G2M=G2M.filter(function(x){return x.id!==d.id});G2M.push(d);GOWN[2]=d;g2Fill()}).catch(function(){})}
+ gSave(2,G2B,d,function(x){G2M=G2M.filter(function(q){return q.id!==x.id});G2M.push(x);GOWN[2]=x;g2Fill()})}
 var _gp0=gamePage;gamePage=function(){var t='<div class="row" style="margin:0 0 10px;flex-wrap:wrap">'+[["1","\u{1F9F1} "+L("البرج المتراكم","Stack Tower")],["2","\u{1F54A}\uFE0F "+L("ذاكرة الرموز","Symbol Memory")],["3","\u{1F50D} "+L("اكتشف المختلف","Odd One Out")],["4","\u{1F9EE} "+L("حساب سريع","Quick Math")]].map(function(x){return'<button class="btn'+(+x[0]===GSEL?'':' alt')+'" style="flex:1 1 44%;padding:9px 4px;font-size:13px" data-a="g2_t" data-g="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>';return t+(GSEL===4?g4Page():GSEL===3?g3Page():GSEL===2?g2Page():_gp0())};
 var _rdG2=render;render=function(){if(G2.p&&document.getElementById("g2Stage"))return;_rdG2()};
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b||!b.dataset)return;var a=b.dataset.a;
@@ -1231,7 +1238,7 @@ function g3End(){var sc=Math.min(G3.sc,200),old=g3Lb(),best=g3Best();g3Abort();G
  var o=document.getElementById("g3Ov");if(o){o.innerHTML=g3OvHTML();o.style.display="flex"}
  var a=gmMe();if(!a||!G3B||sc<=0||sc<=old)return;
  var d={id:a.uid,n:String(a.n||a.un||"?").slice(0,40),s:sc,ts:Date.now()};
- G3B.doc(a.uid).set(d).then(function(){G3M=G3M.filter(function(x){return x.id!==d.id});G3M.push(d);GOWN[3]=d;g3Fill()}).catch(function(){})}
+ gSave(3,G3B,d,function(x){G3M=G3M.filter(function(q){return q.id!==x.id});G3M.push(x);GOWN[3]=x;g3Fill()})}
 var _rdG3=render;render=function(){if(G3.p&&document.getElementById("g3Stage"))return;_rdG3()};
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b||!b.dataset)return;var a=b.dataset.a;
  if(a==="g3_p"){e.stopImmediatePropagation();g3Press(+b.dataset.i,b);return}
@@ -1302,7 +1309,7 @@ function g4End(){var sc=Math.min(G4.sc,400),old=g4Lb(),best=g4Best();g4Abort();G
  var o=document.getElementById("g4Ov");if(o){o.innerHTML=g4OvHTML();o.style.display="flex"}
  var a=gmMe();if(!a||!G4B||sc<=0||sc<=old)return;
  var d={id:a.uid,n:String(a.n||a.un||"?").slice(0,40),s:sc,ts:Date.now()};
- G4B.doc(a.uid).set(d).then(function(){G4M=G4M.filter(function(x){return x.id!==d.id});G4M.push(d);GOWN[4]=d;g4Fill()}).catch(function(){})}
+ gSave(4,G4B,d,function(x){G4M=G4M.filter(function(q){return q.id!==x.id});G4M.push(x);GOWN[4]=x;g4Fill()})}
 var _rdG4=render;render=function(){if(G4.p&&document.getElementById("g4Stage"))return;_rdG4()};
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b||!b.dataset)return;var a=b.dataset.a;
  if(a==="g4_p"){e.stopImmediatePropagation();if(G4.p===1)g4Answer(+b.dataset.i);return}
