@@ -184,7 +184,7 @@ onSnapshot:function(ok,err,o){return F.onSnapshot(mq(o),function(q){ok(mp(q))},e
 get:function(o){return F.getDocs(mq(o)).then(mp)},
 getWhere:function(f,v){return F.getDocs(F.query(col,F.where(f,"==",v))).then(mp)},
 where:function(f,v,ok,err){return F.onSnapshot(F.query(col,F.where(f,"==",v)),function(s){ok({docs:s.docs.map(function(d){return{id:d.id,data:function(){return d.data()}}})})},err||function(){})},
-doc:function(id){var r=F.doc(db,c,cid(id));return{set:function(v){inv();return F.setDoc(r,v)},delete:function(){inv();return F.deleteDoc(r)},listen:function(ok,err){return F.onSnapshot(r,function(x){ok(x.exists()?x.data():null)},err||function(){})},get:function(){return F.getDoc(r).then(function(x){return x.exists()?x.data():null})},inc:function(f,n){inv();var o={};o[f]=F.increment(n);return F.updateDoc(r,o)}}}
+doc:function(id){var r=F.doc(db,c,cid(id));return{set:function(v){inv();return F.setDoc(r,v)},delete:function(){inv();return F.deleteDoc(r)},listen:function(ok,err){return F.onSnapshot(r,function(x){ok(x.exists()?x.data():null)},err||function(){})},get:function(){return F.getDoc(r).then(function(x){return x.exists()?x.data():null})},inc:function(f,n){inv();var o={};o[f]=F.increment(n);return F.updateDoc(r,o)},tog:function(f,v,on){inv();var o={id:cid(id)};o[f]=on?F.arrayUnion(v):F.arrayRemove(v);return F.setDoc(r,o,{merge:true})}}}
 }}}
 });
 window.__nurR({
@@ -831,7 +831,7 @@ document.head.appendChild(st);
 function save(){try{localStorage.setItem("annlk",JSON.stringify(ANL))}catch(e){}}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-alk]");if(!b)return;e.stopImmediatePropagation();
  var k=b.dataset.alk,id=aid(),d=ANL[id]||(ANL[id]={id:id,x:[],h:[],l:[]});d[k]=d[k]||[];if(isDev()){if(Date.now()-(window.DLP||0)>900){d.hx=d.hx||{};d.hx[k]=(d.hx[k]||0)+1}}else{var i=d[k].indexOf(UID2);if(i>-1)d[k].splice(i,1);else d[k].push(UID2)}
- save();if(ALB){try{ALB.doc(id).set(d).catch(function(){})}catch(x){}}render()},true);
+ save();if(ALB){try{(isDev()?ALB.doc(id).set(d):ALB.doc(id).tog(k,UID2,i<0)).catch(function(){})}catch(x){}}render()},true);
 var _tm=null;function _st(){if(_tm){clearTimeout(_tm);_tm=null}}
 document.addEventListener("pointerdown",function(e){var b=e.target.closest&&e.target.closest("button[data-alk]");if(!b||!isDev())return;_st();_tm=setTimeout(function(){_tm=null;window.DLP=Date.now();var k=b.dataset.alk,id=aid(),d=ANL[id]||(ANL[id]={id:id,x:[],h:[],l:[]});d.hx=d.hx||{};var v=prompt(L("اكتب عدد الإضافي (بيتجمع على الحقيقي). اكتب 0 للإلغاء:","Enter the bonus number (added to the real count). Enter 0 to remove:"),String(d.hx[k]||0));if(v===null)return;d.hx[k]=Math.max(0,Math.min(1e6,parseInt(String(v).replace(/[^\d]/g,""),10)||0));save();if(ALB){try{ALB.doc(id).set(d).catch(function(){})}catch(x){}}render()},650)});
 ["pointerup","pointercancel","pointerleave","scroll"].forEach(function(t){document.addEventListener(t,_st,true)});
@@ -1621,7 +1621,7 @@ var _bbDH=bbible;bbible=function(){if(!BIB||BR.b!=null||BR.t)return _bbDH();var 
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b||!b.dataset)return;var a=b.dataset.a;if(!a)return;
  if(a==="bgo"){e.stopImmediatePropagation();BG=+b.dataset.g;render();try{app.scrollTop=0;window.scrollTo(0,0)}catch(x){}return}
  if(a==="bgx"){e.stopImmediatePropagation();BG=null;render();return}
- if(a==="dhl"){e.stopImmediatePropagation();if(!DLB)return alert(L("القلب مش متاح دلوقتي","Hearts are unavailable right now"));var id=b.dataset.k,d=DLK[id]||{id:id,h:[]},i=d.h.indexOf(UID2);if(isDev()){if(Date.now()-(window.DLP||0)>900)d.hx=(d.hx||0)+1;DLK[id]=d;DLB.doc(id).set(d).catch(function(){});render();return}if(i>-1)d.h.splice(i,1);else d.h.push(UID2);DLK[id]=d;DLB.doc(id).set(d).catch(function(){});render();return}
+ if(a==="dhl"){e.stopImmediatePropagation();if(!DLB)return alert(L("القلب مش متاح دلوقتي","Hearts are unavailable right now"));var id=b.dataset.k,d=DLK[id]||{id:id,h:[]},i=d.h.indexOf(UID2);if(isDev()){if(Date.now()-(window.DLP||0)>900)d.hx=(d.hx||0)+1;DLK[id]=d;DLB.doc(id).set(d).catch(function(){});render();return}if(i>-1)d.h.splice(i,1);else d.h.push(UID2);DLK[id]=d;DLB.doc(id).tog("h",UID2,i<0).catch(function(){});render();return}
  if(a.indexOf("dg_")!==0)return;e.stopImmediatePropagation();if(!isDev())return;var k=b.dataset.k,v=k==="dv",i2=+b.dataset.i;
  if(a==="dg_m"){DMG=DMG===k?"":k;DME=null}
  else if(a==="dg_n"){DME={k:k,i:-1,f:["","","",""]}}
