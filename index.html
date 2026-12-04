@@ -67,6 +67,13 @@ label.tg:last-child{border-bottom:0}
 .acid .ic{pointer-events:none}
 .btn.dg{background:#C62828;color:#fff;border:1px solid #C62828}
 .btn.dg.o{background:transparent;color:#C62828}
+button.btn[data-a="chh"]{height:38px;padding:0 16px}
+button.btn[data-a="hbx"],button.btn[data-a="bgx"],button.btn[data-a="bkh"],span>button.btn[data-a="chh"]{width:62px;height:38px;padding:0;font-size:14px;border-radius:8px}
+button.btn[data-a="tx"]{width:62px;height:38px;padding:0;font-size:14px;border-radius:8px}
+html[dir="rtl"] button.btn[data-a="tx"]{margin-left:2px}
+html[dir="ltr"] button.btn[data-a="tx"]{margin-right:2px}
+html[dir="rtl"] button.btn[data-a="hbx"],html[dir="rtl"] button.btn[data-a="bgx"],html[dir="rtl"] button.btn[data-a="bkh"],html[dir="rtl"] span>button.btn[data-a="chh"]{margin-left:2px}
+html[dir="ltr"] button.btn[data-a="hbx"],html[dir="ltr"] button.btn[data-a="bgx"],html[dir="ltr"] button.btn[data-a="bkh"],html[dir="ltr"] span>button.btn[data-a="chh"]{margin-right:2px}
 :root[data-theme="dark"] .btn.dg.o{color:#FF8A80;border-color:#FF8A80}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.dg.o{color:#FF8A80;border-color:#FF8A80}}
 
@@ -207,8 +214,8 @@ onUser:function(cb){return Au.onAuthStateChanged(auth,cb)}
 <script id="mj">
 var BOOKS={"العهد القديم":["التكوين","الخروج","اللاويين","العدد","التثنية","يشوع","القضاة","راعوث","صموئيل الأول","صموئيل الثاني","الملوك الأول","الملوك الثاني","أخبار الأيام الأول","أخبار الأيام الثاني","عزرا","نحميا","أستير","أيوب","المزامير","الأمثال","الجامعة","نشيد الأنشاد","إشعياء","إرميا","مراثي إرميا","حزقيال","دانيال","هوشع","يوئيل","عاموس","عوبديا","يونان","ميخا","ناحوم","حبقوق","صفنيا","حجي","زكريا","ملاخي"],"العهد الجديد":["متى","مرقس","لوقا","يوحنا","أعمال الرسل","رومية","كورنثوس الأولى","كورنثوس الثانية","غلاطية","أفسس","فيلبي","كولوسي","تسالونيكي الأولى","تسالونيكي الثانية","تيموثاوس الأولى","تيموثاوس الثانية","تيطس","فليمون","العبرانيين","يعقوب","بطرس الأولى","بطرس الثانية","يوحنا الأولى","يوحنا الثانية","يوحنا الثالثة","يهوذا","رؤيا يوحنا"]};
 var ALL=BOOKS["العهد القديم"].concat(BOOKS["العهد الجديد"]);
-var T={ar:{app:"اللوغوس",home:"الرئيسية",bible:"الكتاب المقدس",vid:"الفيديو",me:"الصفحة الشخصية",sv:"المحفوظات",save:"احفظ",saved:"محفوظة ✓",share:"شارك",back:"رجوع",none:"لا توجد آيات محفوظة بعد."},
-en:{app:"The Logos",home:"Home",bible:"Bible",vid:"Videos",me:"Profile",sv:"Saved",save:"Save",saved:"Saved ✓",share:"Share",back:"Back",none:"No saved verses yet."}};
+var T={ar:{app:"اللوغوس",home:"الرئيسية",bible:"القراءات",vid:"الفيديو",me:"الصفحة الشخصية",sv:"المحفوظات",save:"احفظ",saved:"محفوظة ✓",share:"شارك",back:"رجوع",none:"لا توجد آيات محفوظة بعد."},
+en:{app:"The Logos",home:"Home",bible:"Readings",vid:"Videos",me:"Profile",sv:"Saved",save:"Save",saved:"Saved ✓",share:"Share",back:"Back",none:"No saved verses yet."}};
 window.alert=function(m){var x=document.getElementById("ts");x.textContent=m;x.style.display="block";clearTimeout(window._t);window._t=setTimeout(function(){x.style.display="none"},2500)};
 var DB,view="home",lang="ar",fs=24,sv=[],app=document.getElementById("app");
 function ld(){try{DB=JSON.parse(localStorage.getItem("db"));sv=JSON.parse(localStorage.getItem("sv"))||[];fs=+localStorage.getItem("fs")||24;lang=localStorage.getItem("lg")||"ar"}catch(e){}if(!DB||typeof DB!=="object")DB={};if(!sv.push)sv=[];BR.m=lang==="en"?"en":"both"}
@@ -262,9 +269,9 @@ function bbible(){
     if(BQ){var rs=search(BQ);h+='<h2>'+(en?"Results":"النتائج")+' ('+(rs.length>=40?"+":"")+(en?rs.length:ar(rs.length))+')</h2>';if(!rs.length)h+='<div class="card"><p class="muted">'+(en?"No results.":"لا توجد نتائج.")+'</p></div>';rs.forEach(function(x){h+='<button class="hit" data-a="go" data-i="'+x[0]+'" data-c="'+x[1]+'"><b>'+E(bn(ALL[x[0]]))+" "+(en?x[1]+1:ar(x[1]+1))+": "+(en?x[2]+1:ar(x[2]+1))+'</b><br>'+E(x[3])+'</button>'});return h}
     var n=0;for(var g in BOOKS){h+='<h2>'+(en?(g==="العهد القديم"?"Old Testament":g==="العهد الجديد"?"New Testament":"Deuterocanonical"):g)+'</h2><div class="books">';BOOKS[g].forEach(function(b){h+='<button class="book has" data-a="bk2" data-i="'+ALL.indexOf(b)+'">'+E(bn(b))+'</button>'});h+="</div>"}return h}
   var B=BIB[KEYS[BR.b]],nm=bn(ALL[BR.b]),isP=KEYS[BR.b]==="PSA";
-  if(BR.c==null){h='<button class="btn alt" data-a="bkh">'+t("back")+'</button><h2>'+E(nm)+'</h2><div class="chs">';for(var c=0;c<B.a.length;c++)h+='<button data-a="ch" data-i="'+c+'">'+cl2(B,c,en)+'</button>';return h+"</div>"}
+  if(BR.c==null){h='<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><h2 style="margin:0;line-height:38px">'+E(nm)+'</h2><button class="btn alt" data-a="bkh" style="margin-'+(en?'left':'right')+':auto">'+t("back")+'</button></div><div class="chs">';for(var c=0;c<B.a.length;c++)h+='<button data-a="ch" data-i="'+c+'">'+cl2(B,c,en)+'</button>';return h+"</div>"}
   var A=B.a[BR.c]||[],Z=(B.e&&B.e[BR.c])||[],hasE=Z.length>0,m=hasE?BR.m:"ar",same=A.length===Z.length,show=(m==="both"||m==="ar"),showE=(m==="both"||m==="en");
-  h='<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><button class="btn alt" data-a="chh">'+(en?"Chapters":"الإصحاحات")+'</button><span style="margin-'+(en?'left':'right')+':auto;display:flex;gap:6px"><button class="btn alt" data-a="chh">'+(en?"Back":"الرجوع")+'</button></span></div>'+(!hasE?(en?'<p class="muted">English text is not available for this book yet, so the Arabic text is shown.</p>':""):'<div class="seg"><button data-a="rm" data-m="ar" aria-pressed="'+(m==="ar")+'">'+(en?"Arabic":"عربي")+'</button><button data-a="rm" data-m="both" aria-pressed="'+(m==="both")+'">'+(en?"Both":"كلاهما")+'</button><button data-a="rm" data-m="en" aria-pressed="'+(m==="en")+'">English</button></div>');
+  h='<div style="display:flex;align-items:flex-start;gap:6px;margin-bottom:6px"><button class="btn alt" data-a="chh">'+(en?"Chapters":"الإصحاحات")+'</button><span style="margin-'+(en?'left':'right')+':auto;display:flex;gap:6px"><button class="btn alt" data-a="chh">'+(en?"Back":"رجوع")+'</button></span></div>'+(!hasE?(en?'<p class="muted">English text is not available for this book yet, so the Arabic text is shown.</p>':""):'<div class="seg"><button data-a="rm" data-m="ar" aria-pressed="'+(m==="ar")+'">'+(en?"Arabic":"عربي")+'</button><button data-a="rm" data-m="both" aria-pressed="'+(m==="both")+'">'+(en?"Both":"كلاهما")+'</button><button data-a="rm" data-m="en" aria-pressed="'+(m==="en")+'">English</button></div>');
   h+='<div class="card"><p class="ref">'+E(nm)+" "+cl2(B,BR.c,en)+'</p>';
   function vn(i,L){return '<span class="vnum">'+(en||L?i+1:ar(i+1))+'</span>'}
   function EI(t){return E(t).replace(/\[/g,"<i>").replace(/\]/g,"</i>")}
@@ -410,7 +417,7 @@ function isDev(){return !!ACUR&&ACUR===DEV_ID&&!!ACCS[DEV_ID]}
 function devNote(p){if(!isDev())return '';var a=null;Object.keys(ACCS).forEach(function(k){if(ACCS[k].uid===p.u)a=ACCS[k]});return '<hr style="border:0;border-top:1px dashed currentColor;opacity:.3"><div dir="ltr" style="font-size:13px">\u{1F6E1}\uFE0F Dev: '+(a?E(a.n)+' \u00B7 '+E(a.e):'not registered on this device')+'</div>'}
 var PWO=false;
 function pwCard(){if(!PWO)return '<div class="card"><button class="btn alt" data-a="x_po" style="width:100%">'+L("تغيير كلمة السر","Change password")+'</button></div>';return '<div class="card"><b>'+L("تغيير كلمة السر","Change password")+'</b><label>'+L("كلمة السر الحالية","Current password")+'</label><input class="acf" id="ac_pw0" type="password" dir="ltr" autocomplete="current-password"><label>'+L("كلمة السر الجديدة","New password")+'</label><input class="acf" id="ac_pw1" type="password" dir="ltr" autocomplete="new-password"><label>'+L("تأكيد الجديدة","Confirm new password")+'</label><input class="acf" id="ac_pw2" type="password" dir="ltr" autocomplete="new-password"><div class="row" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><button class="btn" data-a="ac_pw">'+L("تغيير","Change")+'</button><button class="btn alt" data-a="x_pc">'+L("إلغاء","Cancel")+'</button><button class="btn alt" data-a="ac_fp" style="margin-inline-start:auto">'+L("نسيت كلمة السر","Forgot password")+'</button></div></div>'}
-function delCard(){if(isDev())return '';return '<div class="card"><div class="row" dir="ltr" style="margin-top:0;justify-content:flex-start"><button class="btn dg'+(DELA?'':' o')+'" data-a="ac_del" dir="auto">'+(DELA?L("اضغط تاني للتأكيد النهائي","Tap again to confirm"):L("حذف الحساب","Delete account"))+'</button></div></div>'}
+function delCard(){if(isDev())return '';return '<div class="card"><div class="row" dir="ltr" style="margin-top:0;justify-content:space-between;align-items:center"><button class="btn dg'+(DELA?'':' o')+'" data-a="ac_del" dir="auto">'+(DELA?L("اضغط تاني للتأكيد النهائي","Tap again to confirm"):L("حذف الحساب","Delete account"))+'</button><button class="btn alt" data-a="ac_cl" dir="auto">'+L("إلغاء","Cancel")+'</button></div></div>'}
 function devPanel(){var ks=Object.keys(UD).filter(function(k){return UD[k]&&!UD[k].del&&UD[k].n}),me=ACC(),h='<div class="card"><b>\u{1F6E1}\uFE0F '+L("لوحة المطور","Developer panel")+'</b><p class="muted" style="margin:6px 0 0;font-size:13px">'+L("بتظهر لك انت بس. المستخدمين المسجّلين ("+ks.length+").","Visible only to you. Registered users ("+ks.length+").")+'</p></div>';
  ks.forEach(function(k){var u=UD[k],n=VP.filter(function(q){return q.u===k}).length;h+='<div class="card"><div style="font-weight:700">'+E(u.n)+'</div><p class="muted" style="margin:6px 0 0;font-size:13px">'+L("منشورات","Posts")+': '+n+' \u00B7 '+E(fd(u.ts))+'</p>'+((me&&me.uid===k)?'':'<div class="row"><button class="btn dg'+(DDEL===k?'':' o')+'" data-a="ac_dd" data-id="'+E(k)+'">'+(DDEL===k?L("اضغط تاني للحذف","Tap again"):L("حذف الحساب","Delete account"))+'</button></div>')+'</div>'});
  return h}
@@ -699,14 +706,14 @@ var REFS="font-size:calc(var(--fs,24px) + 10px);font-weight:800;line-height:1.5;
 var GOLD='<p class="verse" style="color:var(--gold);font-size:calc(var(--fs,24px) - 4px)">';
 function tfView(){
  var en=lang==="en",B=BIB[KEYS[BR.b]],nm=bn(ALL[BR.b]),r=tfRec(),parts=tfParts(r,en),dv=isDev(),
- h='<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><h2 style="margin:0">'+(en?"Commentary on ":"تفسير ")+E(chLab(BR.b,BR.c,en))+'</h2><span style="margin-'+(en?'left':'right')+':auto;display:flex;gap:6px"><button class="btn alt" data-a="dn">'+(en?"Font -":"خط -")+'</button><button class="btn alt" data-a="up">'+(en?"Font +":"خط +")+'</button></span></div>';
+ h='<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><h2 style="margin:0;line-height:38px">'+(en?"Commentary on ":"تفسير ")+E(chLab(BR.b,BR.c,en))+'</h2><button class="btn alt" data-a="tx" style="margin-'+(en?'left':'right')+':auto">'+(en?"Back":"رجوع")+'</button></div>';
  h+='<div class="card"><p class="ref" style="'+REFS+'">'+E(nm)+" "+cl2(B,BR.c,en)+'</p>';
  if(TE&&TE.f==="t"&&dv)h+=teForm(en?r.te:r.t);else if((en?r.te:r.t)||dv)h+=GOLD+((en?r.te:r.t)?E(en?r.te:r.t):'<span class="muted" style="font-weight:400">'+L("(بدون عنوان للتفسير)","(no title)")+'</span>')+tePen("t",0)+'</p>';
  parts.forEach(function(p,i){if(TE&&TE.f==="p"&&TE.i===i&&dv)h+=teForm(p);else h+='<p class="verse" style="white-space:pre-wrap;font-weight:400">'+E(p)+tePen("p",i)+'</p>'});
  if(TE&&TE.f==="p"&&TE.i===-1&&dv)h+=teForm("");
  if(!parts.length&&!(TE&&TE.f==="p"))h+='<p class="muted">'+(en?"No commentary for this chapter yet.":"لا يوجد تفسير لهذا الأصحاح بعد.")+'</p>';
  if(dv&&!(TE&&TE.f==="p"&&TE.i===-1))h+='<div class="row"><button class="btn alt" data-a="te_e" data-f="p" data-i="-1">'+L("+ إضافة فقرة","+ Add paragraph")+'</button></div>';
- return h+'</div><div class="row"><button class="btn alt" data-a="tn" data-d="-1">'+(en?"Previous":"السابق")+'</button><button class="btn" data-a="tn" data-d="1">'+(en?"Next":"التالي")+'</button><button class="btn alt" data-a="tx" style="margin-'+(en?'left':'right')+':auto">'+(en?"Back to text":"رجوع للنص")+'</button></div>'}
+ return h+'</div><div class="row"><button class="btn alt" data-a="tn" data-d="-1">'+(en?"Previous":"السابق")+'</button><button class="btn" data-a="tn" data-d="1">'+(en?"Next":"التالي")+'</button></div>'}
 var _bb9=bbible;
 bbible=function(){
  if(BR.b==null||BR.c==null){BR.t=false;TE=null}
@@ -938,7 +945,7 @@ function swp(l,id,d,ok,sv2){var i=-1;l.forEach(function(x,n){if(x.id===id)i=n});
 function vsv(p,del){if(del)VV=VV.filter(function(x){return x.id!==p.id});else{VV=VV.filter(function(x){return x.id!==p.id});VV.push(p)}
  try{localStorage.setItem("vv",JSON.stringify(VV))}catch(e){}
  if(VB){try{(del?VB.doc(p.id).delete():VB.doc(p.id).set(p)).catch(function(){alert(L("اتحفظ على جهازك بس","Saved on this device only"))})}catch(e){}}}
-var DEFC=[{k:"sr",t:"v",i:"\u{1F54A}\uFE0F",a:"وعظات وتأملات",e:"Sermons & Reflections",o:10},{k:"hy",t:"v",i:"\u{1F56F}\uFE0F",a:"ترانيم مسيحية",e:"Christian Hymns",o:20},{k:"ms",t:"v",i:"\u26EA",a:"قداسات",e:"Liturgies",o:30},{k:"ps",t:"v",i:"\u{1F4D6}",a:"المزامير",e:"Psalms",o:40},{k:"fl",t:"f",i:"\u{1F4DA}",a:"ملفات",e:"Files",o:50}];
+var DEFC=[{k:"sr",t:"v",i:"\u{1F54A}\uFE0F",a:"وعظات وتأملات",e:"Sermons & Reflections",o:10},{k:"hy",t:"v",i:"\u{1F56F}\uFE0F",a:"ترانيم مسيحية",e:"Christian Hymns",o:20},{k:"ms",t:"v",i:"\u26EA",a:"قداسات",e:"Liturgies",o:30},{k:"ps",t:"v",i:"\u{1F4D6}",a:"المزامير",e:"Psalms",o:40},{k:"fl",t:"f",i:"\u{1F4DA}",a:"ملفات",e:"Files",o:70}];
 function cats(){var l=DEFC.map(function(d){return Object.assign({},d,MC[d.k]||{},{k:d.k,t:d.t})});
  Object.keys(MC).forEach(function(k){if(!DEFC.some(function(d){return d.k===k}))l.push(Object.assign({i:"\u{1F3AC}",t:"v",o:999},MC[k],{k:k}))});
  return l.filter(function(c){return !c.x}).sort(function(x,y){return x.o-y.o})}
@@ -1638,7 +1645,7 @@ function dlyCard(kind,title,id,ref,tx,end){var dv=isDev(),sd=isS(ref),en2=kind==
 function dlyVerse(){var en=lang==="en",l=dvList(),r=dvRes(l[dlyPick("dv",l)],en);return dlyCard("dv",L("آية اليوم","Verse of the Day"),"dv"+dlyDay(),r.r,r.t,r.r)}
 function dlyQuote(){var en=lang==="en",l=fqList(),r=fqRes(l[dlyPick("fq",l)],en);return dlyCard("fq",L("أقوال الآباء","Sayings of the Fathers"),"fq"+dlyDay(),r.r+" \u2014 "+r.t.slice(0,18),r.t,"\u2014 "+r.r)}
 var _bbDH=bbible;bbible=function(){if(!BIB||BR.b!=null||BR.t)return _bbDH();var en=lang==="en",gs=Object.keys(BOOKS),nm=function(g){return en?(g===gs[0]?"Old Testament":g===gs[1]?"New Testament":"Deuterocanonical"):g},h='<div id="dly_box">';
- if(BG!=null&&gs[BG]){var g=gs[BG];h+='<button class="btn alt" data-a="bgx">'+t("back")+'</button><h2>'+E(nm(g))+'</h2><div class="books">';BOOKS[g].forEach(function(b){h+='<button class="book has" data-a="bk2" data-i="'+ALL.indexOf(b)+'">'+E(bn(b))+'</button>'});return h+'</div></div>'}
+ if(BG!=null&&gs[BG]){var g=gs[BG];h+='<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><h2 style="margin:0;line-height:38px">'+E(nm(g))+'</h2><button class="btn alt" data-a="bgx" style="margin-'+(en?'left':'right')+':auto">'+t("back")+'</button></div><div class="books">';BOOKS[g].forEach(function(b){h+='<button class="book has" data-a="bk2" data-i="'+ALL.indexOf(b)+'">'+E(bn(b))+'</button>'});return h+'</div></div>'}
  h+='<h2 style="text-align:center;margin:6px 0 10px">'+L("الكتاب المقدس","The Holy Bible")+'</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">';
  gs.forEach(function(g,i){h+='<button class="card" data-a="bgo" data-g="'+i+'" style="font:inherit;font-weight:700;font-size:18px;color:var(--ink);cursor:pointer;margin:0;padding:20px 8px;text-align:center;white-space:nowrap'+(i===2?';grid-column:1/-1;width:100%':'')+'">'+E(nm(g))+'</button>'});
  return h+'</div>'+(window.bxPageHTML?bxPageHTML("bible"):"")+dlyVerse()+dlyQuote()+'</div>'};
@@ -1654,11 +1661,11 @@ var _bbHub=bbible;bbible=function(){var en=lang==="en";
  if(HS==="bible"){
   if(BR.b!=null||BR.t||BG!=null)return _bbHub();
   var gs=Object.keys(BOOKS),nm=function(g){return en?(g===gs[0]?"Old Testament":g===gs[1]?"New Testament":"Deuterocanonical"):g},
-  h=bk+'<h2 style="text-align:center;margin:6px 0 10px">'+L("الكتاب المقدس","The Holy Bible")+'</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">';
+  h='<div style="display:flex;justify-content:flex-end">'+bk.replace('data-a="hbx">','data-a="hbx" style="width:62px;height:38px;padding:0;font-size:14px;border-radius:8px">')+'</div><h2 style="text-align:center;margin:6px 0 10px">'+L("الكتاب المقدس","The Holy Bible")+'</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">';
   gs.forEach(function(g,i){h+='<button class="card" data-a="bgo" data-g="'+i+'" style="font:inherit;font-weight:700;font-size:18px;color:var(--ink);cursor:pointer;margin:0;padding:20px 8px;text-align:center;white-space:nowrap'+(i===2?';grid-column:1/-1;width:100%':'')+'">'+E(nm(g))+'</button>'});
   return h+'</div>'}
  var s=HSEC.filter(function(x){return x[0]===HS})[0];if(!s){HS=null;return bbible()}
- return bk+'<h2 style="text-align:center;margin:6px 0 10px">'+E(en?s[2]:s[1])+'</h2><div class="card"><p class="muted" style="margin:0;text-align:center">'+L("قريبًا","Coming soon")+'</p></div>'};
+ return '<div style="display:flex;justify-content:flex-end">'+bk+'</div><h2 style="text-align:center;margin:6px 0 10px">'+E(en?s[2]:s[1])+'</h2><div class="card"><p class="muted" style="margin:0;text-align:center">'+L("قريبًا","Coming soon")+'</p></div>'};
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b||!b.dataset)return;var a=b.dataset.a;
  if(a==="hs"){e.stopImmediatePropagation();HS=b.dataset.k;BG=null;render();try{app.scrollTop=0;window.scrollTo(0,0)}catch(x){}return}
  if(a==="hbx"){e.stopImmediatePropagation();HS=null;BG=null;BR.b=null;BR.c=null;BR.t=false;render();try{app.scrollTop=0;window.scrollTo(0,0)}catch(x){}return}
@@ -1860,7 +1867,7 @@ document.addEventListener("click",function(e){if(!M)return;var b=e.target.closes
 (function(){var r0=render;
 function upd(){var en=typeof lang!=="undefined"&&lang==="en",d=document.getElementById("fdn"),u=document.getElementById("fup");if(!d||!u)return;
  d.textContent=en?"Font -":"خط -";u.textContent=en?"Font +":"خط +";
- var show=!!document.querySelector('.verse')&&!!document.querySelector('[data-a="chh"]');d.style.display=u.style.display=show?"":"none"}
+ var show=(!!document.querySelector('.verse')&&!!document.querySelector('[data-a="chh"]'))||!!document.querySelector('[data-a="tx"]');d.style.display=u.style.display=show?"":"none"}
 render=function(){r0();upd()};upd()})();
 </script>
 </body>
