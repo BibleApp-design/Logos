@@ -146,6 +146,8 @@ try{
 var B="https://www.gstatic.com/firebasejs/10.14.1/";
 var A=await import(B+"firebase-app.js"),F=await import(B+"firebase-firestore.js"),Au=await import(B+"firebase-auth.js");
 var app=A.initializeApp({apiKey:"AIzaSyCsE3hj7tC8OBBWt1tw2xtGYiGRFk6_qK0",authDomain:"logos-bibleapp.firebaseapp.com",projectId:"logos-bibleapp",storageBucket:"logos-bibleapp.firebasestorage.app",messagingSenderId:"30723467376",appId:"1:30723467376:web:8db3d956f6c85f3792ecb5"});
+var AC_KEY="";
+if(AC_KEY){try{var AK=await import(B+"firebase-app-check.js");AK.initializeAppCheck(app,{provider:new AK.ReCaptchaV3Provider(AC_KEY),isTokenAutoRefreshEnabled:true})}catch(e){}}
 var auth=Au.getAuth(app);auth.languageCode="ar";
 var db;try{db=F.initializeFirestore(app,{ignoreUndefinedProperties:true,localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(_){db=F.initializeFirestore(app,{ignoreUndefinedProperties:true})}
 var cid=function(x){return String(x).replace(/\//g,"_")};
