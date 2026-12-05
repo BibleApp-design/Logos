@@ -444,7 +444,7 @@ function acp(){var a=ACC(),h='';
  return '<div class="acp">'+h+pwCard()+delCard()+(isDev()?devPanel():'')+'</div>'}
 
 var BSZ='height:35px;padding:0 14px;min-width:99px;font-size:14px;line-height:1;display:inline-flex;align-items:center;justify-content:center;gap:6px';
-function prow(a){var so=a?'<button class="btn alt" data-a="ac_out" dir="auto" style="'+BSZ+'">'+L("تسجيل الخروج","Sign out")+'</button>':'<button class="btn alt" data-a="vp_ei" dir="auto" style="'+BSZ+'">'+L("تسجيل الدخول","Sign in")+'</button>',sb='<button class="btn'+(SS?'':' alt')+'" data-a="vp_sv" dir="'+(lang==="en"?"ltr":"rtl")+'" style="'+BSZ+'">'+CRS.replace('width="20" height="20"','width="16" height="16"')+' '+L("المحفوظات","Saved")+' ('+sv.length+')</button>';return lang==="en"?sb+so:so+sb}
+function prow(a){var so=a?'<button class="btn alt" data-a="ac_out" dir="auto" style="'+BSZ+'">'+L("تسجيل الخروج","Sign out")+'</button>':'<button class="btn alt" data-a="vp_ei" dir="auto" style="'+BSZ+'">'+L("تسجيل الدخول","Sign in")+'</button>',sb='<button class="btn'+(SS?'':' alt')+'" data-a="vp_sv" dir="'+(lang==="en"?"ltr":"rtl")+'" style="'+BSZ+'">'+CRS.replace('width="20" height="20"','width="16" height="16"')+' '+L("المحفوظات","Saved")+' ('+sv.length+')</button>';return so}
 var bprof=function(){var a=ACC(),mine=VP.filter(function(p){return p.u===UID2&&p.k!=="ach"}).sort(function(x,y){return y.ts-x.ts});if(!EI){DELA=false;EME=false;PWO=false}
  return '<div class="card"><div style="display:flex;align-items:center;gap:10px"><div class="avw" style="display:flex;flex-direction:column;align-items:center;gap:3px"><button class="ic av'+(navigator.onLine!==false?' on':'')+'" '+(a?'data-a="vp_ei" ':'')+'aria-label="account">'+ICO+'</button><span class="avl'+(navigator.onLine!==false?' on':'')+'">'+(navigator.onLine!==false?L("أونلاين","Online"):L("أوفلاين","Offline"))+'</span></div><div style="flex:1;min-width:0"><h2 style="margin:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap">'+E(a?a.n:L("زائر","Guest"))+dmInbox()+'</h2>'+(a?unLine(a.uid):'')+'</div></div><p class="muted" style="margin:6px 0 0;font-size:13px">'+(a?L("دوس على الأيقونة لإعدادات صفحتك والخصوصية","Tap the icon for page settings and privacy"):L("دوس على زر تسجيل الدخول لدخول حسابك أو إنشاء حساب جديد","Tap Sign in to log in or create an account"))+'</p><div class="row" dir="ltr" style="justify-content:space-between;align-items:center">'+prow(a)+'</div></div>'
  +(SS?svh():'')+(EI?acp():'')+vcomp()+'<h2>'+L("آياتي","My verses")+'</h2>'+(mine.length?mine.map(vcard).join(""):'<div class="card"><p class="muted" style="margin:0">'+L("لسه ما شاركتش آيات.","No verses shared yet.")+'</p></div>')};
@@ -2041,6 +2041,48 @@ window.rdBlock=function(uid,mine){var d,dn,ach,cur;if(mine){chk();dn=RD.dn;ach=R
 var _bpRD=bprof;bprof=function(){var h=_bpRD(),m='<h2>'+L("آياتي","My verses")+'</h2>',i=h.indexOf(m);if(i<0)return h;return h.slice(0,i)+window.rdBlock(UID2,true)+h.slice(i)};
 var _vcRD=vcard;vcard=function(p){if(!p||p.k!=="ach")return _vcRD(p);var left=Math.ceil((p.ts+432e5-Date.now())/36e5);if(left<=0)return"";
  return '<div class="card"><p class="pom" dir="'+(pmAr(p)?"rtl":"ltr")+'" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><button class="ic" data-a="vp_i" data-id="'+E(p.id)+'" aria-label="info">'+ICO+'</button> <b>'+E(p.n)+'</b></span><span dir="auto">'+E(pmDate(p))+'</span></p>'+(INF===p.id?'<div class="note">'+unLine(p.u)+'</div>':'')+'<div style="margin-top:10px;padding:10px;border-radius:12px;border:1px solid var(--line);display:flex;align-items:center;gap:10px"><span style="font-size:26px">🏅</span><b style="color:var(--gold)">'+E(L("أكمل قراءة ","Finished reading ")+bname(p.b)+L(" كله"," in full"))+'</b></div><p class="muted" style="margin:8px 0 0;font-size:12px">'+L("يختفي من الرئيسية بعد ","Leaves Home in ")+num(left)+L(" ساعة"," h")+'</p></div>'};
+
+/* ===== الآيات المفضلة: آية مثبتة + الضغط يفتح كل المحفوظات ===== */
+var PINK="pinv";
+function pinRef(){var a=ACC();if(a)return a.pin||"";try{return localStorage.getItem(PINK)||""}catch(e){return ""}}
+function pinSet(r){var a=ACC();if(a){a.pin=r;try{asv()}catch(e){}}else{try{r?localStorage.setItem(PINK,r):localStorage.removeItem(PINK)}catch(e){}}}
+var _svCpin=svCard;svCard=function(ref,x,owner,mine){var h=_svCpin(ref,x,owner,mine);if(!mine)return h;
+ var on=pinRef()===ref,btn='<button class="btn alt" data-a="fv_pin" data-r="'+E(ref)+'" style="padding:4px 10px;font-size:14px;min-height:0">\uD83D\uDCCC '+(on?L("إلغاء التثبيت","Unpin"):L("تثبيت","Pin"))+'</button>';
+ return h.slice(-12)==="</div></div>"?h.slice(0,-12)+btn+"</div></div>":h};
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b||!b.dataset||b.dataset.a!=="fv_pin")return;e.stopImmediatePropagation();e.preventDefault();var r=b.dataset.r;pinSet(pinRef()===r?"":r);render()},true);
+function favBlock(){var r=pinRef(),q=(r?sv.filter(function(x){return x.ref===r})[0]:null)||sv[sv.length-1]||null;
+ var body=q?'<p class="ref" dir="auto" style="margin:0 0 6px">'+E(String(q.ref).split(" \u2014 ")[0])+'</p><p class="verse" dir="auto" style="margin:0 0 8px;font-size:18px;line-height:1.9;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden">'+E(q.x)+'</p>'
+  :'<p class="muted" style="margin:0 0 6px">'+L("لا توجد آيات محفوظة بعد.","No saved verses yet.")+'</p>';
+ return '<h2>'+L("الآيات المفضلة","Favorite verses")+'</h2><button class="card" data-a="vp_sv" style="display:block;width:100%;text-align:start;font:inherit;color:inherit;cursor:pointer">'+body+'<p class="muted" style="margin:0;font-size:13px">'+L("اضغط لعرض كل الآيات المحفوظة","Tap to see all saved verses")+' ('+num(sv.length)+')</p></button>'}
+/* ===== القراءات + الإنجازات (آخر إنجاز أو المثبّت، والضغط يفتح الكل) ===== */
+var ACHV=null;
+function achList(uid,mine){var ach;if(mine){chk();ach=RD.ach}else{ach=(IU[uid]||{}).ach||[]}return ach.slice().sort(function(x,y){return y.ts-x.ts})}
+function achRow(x){return '<div style="display:flex;align-items:center;gap:10px;padding:6px 0"><span style="font-size:24px">\uD83C\uDFC5</span><div><b style="color:var(--gold)">'+E(L("أكمل ","Finished ")+bname(x.k))+'</b><div class="muted" style="font-size:12px">'+num(nch(x.k))+L(" أصحاح"," chapters")+' \u00B7 '+E(dstr(x.ts))+'</div></div></div>'}
+function pinAchK(uid,mine){if(mine){var a=ACC();if(a)return a.pa||"";try{return localStorage.getItem("pina")||""}catch(e){return ""}}return (IU[uid]||{}).pa||""}
+function pinAchSet(k){var a=ACC();if(a){a.pa=k;try{asv()}catch(e){}}else{try{k?localStorage.setItem("pina",k):localStorage.removeItem("pina")}catch(e){}}try{pubInfo()}catch(e){}}
+var _rdA2=window.rdAdd;window.rdAdd=function(o){_rdA2(o);var k=pinAchK(UID2,true);if(k)o.pa=k};
+window.rdBlock=function(uid,mine){var cur,dn,ls=achList(uid,mine);
+ if(mine){cur=RD.cur;dn=RD.dn}else{var d=IU[uid]||{};cur=d.rd;dn=d.dn||{}}
+ var h='<h2>'+L("القراءات","Readings")+'</h2>';
+ if(cur&&cur.k&&nch(cur.k)&&!has(ls,cur.k)){var n=nch(cur.k),c=(dn[cur.k]||[]).length;h+='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>'+L("يقرأ الآن","Reading now")+'</b><span class="muted" style="font-size:13px">'+E(bname(cur.k))+'</span></div><div style="margin-top:8px;height:8px;border-radius:4px;background:var(--line);overflow:hidden"><div style="width:'+Math.round(c/n*100)+'%;height:100%;background:var(--gold)"></div></div><p class="muted" style="margin:6px 0 0;font-size:13px">'+num(c)+' / '+num(n)+L(" أصحاح"," chapters")+'</p></div>'}
+ else h+='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>'+L("يقرأ الآن","Reading now")+'</b></div><p class="muted" style="margin:8px 0 0;font-size:13px">'+L("لا يوجد سفر قيد القراءة الآن.","Not reading anything right now.")+'</p></div>';
+ var pk=pinAchK(uid,mine),x=(pk&&ls.filter(function(q){return q.k===pk})[0])||ls[0]||null;
+ h+='<h2>'+L("الإنجازات","Achievements")+'</h2><button class="card" data-a="fa_o" data-u="'+E(uid)+'" style="display:block;width:100%;text-align:start;font:inherit;color:inherit;cursor:pointer">'+(x?achRow(x):'<p class="muted" style="margin:0 0 6px">'+L("لا توجد إنجازات بعد.","No achievements yet.")+'</p>')+'<p class="muted" style="margin:6px 0 0;font-size:13px">'+L("اضغط لعرض كل الإنجازات","Tap to see all achievements")+' ('+num(ls.length)+')</p></button>';
+ return h};
+function achPage(uid,mine){var ls=achList(uid,mine),pk=pinAchK(uid,mine),h='<div class="row" style="margin:0 0 10px"><button class="btn alt" data-a="fa_x">'+L("رجوع","Back")+'</button></div><h2>'+L("الإنجازات","Achievements")+'</h2>';
+ if(!ls.length)return h+'<div class="card"><p class="muted" style="margin:0">'+L("لا توجد إنجازات بعد.","No achievements yet.")+'</p></div>';
+ return h+ls.map(function(x){var on=mine&&(pk?pk===x.k:x===ls[0]);return '<div class="card">'+achRow(x)+(mine?'<div class="row" dir="ltr" style="display:flex;margin-top:6px"><button class="btn alt" data-a="fa_pin" data-k="'+E(x.k)+'" style="padding:4px 10px;font-size:14px;min-height:0">\uD83D\uDCCC '+(pk===x.k?L("إلغاء التثبيت","Unpin"):L("تثبيت","Pin"))+'</button></div>':'')+'</div>'}).join("")}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b||!b.dataset)return;var a=b.dataset.a||"";
+ if(a==="tab"||a==="pv_x"){ACHV=null;return}
+ if(a.indexOf("fa_")!==0)return;e.stopImmediatePropagation();e.preventDefault();
+ if(a==="fa_o"){ACHV=b.dataset.u;try{app.scrollTop=0;window.scrollTo(0,0)}catch(x){}}else if(a==="fa_x"){ACHV=null}else if(a==="fa_pin"){var k=b.dataset.k;pinAchSet(pinAchK(UID2,true)===k?"":k)}
+ render()},true);
+var _pvA2=pvHTML;pvHTML=function(){if(ACHV&&PV&&ACHV===PV&&!PVS)return achPage(PV,PV===UID2);return _pvA2()};
+var _bpFV=bprof;bprof=function(){if(ACHV&&ACHV===UID2&&!PV&&!EI)return achPage(UID2,true);var h=_bpFV();
+ if(SS){var bk='<div class="row" style="margin:0 0 10px"><button class="btn alt" data-a="vp_sv">'+t("back")+'</button></div>';if(h.indexOf(bk)===0){var mn=VP.filter(function(x){return x.u===UID2&&x.k!=="ach"}).sort(function(x,y){return y.ts-x.ts}),mb='<h2>'+L("آياتي","My verses")+'</h2>'+(mn.length?mn.map(vcard).join(""):'<div class="card"><p class="muted" style="margin:0">'+L("لسه ما شاركتش آيات.","No verses shared yet.")+'</p></div>');h=bk+vcomp()+mb+h.slice(bk.length)}return h}
+ var vc=vcomp(),vi=vc?h.indexOf(vc):-1;if(vi>=0)h=h.slice(0,vi)+h.slice(vi+vc.length);
+ var mk='<h2>'+L("آياتي","My verses")+'</h2>',mi=h.indexOf(mk);if(mi>=0)h=h.slice(0,mi);
+ var p=prow(ACC()),i=h.indexOf(p);if(i<0)return h;var j=i+p.length;if(h.substr(j,12)!=="</div></div>")return h;j+=12;return h.slice(0,j)+favBlock()+h.slice(j)};
 })();
 </script>
 </body>
