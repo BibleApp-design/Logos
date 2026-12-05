@@ -1,4 +1,4 @@
-const CACHE = 'logos-v2';
+const CACHE = 'logos-v3';
 const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 const EXTRA_HOSTS = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
