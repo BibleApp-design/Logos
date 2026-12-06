@@ -910,10 +910,10 @@ pvHTML=function(){var h=_pv();if(!isDev())return h;subUPV();if(window.__dvu!==PV
  var d=UPV[PV]||null,ac=null;Object.keys(ACCS).forEach(function(k){if(ACCS[k].uid===PV)ac=ACCS[k]});
  var pr=(d&&d.priv)||{},hid='<span class="bdg">\u{1F512} '+L("مخفي عن الناس","Hidden from others")+'</span> ';
  function row(ic,lb,v,show,f,raw){var pen=f?' <button class="ic" data-a="dv_e" data-f="'+f+'" aria-label="edit">'+PEN+'</button>':'';if(f&&f!=="e"&&DVE===f){var rv=raw===undefined?(v||""):raw,fld=f==="b"?'<textarea class="acf" id="dv_v" dir="auto" maxlength="200" style="margin-top:6px">'+E(rv)+'</textarea>':'<input class="acf" id="dv_v" dir="auto" maxlength="'+(f==="bd"?"10":"60")+'" value="'+E(rv)+'" style="margin-top:6px"'+(f==="ph"?' inputmode="tel"':'')+'>';return '<div style="margin:8px 0 0">'+ic+' <b>'+lb+':</b>'+fld+(f==="bd"?'<p class="muted" style="margin:4px 0 0;font-size:12px" dir="ltr">YYYY-MM-DD / -MM-DD</p>':'')+'<div class="row"><button class="btn" data-a="dv_s" data-f="'+f+'">'+L("حفظ","Save")+'</button><button class="btn alt" data-a="dv_c">'+L("إلغاء","Cancel")+'</button></div></div>'}return '<p style="margin:8px 0 0">'+ic+' <b>'+lb+':</b> '+((show===false)?hid:'')+(v?'<span style="white-space:pre-wrap">'+E(v)+'</span>':'<span class="muted">\u2014</span>')+pen+'</p>'}
- var b='<div class="card"><b>\u{1F441}\uFE0F '+L("كل البيانات (المطور)","All data (developer)")+'</b>';
- if(!d&&!ac)b+='<p class="muted" style="margin:8px 0 0">'+L("لسه بيانات المستخدم ده ما وصلتش. هتظهر أول ما يفتح التطبيق بعد التحديث.","This user's data hasn't arrived yet. It will appear once they open the app after the update.")+'</p>';
+ var b='<div class="card">';
+ if(!d&&!ac)b="<!--x-->"+'<p class="muted" style="margin:8px 0 0">'+L("لسه بيانات المستخدم ده ما وصلتش. هتظهر أول ما يفتح التطبيق بعد التحديث.","This user's data hasn't arrived yet. It will appear once they open the app after the update.")+'</p>';
  else{d=d||{};
-  var bv=(IU[PV]||{}).bd||"";b+=row("\u{1F464}",L("الاسم","Name"),d.n||nmOf(PV),undefined,"n")
+  var bv=(IU[PV]||{}).bd||"";void row("\u{1F464}",L("الاسم","Name"),d.n||nmOf(PV),undefined,"n")
    +row("\u{1F4E7}",L("الإيميل","Email"),d.e||(ac&&ac.e)||"",undefined,"e")
    +row("\u26EA",L("الكنيسة","Church"),d.ch,!!pr.c,"ch")
    +row("\u{1F4CD}",L("المدينة / البلد","City / country"),d.c,!!pr.c,"c")
@@ -923,9 +923,9 @@ pvHTML=function(){var h=_pv();if(!isDev())return h;subUPV();if(window.__dvu!==PV
   var s2=d.sv||[];
   b+='<p style="margin:12px 0 0"><button class="dvh" data-a="dv_t" data-k="sv"><span>\u{1F4D6} '+L("الآيات المحفوظة","Saved verses")+' ('+s2.length+')'+(pr.sv?'':' \u{1F512}')+'</span><span>'+(DVO.sv?'\u25B4':'\u25BE')+'</span></button></p>';
   if(DVO.sv)b+=s2.length?s2.map(function(q,i){var ed=DVE==="v"+i;return '<div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)">'+(ed?'<input class="acf" id="dv_vr" dir="auto" maxlength="80" value="'+E(q.ref)+'"><textarea class="acf" id="dv_vx" dir="auto" maxlength="800" style="margin-top:6px">'+E(q.x)+'</textarea><div class="row"><button class="btn" data-a="dv_vs" data-i="'+i+'">'+L("حفظ","Save")+'</button><button class="btn dg o" data-a="dv_vd" data-i="'+i+'">'+L("حذف","Delete")+'</button><button class="btn alt" data-a="dv_c">'+L("إلغاء","Cancel")+'</button></div>':'<p class="ref" style="margin:0">'+E(q.ref)+' <button class="ic" data-a="dv_e" data-f="v'+i+'" aria-label="edit">'+PEN+'</button></p><p style="margin:4px 0 0">'+E(q.x)+'</p>')+'</div>'}).join(""):'<p class="muted" style="margin:8px 0 0">'+L("مفيش آيات محفوظة.","No saved verses.")+'</p>';
-  if(d.up)b+='<p class="muted" style="margin:10px 0 0;font-size:12px">'+L("آخر تحديث للبيانات","Data updated")+': '+E(fd(d.up))+'</p>'}
- b+='</div>';
- return h.replace('</button><div class="card">','</button>'+b+'<div class="card">')};
+  if(0)b+='<p class="muted" style="margin:10px 0 0;font-size:12px">'+L("آخر تحديث للبيانات","Data updated")+': '+E(fd(d.up))+'</p>'}
+ if(b.indexOf("<!--x-->")>-1)return h;b+='</div>';
+ return h.replace('<h2>'+L("آياته","Verses")+'</h2>',b+'<h2>'+L("آياته","Verses")+'</h2>')};
 /* 3) أقسام المطور: بلاغات / إحصائيات / مستخدمين (قابلة للفتح) */
 function sec(k,title,sum,body){
  var o=!!DVO[k];
@@ -1545,7 +1545,7 @@ function chgEm(){var el=document.getElementById("dx_emv"),x=normId(el?el.value:"
 var _pvM=pvHTML;
 pvHTML=function(){var h=_pvM();if(!isDev()||!PV)return h;start(PV);
  var mk='<div class="card"><h2 style="margin:0;display:flex',i=h.indexOf(mk);
- emLoad(PV);var c=ucard()+emcard()+card();return i<0?h+c:h.slice(0,i)+c+h.slice(i)};
+ var c=card(),j=h.indexOf('<h2>'+L("آياته","Verses")+'</h2>');return j<0?h+c:h.slice(0,j)+c+h.slice(j)};
 var _rdM=render;
 render=function(){if(!PV||!isDev()||(window.DMS&&DMS.v))stop();_rdM()};
 })();
@@ -2256,15 +2256,18 @@ window.addEventListener("load",soon);soon()})();
 /* ===== تعديل بيانات المستخدم بواسطة المطور (قلم جنب كل بيان) ===== */
 var PEDIT="";
 var DVI={bd:["\u{1F382}","تاريخ الميلاد","Birthday"],ch:["⛪","الكنيسة","Church"],c:["\u{1F4CD}","البلد","Country"],ph:["\u{1F4DE}","التليفون","Phone"],b:["\u{1F4DD}","نبذة","About"]};
-function dvPen(k){return '<button type="button" class="pen" data-a="dv_e" data-k="'+k+'" aria-label="'+L("تعديل","Edit")+'" title="'+L("تعديل","Edit")+'" style="width:30px;height:30px;margin-inline-start:6px;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>'}
-function dvCur(k){var u=UD[PV]||{},i=IU[PV]||{};return k==="n"?(u.n||nmOf(PV)):k==="un"?(u.un||""):(i[k]||"")}
+function dvPen(k){return '<button type="button" class="pen" data-a="dvx_e" data-k="'+k+'" aria-label="'+L("تعديل","Edit")+'" title="'+L("تعديل","Edit")+'" style="width:30px;height:30px;margin-inline-start:6px;vertical-align:middle"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>'}
+function dvCur(k){var u=UD[PV]||{},i=IU[PV]||{};return k==="n"?(u.n||nmOf(PV)):k==="un"?(u.un||""):k==="e"?(DVEM.cur||""):(i[k]||"")}
 function dvEdIf(k){return PEDIT===k?dvEd(k):""}
 function dvEd(k){var c=dvCur(k),f;
  if(k==="bd")f=bdPick(c);
  else if(k==="b")f='<textarea class="acf" id="dv_in" maxlength="200">'+E(c)+'</textarea>';
- else f='<input class="acf" id="dv_in" maxlength="'+(k==="un"?20:k==="n"?40:60)+'" value="'+E(c)+'"'+((k==="un"||k==="ph")?' dir="ltr"':'')+(k==="ph"?' inputmode="tel"':'')+' autocomplete="off">';
- return '<div style="margin-top:8px">'+f+'<div class="row"><button class="btn" data-a="dv_s" data-k="'+k+'">'+L("حفظ","Save")+'</button><button class="btn alt" data-a="dv_c">'+L("إلغاء","Cancel")+'</button></div></div>'}
-function dvUn(){var u=(UD[PV]||{}).un||"";return '<div style="margin-top:4px;display:flex;align-items:center;gap:6px"><span class="muted" style="font-size:14px"><bdi dir="ltr">'+(u?'@'+E(u):'—')+'</bdi></span>'+dvPen("un")+'</div>'+dvEdIf("un")}
+ else f='<input class="acf" id="dv_in" maxlength="'+(k==="un"?20:k==="n"?40:60)+'" value="'+E(c)+'"'+((k==="un"||k==="ph"||k==="e")?' dir="ltr"':'')+(k==="ph"?' inputmode="tel"':'')+' autocomplete="off">';
+ return '<div style="margin-top:8px">'+f+'<div class="row"><button class="btn" data-a="dvx_s" data-k="'+k+'">'+L("حفظ","Save")+'</button>'+(DVI[k]?'<button class="btn dg o" data-a="dvx_d" data-k="'+k+'">'+L("حذف","Delete")+'</button>':'')+'<button class="btn alt" data-a="dvx_c">'+L("إلغاء","Cancel")+'</button></div></div>'}
+var DVEM={uid:"",cur:null};
+function dvEmLoad(){if(DVEM.uid===PV)return;var u=PV;DVEM={uid:u,cur:null};BE.use("em").then(function(d){if(!d)throw 0;return d.get(u)}).then(function(x){if(DVEM.uid===u){DVEM.cur=x?x.cur:"";if(!document.querySelector(".acf"))render()}}).catch(function(){if(DVEM.uid===u){DVEM.cur="";}})}
+function dvEmRow(){dvEmLoad();var c=DVEM.uid===PV?DVEM.cur:null;return '<div style="margin-top:4px;display:flex;align-items:center;gap:6px"><span class="muted" style="font-size:14px;min-width:0;overflow-wrap:anywhere"><bdi dir="ltr">\u{1F4E7} '+(c===null?'\u2026':(c?E(c):'\u2014'))+'</bdi></span>'+dvPen("e")+'</div>'+dvEdIf("e")}
+function dvUn(){var u=(UD[PV]||{}).un||"";return '<div style="margin-top:4px;display:flex;align-items:center;gap:6px"><span class="muted" style="font-size:14px"><bdi dir="ltr">'+(u?'@'+E(u):'—')+'</bdi></span>'+dvPen("un")+'</div>'+dvEdIf("un")+dvEmRow()}
 function dvInfo(iu){var h='<div style="margin-top:8px">';
  ["bd","ch","c","ph","b"].forEach(function(k){var m=DVI[k],v=iu[k]||"",t=k==="bd"?bdText(v):v;
   h+='<div style="margin-top:6px"><div style="display:flex;align-items:center;gap:6px"><span style="flex:1;min-width:0;overflow-wrap:anywhere">'+m[0]+' <span class="muted" style="font-size:13px">'+L(m[1],m[2])+':</span> '+(t?(k==="ph"?'<span dir="ltr">'+E(t)+'</span>':E(t)):'<span class="muted">—</span>')+'</span>'+dvPen(k)+'</div>'+dvEdIf(k)+'</div>'});
@@ -2275,13 +2278,20 @@ function dvPush(uid,k,val){
   if(k==="n"){var now=UD[uid]||{},uo={id:uid};["n","un","ts","ls","del"].forEach(function(f){if(now[f]!==undefined)uo[f]=now[f]});uo.n=val;UB.doc(uid).set(uo).catch(bad);ULZ.put(uid,Object.assign({},now,uo))}
   IB.doc(uid).get().then(function(cur){var io=Object.assign({id:uid},cur||{}),dv=Object.assign({},io.dv||{});dv[k]={v:val,ts:ts};io.dv=dv;
    if(DVI[k]){if(val)io[k]=val;else delete io[k]}
-   return IB.doc(uid).set(io).then(function(){IUL.put(uid,io);render()})}).catch(bad)
+   return IB.doc(uid).set(io).then(function(){IUL.put(uid,io);render()})}).catch(bad);
+  /* نفس التعديل/المسح في حساب المستخدم (profiles) وأسماء منشوراته */
+  BE.use("db").then(function(d){if(!d)return;var pr=d.collection("profiles").doc(uid);return pr.get().then(function(p){if(!p)return;
+   if(k==="n")p.n=val;else if(k==="un")p.un=val;else if(DVI[k]){p.info=Object.assign({},p.info||{});if(val)p.info[k]=val;else delete p.info[k]}
+   return pr.set(p)})}).catch(function(){});
+  if(k==="n")VP.forEach(function(q){if(q.u===uid){q.n=val;try{vsave(q)}catch(e){}}});
  }catch(e){return bad()}
  PEDIT="";render()}
-function dvSave(k){var uid=PV;if(!isDev()||!uid)return;var val=k==="bd"?bdRead():gv("dv_in").trim();
+function dvSave(k,clr){var uid=PV;if(!isDev()||!uid)return;var val=clr?"":k==="bd"?bdRead():gv("dv_in").trim();
  if(k==="n"){if(!val)return alert(L("اكتب الاسم","Enter a name"));val=val.slice(0,40)}
  if(k==="ph")val=val.replace(/[^\d+]/g,"").slice(0,16);
  if(k==="b")val=val.slice(0,200);if(k==="c"||k==="ch")val=val.slice(0,60);
+ if(k==="e"){var x=(typeof normId==="function"?normId(val):val.toLowerCase());if(!(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)||/^\d{6,15}$/.test(x)))return alert(L("اكتب إيميل صحيح","Enter a valid email"));
+  BE.use("em").then(function(d){if(!d||!d.set)throw 0;return d.set(uid,x).then(function(){DVEM={uid:uid,cur:x};PEDIT="";alert(L("تم تغيير الإيميل ✓","Email changed ✓"));render()})}).catch(function(er){if(er&&er.code==="taken")return alert(L("الإيميل ده مستخدم عند حد تاني","This email is used by someone else"));alert(L("ما اتغيّرش، تأكد إن القواعد اتنشرت","Not changed, make sure the rules are published"))});return}
  if(k==="un"){var old=(UD[uid]||{}).un||"";
   if(!RXU.test(val))return alert(L("اسم المستخدم: ٣ إلى ٢٠ حرف إنجليزي أو رقم أو _","Username: 3 to 20 English letters, digits or _"));
   if(val===old){PEDIT="";return render()}
@@ -2289,9 +2299,9 @@ function dvSave(k){var uid=PV;if(!isDev()||!uid)return;var val=k==="bd"?bdRead()
  dvPush(uid,k,val)}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b||!b.dataset)return;var a=b.dataset.a;
  if(a==="pv_x"||a==="pv_o"||a==="tab"){PEDIT="";return}
- if(a!=="dv_e"&&a!=="dv_c"&&a!=="dv_s")return;
+ if(a!=="dvx_e"&&a!=="dvx_c"&&a!=="dvx_s"&&a!=="dvx_d")return;
  e.stopImmediatePropagation();if(!isDev())return;
- if(a==="dv_e"){PEDIT=b.dataset.k;render()}else if(a==="dv_c"){PEDIT="";render()}else dvSave(b.dataset.k)},true);
+ if(a==="dvx_e"){PEDIT=b.dataset.k;render()}else if(a==="dvx_c"){PEDIT="";render()}else if(a==="dvx_d"){if(confirm(L("تمسح البيان ده؟","Delete this info?")))dvSave(b.dataset.k,true)}else dvSave(b.dataset.k)},true);
 /* الجهاز بتاع المستخدم يستلم تعديل المطور (من uinfo.dv) ويطبّقه على حسابه */
 function applyDv(dv){var a=ACC();if(!a||!a.uid||!dv)return 0;
  var key="dvts_"+a.uid,ap={};try{ap=JSON.parse(localStorage.getItem(key))||{}}catch(e){}
@@ -2307,7 +2317,26 @@ function applyDv(dv){var a=ACC();if(!a||!a.uid||!dv)return 0;
 var _dvLast=0;
 function dvFetch(force){var a=ACC();if(!a||!a.uid||typeof IB==="undefined"||!IB)return;if(!force&&Date.now()-_dvLast<90000)return;_dvLast=Date.now();
  var uid=a.uid;IB.doc(uid).get().then(function(x){var c=ACC();if(!c||c.uid!==uid||!x||!x.dv)return;if(applyDv(x.dv)){try{upUser()}catch(e){}}}).catch(function(){})}
-var _dvCS=chkSelf;chkSelf=function(){try{dvFetch(false)}catch(e){}_dvCS.apply(this,arguments)};
+var _dvG={};
+function dvGone(uid){if(_dvG[uid])return;_dvG[uid]=1;window.NURP&&window.NURP.then(function(NA){if(!NA)return;var f=function(){return NA.signOut().catch(function(){})};return NA.recent()?NA.deleteAcc().catch(function(){}).then(f):f()}).catch(function(){})}
+var _dvCS=chkSelf;chkSelf=function(){try{var a=ACC();if(a&&UD[a.uid]&&UD[a.uid].del)dvGone(a.uid);else dvFetch(false)}catch(e){}_dvCS.apply(this,arguments)};
+/* لما المطور يمسح حساب: نمسح بياناته من Firebase ونحرر اسم المستخدم والإيميل */
+function dvPurge(uid){if(!isDev()||!uid)return;var un=String((UD[uid]||{}).un||"").toLowerCase();
+ BE.use("db").then(function(d){if(!d)return;var del=function(c,id){try{return d.collection(c).doc(id).delete().catch(function(){})}catch(e){}};
+  if(un)del("usernames",un);
+  d.collection("emailMap").doc(uid).get().then(function(m){if(m&&m.ae)del("emailAlias",String(m.ae).toLowerCase());return del("emailMap",uid)}).catch(function(){});
+  del("uinfo",uid);del("profiles",uid)}).catch(function(){})}
+var _dvDP=delUserPosts;delUserPosts=function(uid){var r=_dvDP.apply(this,arguments);try{dvPurge(uid)}catch(e){}return r};
+/* تسجيل جديد بنفس الإيميل بعد مسح الحساب */
+var _dvAE=aerr;aerr=function(x,em){if(x&&x.code==="dv/deleted")return alert(L("الحساب ده اتحذف بواسطة المطور للمساعدة في حل مشكلة. تقدر تسجّل حساب جديد بنفس الإيميل واسم المستخدم.","This account was removed by the developer to help fix an issue. You can sign up again with the same email and username."));return _dvAE.apply(this,arguments)};
+window.NURP&&window.NURP.then(function(NA){if(!NA||NA.__dv)return;NA.__dv=1;
+ var chk=async function(){var uid=NA.uid(),d=await BE.use("db"),x=uid&&d?await d.collection("users").doc(uid).get():null;return !!(x&&x.del)};
+ var clean=async function(){if(NA.recent()){try{await NA.deleteAcc()}catch(e){}}try{await NA.signOut()}catch(e){}};
+ var si=NA.signIn,su=NA.signUp;
+ NA.signIn=async function(){var r=await si.apply(NA,arguments),g=false;try{g=await chk()}catch(e){}if(g){await clean();var er=new Error("deleted");er.code="dv/deleted";throw er}return r};
+ NA.signUp=async function(e,p){try{return await su.apply(NA,arguments)}catch(err){if(!err||err.code!=="auth/email-already-in-use")throw err;
+  var g=false;try{await si.call(NA,e,p);g=await chk()}catch(x){throw err}
+  if(g){await clean();return su.call(NA,e,p)}try{await NA.signOut()}catch(x){}throw err}}}).catch(function(){});
 setInterval(function(){try{dvFetch(false)}catch(e){}},30000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)try{dvFetch(true)}catch(e){}});
 /* نخلّي dv يفضل في uinfo حتى لو جهاز المستخدم كتب عليها (pubInfo) */
