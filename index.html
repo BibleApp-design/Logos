@@ -230,10 +230,11 @@ function ar(n){return String(n).replace(/\d/g,function(d){return"٠١٢٣٤٥٦�
 function E(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function isS(r){return sv.some(function(x){return x.ref===r})}
 function svKey(o,r){var h=0,x=String(o)+"|"+String(r),i;for(i=0;i<x.length;i++)h=(h*31+x.charCodeAt(i))>>>0;var g=5381;for(i=0;i<x.length;i++)g=(g*33+x.charCodeAt(i))>>>0;return "sv"+h+"0"+g}
+function hasRef(r){r=String(r==null?"":r).split(" \u2014 ")[0].replace(/^\s+|\s+$/g,"");return!!r&&!/^(آية من|Verse by)\s/.test(r)}
 function svCard(ref,x,owner,mine){var k=svKey(owner,ref),st="padding:4px 10px;font-size:14px;min-height:0",hb=dlyHeart(k),
  db=mine?'<button class="btn alt" data-a="save" data-r="'+E(ref)+'" data-x="'+E(x)+'" style="'+st+'">'+L("حذف","Delete")+'</button>':'<button class="btn alt'+(isS(ref)?' svr':'')+'" data-a="save" data-r="'+E(ref)+'" data-x="'+E(x)+'" style="'+st+'">'+L("حفظ","Save")+'</button>',
- en=lang==="en";
- return '<div class="card svc"><p class="ref" dir="auto">'+E(String(ref).split(" \u2014 ")[0])+'</p><p class="verse" dir="auto">'+E(x)+'</p><div class="row" dir="ltr" style="display:flex;gap:6px;align-items:center;justify-content:flex-start">'+db+hb+'</div></div>'}
+ en=lang==="en",ar=/[\u0600-\u06FF]/.test(String(x)),hr=hasRef(ref),pin=mine?'<!--PIN-->':'';
+ return '<div class="card svc">'+(hr?'<div class="svtop" dir="'+(ar?"rtl":"ltr")+'"><p class="ref" dir="auto">'+E(String(ref).split(" \u2014 ")[0])+'</p>'+pin+'</div>':'')+'<p class="verse" dir="auto">'+E(x)+'</p><div class="row" dir="ltr" style="display:flex;gap:6px;align-items:center;justify-content:'+(ar?'flex-start':'flex-end')+'">'+db+hb+(hr?'':pin)+'</div></div>'}
 function svh(){var h='<h2>'+t("sv")+'</h2>';if(!sv.length)h+='<div class="card"><p class="muted">'+t("none")+'</p></div>';sv.forEach(function(s){h+=svCard(s.ref,s.x,(ACC()&&ACC().uid)||UID2,true)});return h}function svv(){app.innerHTML=svh()}
 function v(id){return document.getElementById(id).value.trim()}
 document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||!b.dataset.a)return;var a=b.dataset.a,d=b.dataset;
@@ -346,7 +347,7 @@ function vcomp(){
 function pmAr(p){var m=String(p.n||"").match(/[A-Za-z\u0600-\u06FF]/);return m?/[\u0600-\u06FF]/.test(m[0]):lang!=="en"}
 function pmDate(p){try{return new Date(p.ts).toLocaleDateString(pmAr(p)?"ar-EG":"en-US",{day:"numeric",month:"long",year:"numeric"})}catch(e){return""}}
 function vcard(p){var h=p.h||[],rf=p.r||(L("آية من ","Verse by ")+p.n),del=p.u===UID2;
- return '<div class="card"><p class="pom" dir="'+(pmAr(p)?"rtl":"ltr")+'" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><button class="ic'+((inf(p).b||inf(p).c||inf(p).ch||inf(p).ph)?' on':'')+'" data-a="vp_i" data-id="'+E(p.id)+'" aria-label="info">'+ICO+'</button> <b>'+E(p.n)+'</b></span><span dir="auto">'+E(pmDate(p))+'</span></p>'+(INF===p.id?'<div class="note">'+unLine(p.u)+((inf(p).b||inf(p).c||inf(p).ch||inf(p).ph)?(inf(p).ch?'⛪ '+E(inf(p).ch)+'<br>':'')+(inf(p).c?'📍 '+E(inf(p).c)+'<br>':'')+(inf(p).ph?'📞 <span dir="ltr">'+E(inf(p).ph)+'</span><br>':'')+E(inf(p).b||""):L("ما كتبش بيانات عن نفسه.","No info shared."))+devNote(p)+'</div>':'')+'<p class="ref">'+E(rf)+'</p><p class="verse">'+E(p.x)+'</p><div class="row"><button class="btn alt" data-a="vp_h" data-id="'+E(p.id)+'">'+(h.indexOf(UID2)>-1?"❤️":"🤍")+" "+(h.length+(p.hx||0))+'</button><button class="btn alt'+(isS(rf)?' svr':'')+'" data-a="save" data-r="'+E(rf)+'" data-x="'+E(p.x)+'">'+L("حفظ","Save")+'</button>'+(del?'<button class="btn alt" data-a="vp_d" data-id="'+E(p.id)+'">'+(PDEL===p.id?L("اضغط تاني للحذف","Tap again"):L("حذف","Delete"))+'</button>':'')+'</div></div>'}
+ return '<div class="card"><p class="pom" dir="'+(pmAr(p)?"rtl":"ltr")+'" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><button class="ic'+((inf(p).b||inf(p).c||inf(p).ch||inf(p).ph)?' on':'')+'" data-a="vp_i" data-id="'+E(p.id)+'" aria-label="info">'+ICO+'</button> <b>'+E(p.n)+'</b></span><span dir="auto">'+E(pmDate(p))+'</span></p>'+(INF===p.id?'<div class="note">'+unLine(p.u)+((inf(p).b||inf(p).c||inf(p).ch||inf(p).ph)?(inf(p).ch?'⛪ '+E(inf(p).ch)+'<br>':'')+(inf(p).c?'📍 '+E(inf(p).c)+'<br>':'')+(inf(p).ph?'📞 <span dir="ltr">'+E(inf(p).ph)+'</span><br>':'')+E(inf(p).b||""):L("ما كتبش بيانات عن نفسه.","No info shared."))+devNote(p)+'</div>':'')+(hasRef(rf)?'<p class="ref">'+E(rf)+'</p>':'')+'<p class="verse">'+E(p.x)+'</p><div class="row"><button class="btn alt" data-a="vp_h" data-id="'+E(p.id)+'">'+(h.indexOf(UID2)>-1?"❤️":"🤍")+" "+(h.length+(p.hx||0))+'</button><button class="btn alt'+(isS(rf)?' svr':'')+'" data-a="save" data-r="'+E(rf)+'" data-x="'+E(p.x)+'">'+L("حفظ","Save")+'</button>'+(del?'<button class="btn alt" data-a="vp_d" data-id="'+E(p.id)+'">'+(PDEL===p.id?L("اضغط تاني للحذف","Tap again"):L("حذف","Delete"))+'</button>':'')+'</div></div>'}
 var HMX=30;document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b||!b.dataset||b.dataset.a!=="hm_m")return;e.stopImmediatePropagation();HMX+=30;render()},true);
 var postsHTML=function(){
  var ow=PUB.map(function(p){return{p:p,pub:1,ts:p.ts}}).concat(OWN?PRV.map(function(p){return{p:p,pub:0,ts:p.ts}}):[]).filter(function(x){return x.p.k!=="v"}).sort(function(a,b){return a.ts-b.ts}),all=VP.filter(function(p){return Date.now()-(p.ts||0)<(p.k==="ach"?864e5:432e5)}).map(function(p){return{v:p,ts:p.ts}}).sort(function(a,b){return b.ts-a.ts}),h="";
@@ -517,7 +518,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
  render()},true);
 var _rd9=render;render=function(){bfApply();subInfo();subSelf();subRep();if(isDev())subUsersAll();_rd9()};
 function liveName(p){try{if(!p||!p.u||p.n==="مجهول"||p.n==="Anonymous")return p;var n="";if(p.u===UID2&&ACC())n=VN;else{var d=(typeof UD==="object"&&UD)||{};n=(d[p.u]&&d[p.u].n)||""}if(n&&n!==p.n){var c={};for(var k in p)c[k]=p[k];c.n=n;return c}}catch(e){}return p} var _vcard8=vcard;vcard=function(p){p=liveName(p);
- if((isDev()||p.u===UID2)&&VEDIT===p.id)return '<div class="card"><label>'+L("المرجع","Reference")+'</label><input class="acf" id="ve_r" maxlength="60" value="'+E(p.r||"")+'"><label>'+L("الآية","Verse")+'</label><textarea class="acf" id="ve_x" maxlength="800">'+E(p.x)+'</textarea><div class="row"><button class="btn" data-a="vp_es" data-id="'+E(p.id)+'">'+L("احفظ","Save")+'</button><button class="btn alt" data-a="vp_ec">'+L("إلغاء","Cancel")+'</button><button class="btn dg'+(PDEL===p.id?'':' o')+'" data-a="vp_d" data-id="'+E(p.id)+'">'+(PDEL===p.id?L("اضغط تاني للحذف","Tap again to delete"):L("حذف","Delete"))+'</button></div></div>';
+ if((isDev()||p.u===UID2)&&VEDIT===p.id)return '<div class="card"><label>'+L("المرجع","Reference")+'</label><input class="acf" id="ve_r" maxlength="60" value="'+E(p.r||"")+'"><label>'+L("الآية","Verse")+'</label><textarea class="acf" id="ve_x" maxlength="800">'+E(p.x)+'</textarea><div class="row"><button class="btn" data-a="vp_es" data-id="'+E(p.id)+'">'+L("احفظ","Save")+'</button><button class="btn alt" data-a="vp_ec">'+L("إلغاء","Cancel")+'</button>'+(isDev()?'<button class="btn dg'+(PDEL===p.id?'':' o')+'" data-a="vp_d" data-id="'+E(p.id)+'">'+(PDEL===p.id?L("اضغط تاني للحذف","Tap again to delete"):L("حذف","Delete"))+'</button>':'')+'</div></div>';
  var h=_vcard8(p);if(p.n!==L("مجهول","Anonymous")&&p.u)h=h.replace('<b>'+E(p.n)+'</b>','<button class="lnk" data-a="pv_o" data-id="'+E(p.u)+'">'+E(p.n)+'</button>');
  var ex='';
  if(p.u!==UID2){var rk=p.id+"_"+UID2;ex+=RPD[rk]?'<button class="btn alt" disabled>'+L("تم الإبلاغ ✓","Reported ✓")+'</button>':'<button class="btn alt" data-a="rp_s" data-id="'+E(p.id)+'">'+(RPC===p.id?L("اضغط تاني لتأكيد الإبلاغ","Tap again to confirm"):'\u{1F6A9} '+L("إبلاغ","Report"))+'</button>'}
@@ -1948,7 +1949,7 @@ function sch(){if(!q){q=1;(window.requestAnimationFrame||setTimeout)(fx)}}
 new MutationObserver(sch).observe(document.body,{childList:true,subtree:true});sch();
 })();
 </script>
-<style id="pcs">.card.svc>p.verse{font-size:calc(var(--fs,24px)*.8);line-height:1.8;margin-bottom:6px}.card.svc>p.ref{font-size:.92em;margin-bottom:4px}.card>p.pom~p.verse{font-size:calc(var(--fs,24px)*.8);line-height:1.8;margin-bottom:6px}.card>p.pom~p.ref{font-size:.92em;margin-bottom:4px}</style>
+<style id="pcs">.card.svc>p.verse{font-size:calc(var(--fs,24px)*.8);line-height:1.8;margin-bottom:6px}.card.svc>p.ref{font-size:.92em;margin-bottom:4px}.card>p.pom~p.verse{font-size:calc(var(--fs,24px)*.8);line-height:1.8;margin-bottom:6px}.card>p.pom~p.ref{font-size:.92em;margin-bottom:4px}.svtop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}.svtop>p.ref{margin:0;font-size:.92em}.card.fvcard{padding:10px 14px}.card.fvcard>p.ref{margin:0 0 2px;font-size:.88em}.card.fvcard>p.verse{margin:0;font-size:calc(var(--fs,24px)*.72);line-height:1.7;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}</style>
 <script>
 /* زر الإبلاغ على المنشورات */
 (function(){
@@ -1957,7 +1958,7 @@ var RDEL=/<button class="btn alt" data-a="vp_d"[^>]*>[\s\S]*?<\/button>/,RRP=/<b
 vcard=function(p){var h=_vcCM(p);if(!p||h.indexOf('data-a="vp_es"')>-1)return h;
  var own=p.u===UID2&&ACC(),open=POM===p.id,ex='',idq=E(p.id);
  h=h.replace(RDEL,'').replace(RRP,'');if(own)h=h.replace(RPEN,'');
-  if(own){h=h.replace('<div class="card">','<div class="card" data-own="'+idq+'">');
+  if(own){h=h.replace('<div class="card">','<div class="card" data-own="'+idq+'">');var ri=h.lastIndexOf('<div class="row">');if(ri>-1&&h.slice(-12)==="</div></div>")h=h.slice(0,ri)+'</div>';
   }
  else{var rk=p.id+"_"+UID2,bb='';
   if(open)bb=(RPD&&RPD[rk])?'<button class="btn alt" disabled style="position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;z-index:5;background:var(--card);box-shadow:0 6px 18px rgba(0,0,0,.28)">'+L("تم الإبلاغ ✓","Reported ✓")+'</button>':'<button class="btn alt" data-a="rp_s" data-id="'+idq+'" style="position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;z-index:5;background:var(--card);box-shadow:0 6px 18px rgba(0,0,0,.28)">'+(RPC===p.id?L("اضغط تاني للتأكيد","Tap again"):L("إبلاغ","Report"))+'</button>';
@@ -1979,7 +1980,7 @@ var st=document.createElement("style");st.textContent='.card[data-own]{-webkit-t
 function hide(){if(M){M.remove();M=null}}
 function fire(a,id){var b=document.createElement("button");b.dataset.a=a;b.dataset.id=id;b.style.display="none";document.body.appendChild(b);b.click();b.remove()}
 function show(c,y){hide();t0=Date.now();var id=c.dataset.own,d=document.createElement("div");d.className="vmenu2";
- d.innerHTML=c.dataset.ach?'<button class="btn alt" data-pm="da" data-id="'+id.replace(/"/g,"&quot;")+'">'+TR+'<span>'+L("حذف من الرئيسية","Remove from Home")+'</span></button>':'<button class="btn alt" data-pm="e" data-id="'+id.replace(/"/g,"&quot;")+'">'+PEN+'<span>'+L("تعديل","Edit")+'</span></button><button class="btn alt" data-pm="d" data-id="'+id.replace(/"/g,"&quot;")+'">'+TR+'<span>'+L("حذف","Delete")+'</span></button>';
+ d.innerHTML=c.dataset.ach?'<button class="btn alt" data-pm="da" data-id="'+id.replace(/"/g,"&quot;")+'">'+TR+'<span>'+L("حذف من الرئيسية","Remove from Home")+'</span></button>':'<button class="btn alt" data-pm="e" data-id="'+id.replace(/"/g,"&quot;")+'">'+PEN+'<span>'+L("تعديل","Edit")+'</span></button>';
  document.body.appendChild(d);M=d;d.style.top=Math.max(8,Math.min((y||200)-80,window.innerHeight-120))+"px"}
 function pick(e){var t=e.target;if(!t||!t.closest||t.closest("button,a,input,textarea,select,label"))return null;return t.closest(".card[data-own]")}
 function clr(){if(T){clearTimeout(T);T=null}}
@@ -1994,6 +1995,7 @@ document.addEventListener("click",function(e){if(!M)return;var b=e.target.closes
  if(k==="e"){fire("vp_e",id)}
  else if(confirm(k==="da"?L("تحذفه من الرئيسية؟ هيفضل محفوظ في الإنجازات","Remove from Home? It stays in Achievements"):L("تحذف المنشور؟","Delete this post?"))){PDEL=id;fire("vp_d",id)}
 },true);
+document.addEventListener("click",function(e){var c=pick(e);if(!c||(M&&Date.now()-t0<700))return;show(c,e.clientY)});
 })();
 </script>
 <script>
@@ -2048,10 +2050,11 @@ function pinRef(){var a=ACC();if(a)return a.pin||"";try{return localStorage.getI
 function pinSet(r){var a=ACC();if(a){a.pin=r;try{asv()}catch(e){}}else{try{r?localStorage.setItem(PINK,r):localStorage.removeItem(PINK)}catch(e){}}}
 var _svCpin=svCard;svCard=function(ref,x,owner,mine){var h=_svCpin(ref,x,owner,mine);if(!mine)return h;
  var on=pinRef()===ref,btn='<button class="btn'+(on?'':' alt')+'" data-a="fv_pin" data-r="'+E(ref)+'" aria-label="pin" style="padding:4px 10px;font-size:14px;min-height:0">\uD83D\uDCCC</button>';
- return h.slice(-12)==="</div></div>"?h.slice(0,-12)+btn+"</div></div>":h};
+ return h.replace("<!--PIN-->",btn)};
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b||!b.dataset||b.dataset.a!=="fv_pin")return;e.stopImmediatePropagation();e.preventDefault();var r=b.dataset.r;pinSet(pinRef()===r?"":r);render()},true);
+function favCard(q){var r=String(q.ref||"").split(" \u2014 ")[0];return '<div class="card fvcard">'+(hasRef(r)?'<p class="ref" dir="auto">'+E(r)+'</p>':'')+'<p class="verse" dir="auto">'+E(q.x)+'</p></div>'}
 function favBlock(){var r=pinRef(),q=(r?sv.filter(function(x){return x.ref===r})[0]:null)||sv[sv.length-1]||null,
- body=q?svCard(q.ref,q.x,(ACC()&&ACC().uid)||UID2,true):'<div class="card"><p class="muted" style="margin:0">'+L("لا توجد آيات محفوظة بعد.","No saved verses yet.")+'</p></div>';
+ body=q?favCard(q):'<div class="card"><p class="muted" style="margin:0">'+L("لا توجد آيات محفوظة بعد.","No saved verses yet.")+'</p></div>';
  return '<h2><button data-a="vp_sv" style="background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-align:start">'+L("الآيات المفضلة","Favorite verses")+'</button></h2><div data-fv="1" style="cursor:pointer">'+body+'</div>'}
 document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;var w=t.closest("[data-fv]");if(!w||t.closest("button,a,input,textarea,select,label"))return;var b=document.createElement("button");b.dataset.a="vp_sv";b.style.display="none";document.body.appendChild(b);b.click();b.remove()});
 /* ===== القراءات + الإنجازات (آخر إنجاز أو المثبّت، والضغط يفتح الكل) ===== */
@@ -2152,7 +2155,7 @@ window.addEventListener("resize",bkSoon);window.addEventListener("load",bkSoon);
 var HOMEF=0,_phN=postsHTML;postsHTML=function(){HOMEF=1;try{return _phN()}finally{HOMEF=0}};
 var _vcN=vcard;vcard=function(p){var h=_vcN(p);if(!HOMEF||!p||p.k==="ach"||!h||p.u!==UID2||!ACC()||h.indexOf('data-a="vp_es"')>-1)return h;
  var left=Math.ceil((p.ts+432e5-Date.now())/36e5);if(left<=0)return h;
- return h.replace(/<\/div>$/,'<p class="muted" style="margin:10px 0 0;padding-top:8px;border-top:1px dashed var(--line);font-size:12px;display:flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>'+L("يختفي من الصفحة الرئيسية بعد ","Leaves Home in ")+num(left)+L(" ساعة، ويظل في صفحتك الشخصية"," h, and stays on your profile")+'</span></p></div>')};
+ return h.replace(/<\/div>$/,'<p class="muted" style="margin:10px 0 0;padding-top:8px;border-top:1px dashed var(--line);font-size:12px;display:flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>'+L("يختفي من الرئيسية بعد ١٢ ساعة ويظل في صفحتك","Leaves Home after 12 hours and stays on your profile")+'</span></p></div>')};
 })();
 </script>
 </body>
