@@ -1,6 +1,8 @@
-const CACHE = 'logos-v6';
+const CACHE = 'logos-v7';
 const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './icon-1024.png', './icon-maskable-1024.png', './icon.svg'];
 const EXTRA_HOSTS = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
+// ملفات النص الإنجليزي: بتتحمّل مرة واحدة وتتخزّن، ومش بتتحدّث في الخلفية (لو غيّرتها زوّد رقم CACHE فوق)
+const LAZY = ['bible-en.json', 'agpeya-en.json'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
@@ -27,6 +29,17 @@ self.addEventListener('fetch', e => {
       fetch(req)
         .then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); return res; })
         .catch(() => caches.match('./index.html').then(r => r || caches.match('./')))
+    );
+    return;
+  }
+
+  // النص الإنجليزي: من الكاش لو موجود، وإلا من النت ويتخزّن
+  if (sameOrigin && LAZY.some(f => url.pathname.endsWith('/' + f))) {
+    e.respondWith(
+      caches.match(req).then(cached => cached || fetch(req).then(res => {
+        if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+        return res;
+      }))
     );
     return;
   }
