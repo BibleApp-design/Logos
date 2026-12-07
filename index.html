@@ -343,9 +343,8 @@ function bbible(){
     var n=0;for(var g in BOOKS){h+='<h2>'+(en?(g==="العهد القديم"?"Old Testament":g==="العهد الجديد"?"New Testament":"Deuterocanonical"):g)+'</h2><div class="books">';BOOKS[g].forEach(function(b){h+='<button class="book has" data-a="bk2" data-i="'+ALL.indexOf(b)+'">'+E(bn(b))+'</button>'});h+="</div>"}return h}
   var B=BIB[KEYS[BR.b]],nm=bn(ALL[BR.b]),isP=KEYS[BR.b]==="PSA";
   if(BR.c==null){h='<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><h2 style="margin:0;line-height:38px">'+E(nm)+'</h2><button class="btn alt" data-a="bkh" style="margin-'+(en?'left':'right')+':auto">'+t("back")+'</button></div><div class="chs">';for(var c=0;c<B.a.length;c++)h+='<button data-a="ch" data-i="'+c+'">'+cl2(B,c,en)+'</button>';return h+"</div>"}
-  if((en||BR.m==="en")&&ENBS===1)return '<div class="card"><p class="muted">'+(en?"Loading the Bible…":"جارٍ تحميل النص الإنجليزي…")+'</p></div>';
   var A=B.a[BR.c]||[],Z=(B.e&&B.e[BR.c])||[],hasE=Z.length>0,m=hasE?BR.m:"ar",same=A.length===Z.length,show=(m==="both"||m==="ar"),showE=(m==="both"||m==="en");
-  h='<div style="display:flex;align-items:flex-start;gap:6px;margin-bottom:6px"><button class="btn alt" data-a="chh">'+(en?"Chapters":"الإصحاحات")+'</button><span style="margin-'+(en?'left':'right')+':auto;display:flex;gap:6px"><button class="btn alt" data-a="chh">'+(en?"Back":"رجوع")+'</button></span></div>'+(!hasE?(en?'<p class="muted">English text is not available for this book yet, so the Arabic text is shown.</p>':""):'<div class="seg"><button data-a="rm" data-m="ar" aria-pressed="'+(m==="ar")+'">'+(en?"Arabic":"عربي")+'</button><button data-a="rm" data-m="both" aria-pressed="'+(m==="both")+'">'+(en?"Both":"كلاهما")+'</button><button data-a="rm" data-m="en" aria-pressed="'+(m==="en")+'">English</button></div>');
+  h='<div style="display:flex;align-items:flex-start;gap:6px;margin-bottom:6px"><button class="btn alt" data-a="chh">'+(en?"Chapters":"الإصحاحات")+'</button><span style="margin-'+(en?'left':'right')+':auto;display:flex;gap:6px"><button class="btn alt" data-a="chh">'+(en?"Back":"رجوع")+'</button></span></div>'+(!hasE?(en?'<p class="muted">'+(ENBS===2?"English text is not available for this book yet, so the Arabic text is shown.":"The English text loads when an internet connection is available. The Arabic text is shown meanwhile.")+'</p>':""):'<div class="seg"><button data-a="rm" data-m="ar" aria-pressed="'+(m==="ar")+'">'+(en?"Arabic":"عربي")+'</button><button data-a="rm" data-m="both" aria-pressed="'+(m==="both")+'">'+(en?"Both":"كلاهما")+'</button><button data-a="rm" data-m="en" aria-pressed="'+(m==="en")+'">English</button></div>');
   h+='<div class="card"><p class="ref">'+E(nm)+" "+cl2(B,BR.c,en)+'</p>';
   function vn(i,L){return '<span class="vnum">'+(en||L?i+1:ar(i+1))+'</span>'}
   function EI(t){return E(t).replace(/\[/g,"<i>").replace(/\]/g,"</i>")}
@@ -1769,7 +1768,7 @@ var _bbHub=bbible;bbible=function(){var en=lang==="en";
   if(typeof AG=="undefined")AG=null;
   if(AG!=null&&AGL[AG]){var ag=AGL[AG];
    var am=AGM||(en?"en":"both");
-   return '<div style="display:flex;align-items:flex-start;gap:6px;margin-bottom:6px"><button class="btn alt" data-a="agx">'+(en?"Agpeya":"الأجبية")+'</button><span style="margin-'+(en?'left':'right')+':auto;display:flex;gap:6px"><button class="btn alt" data-a="agx">'+(en?"Back":"رجوع")+'</button></span></div>'+agBody(AG,en,en?"en":"ar",en?ag[1]:ag[0])}
+   return '<div style="display:flex;align-items:flex-start;gap:6px;margin-bottom:6px"><button class="btn alt" data-a="agx">'+(en?"Agpeya":"الأجبية")+'</button><span style="margin-'+(en?'left':'right')+':auto;display:flex;gap:6px"><button class="btn alt" data-a="agx">'+(en?"Back":"رجوع")+'</button></span></div>'+(en&&ENAS!==2?'<p class="muted">The English text loads when an internet connection is available. The Arabic text is shown meanwhile.</p>':"")+agBody(AG,en,en?"en":"ar",en?ag[1]:ag[0])}
   var ah='<div style="display:flex;justify-content:flex-end">'+bk+'</div><h2 style="text-align:center;margin:6px 0 10px">'+E(en?s[2]:s[1])+'</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">';
   AGL.forEach(function(x,i){ah+='<button class="card'+(typeof AGD!=="undefined"&&AGD&&AGD[i]?' hs-has':'')+'" data-a="ago" data-i="'+i+'" style="'+bst+'">'+(x?E(en?x[1]:x[0]):'')+'</button>'});
   return ah+'</div>'}
@@ -1784,7 +1783,7 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
 var AG=null,AGM=null,AGD=null;
 (async function(){try{var s=atob(document.getElementById("agd").textContent.trim()),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);AGD=JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).text());enApply()}catch(x){AGD={}}try{render()}catch(x){}})();
 function agBody(i,en,m,ttl){var d=AGD&&AGD[i];if(!d)return '<div class="card"><p class="muted" style="margin:0;text-align:center">'+L("قريبًا","Coming soon")+'</p></div>';
- if(ENAS===1&&(en||m==="en"))return '<div class="card"><p class="muted" style="margin:0;text-align:center">'+L("جارٍ تحميل النص الإنجليزي…","Loading…")+'</p></div>';
+ if(ENAS!==2&&m==="en")m="ar";
  var RS='font-size:calc(var(--hajm,24px) + 10px);font-weight:800;line-height:1.5;';
  var h='<div class="card"><p class="ref" style="'+RS+'margin:0 0 10px" dir="auto">'+E(ttl||"")+'</p>';
  function it(x,lg,k,vb){var x2=lg==="en";if(x[0]==="h")return '<p class="ref" style="'+RS+'margin:'+(k?'14px':'0')+' 0 8px" dir="auto">'+E(x[1])+'</p>';return '<p class="verse'+(x2?' en':'')+'" style="'+(vb?'margin:0 0 10px':'')+'" dir="auto">'+E(x[1])+'</p>'}
