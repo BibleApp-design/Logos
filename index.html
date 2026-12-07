@@ -2482,7 +2482,7 @@ setInterval(function(){try{if(typeof IB==="undefined"||!IB||!IB.doc||IB.__dv)ret
 <style>/* إصلاح: اسم صاحب الصفحة واليوزرنيم في الصفحة الشخصية = Lora italic (قاعدة خط النظام المحقونة بالـJS كانت أقوى من .nmf و bdi) */html body #app .nmf,html body #app .nmf *,html body #app .muted>bdi[dir="ltr"]{font-family:"LoraEm",Cairo,system-ui,Tahoma,sans-serif!important;font-style:normal!important}</style>
 
 <style>/* اسم المستخدم في المنشورات: بدون نقاط، على نفس سطر الأيقونة وأنزل شوية */p.pom button.lnk{text-decoration:none!important}p.pom>span:first-child{display:inline-flex;align-items:center;flex-wrap:nowrap}p.pom>span:first-child>button.lnk,p.pom>span:first-child>b{position:relative;top:3px;margin-inline-start:4px}</style>
-<style>/* رفع اليوزرنيم تحت اسم صاحب الصفحة */div[style*="flex:1"]>h2+p.muted:has(>bdi[dir="ltr"]){margin-top:-10px!important}</style>
+<style>/* رفع اليوزرنيم تحت اسم صاحب الصفحة */div[style*="flex:1"]>h2+p.muted:has(>bdi[dir="ltr"]){margin-top:-10px!important}html[lang="en"] div[style*="flex:1"]>h2+p.muted:has(>bdi[dir="ltr"]){margin-top:-8px!important}</style>
 <style>/* الكلام المثبت بخط bold */.annc{font-weight:700!important}</style>
 <style>/* عناوين الإنجازات: أسود في الوضع العادي فقط */:root:root #app h2.ach3{color:#000!important}</style>
 
