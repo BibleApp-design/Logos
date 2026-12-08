@@ -1,4 +1,4 @@
-const CACHE = 'logos-v7';
+const CACHE = 'logos-v9';
 const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './icon-1024.png', './icon-maskable-1024.png', './icon.svg'];
 const EXTRA_HOSTS = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 // ملفات النص الإنجليزي: بتتحمّل مرة واحدة وتتخزّن، ومش بتتحدّث في الخلفية (لو غيّرتها زوّد رقم CACHE فوق)
