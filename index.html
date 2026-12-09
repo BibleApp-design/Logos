@@ -2302,9 +2302,10 @@ skewSync();setInterval(skewSync,600000);document.addEventListener("visibilitycha
 var grApi=function(){
 var me=function(){var u=auth.currentUser;if(!u)throw new Error("auth");return u.uid};
 var now=function(){return window.srvNow?window.srvNow():Date.now()};
-var nk=function(x){return String(x).trim().replace(/\s+/g," ").toLowerCase()};
+/* مفتاح الاسم: بدون رموز/إيموجي/علامات ترقيم، عشان البحث يلاقي المجموعة بالكلمات بس */
+var nk=function(x){return String(x).replace(/[\uFE00-\uFE0F\u20E3]/g,"").replace(/[^\p{L}\p{M}\p{N}\s]/gu,"").trim().replace(/\s+/g," ").toLowerCase()};
 var clean=function(x){return String(x).trim().replace(/\s+/g," ")};
-var okName=function(x){return x.length>0&&x.length<=40};
+var okName=function(x){return x.length>0&&x.length<=40&&nk(x).length>0};
 var nkId=function(x){return "n_"+cid(nk(x))};
 var mid=function(g,u){return String(g)+"_"+String(u)};
 var gref=function(g){return F.doc(db,"groups",String(g))};
@@ -2319,8 +2320,9 @@ create:async function(name,pub,my){var u=me();name=clean(name);if(!okName(name))
 mine:async function(){var u=me(),q=await F.getDocs(F.query(F.collection(db,"gmem"),F.where("u","==",u)));
  var gs=await Promise.all(q.docs.map(function(d){return F.getDoc(gref(d.data().g)).then(function(s){return s.exists()?gd(s):null},function(){return null})}));
  return gs.filter(Boolean).sort(function(a,b){return a.ts-b.ts})},
-find:async function(name){var s=await F.getDoc(F.doc(db,"gnames",nkId(name)));if(!s.exists())return null;
- var g=await F.getDoc(gref(s.data().g));if(!g.exists())return null;
+find:async function(name){var g=null,s=await F.getDoc(F.doc(db,"gnames",nkId(name)));
+ if(s.exists()){g=await F.getDoc(gref(s.data().g));if(!g.exists())g=null}
+ if(!g)return null;
  var grp=gd(g),st={group:grp,member:false,requested:false},u=auth.currentUser;
  if(u){var m=await F.getDocs(F.query(F.collection(db,"gmem"),F.where("u","==",u.uid),F.where("g","==",grp.id)));st.member=!m.empty;
   if(!st.member){var r=await F.getDoc(F.doc(db,"groups",grp.id,"reqs",u.uid));st.requested=r.exists()}}
@@ -2330,24 +2332,32 @@ join:async function(g,my){var u=me(),s=await F.getDoc(gref(g));if(!s.exists())th
  await F.setDoc(F.doc(db,"groups",grp.id,"reqs",u),{u:u,n:String(my||""),ts:ts});return "requested"},
 leave:function(g){var u=me();return F.deleteDoc(F.doc(db,"gmem",mid(g,u)))},
 requests:async function(g){var q=await F.getDocs(F.collection(db,"groups",String(g),"reqs"));return q.docs.map(function(d){return d.data()}).sort(function(a,b){return a.ts-b.ts})},
-accept:function(g,u,n){var o=me(),b=F.writeBatch(db);b.set(F.doc(db,"gmem",mid(g,u)),{g:String(g),u:String(u),o:o,n:String(n||""),ts:now()});b.delete(F.doc(db,"groups",String(g),"reqs",String(u)));return b.commit()},
+accept:function(g,u,n,ow){var o=ow||me(),b=F.writeBatch(db);b.set(F.doc(db,"gmem",mid(g,u)),{g:String(g),u:String(u),o:o,n:String(n||""),ts:now()});b.delete(F.doc(db,"groups",String(g),"reqs",String(u)));return b.commit()},
 reject:function(g,u){return F.deleteDoc(F.doc(db,"groups",String(g),"reqs",String(u)))},
-members:async function(g){var o=me(),q=await F.getDocs(F.query(F.collection(db,"gmem"),F.where("o","==",o)));return q.docs.map(function(d){return d.data()}).filter(function(x){return x.g===String(g)}).sort(function(a,b){return a.ts-b.ts})},
+all:async function(){var q=await F.getDocs(F.collection(db,"groups"));return q.docs.map(gd).sort(function(a,b){return (a.ts||0)-(b.ts||0)})},
+/* المطوّر: يحجز مفتاح البحث (بدون رموز) للمجموعات القديمة اللي اسمها فيه رموز */
+migrate:async function(l){await Promise.all(l.map(async function(g){try{var r=F.doc(db,"gnames",nkId(g.n)),x=await F.getDoc(r);if(!x.exists())await F.setDoc(r,{g:g.id,o:g.o,nk:nk(g.n)})}catch(e){}}))},
+pinListen:function(g,ok,er){return F.onSnapshot(F.doc(db,"groups",String(g),"meta","pin"),function(d){ok(d.exists()?String(d.data().x||""):"")},er||function(){})},
+pinSet:function(g,x){var r=F.doc(db,"groups",String(g),"meta","pin");x=String(x||"").trim().slice(0,1000);return x?F.setDoc(r,{x:x,ts:now()}):F.deleteDoc(r)},
+sweep:async function(g){var cut=Date.now()-60*864e5,q=await F.getDocs(F.collection(db,"groups",String(g),"posts")),n=0;
+ await Promise.all(q.docs.filter(function(d){return (d.data().ts||0)<cut}).map(function(d){n++;return F.deleteDoc(d.ref).catch(function(){})}));return n},
+members:async function(g,ow){var o=ow||me(),q=await F.getDocs(F.query(F.collection(db,"gmem"),F.where("o","==",o)));return q.docs.map(function(d){return d.data()}).filter(function(x){return x.g===String(g)}).sort(function(a,b){return a.ts-b.ts})},
+setPub:function(g,pub){var b=F.writeBatch(db);b.update(gref(g),{pub:!!pub});return b.commit()},
 kick:function(g,u){return F.deleteDoc(F.doc(db,"gmem",mid(g,u)))},
-rename:async function(g,old,name){var u=me();name=clean(name);if(!okName(name))throw err("name");var kn=nk(name),ko=nk(old);
+rename:async function(g,old,name,ow){var u=ow||me();name=clean(name);if(!okName(name))throw err("name");var kn=nk(name),ko=nk(old);
  if(kn!==ko&&!await api.check(name))throw err("taken");
  var b=F.writeBatch(db);b.update(gref(g),{n:name,nk:kn});
  if(kn!==ko){b.delete(F.doc(db,"gnames",nkId(old)));b.set(F.doc(db,"gnames",nkId(name)),{g:String(g),o:u,nk:kn})}
  await b.commit();return name},
 posts:function(g,ok,er){return F.onSnapshot(F.collection(db,"groups",String(g),"posts"),function(s){ok(s.docs.map(function(d){return d.data()}))},er||function(){})},
-savePost:function(g,p){return F.setDoc(F.doc(db,"groups",String(g),"posts",String(p.id)),p)},
+savePost:function(g,p){if(p&&p.ts)p.exp=new Date(p.ts+60*864e5);return F.setDoc(F.doc(db,"groups",String(g),"posts",String(p.id)),p)},
 delPost:function(g,id){return F.deleteDoc(F.doc(db,"groups",String(g),"posts",String(id)))},
-del:async function(g){g=String(g);var o=me(),refs=[];
+del:async function(g){g=String(g);var refs=[],s0=await F.getDoc(gref(g)),o=s0.exists()?s0.data().o:me();
  var ps=await F.getDocs(F.collection(db,"groups",g,"posts"));ps.docs.forEach(function(d){refs.push(d.ref)});
  var rq=await F.getDocs(F.collection(db,"groups",g,"reqs"));rq.docs.forEach(function(d){refs.push(d.ref)});
  var mm=await F.getDocs(F.query(F.collection(db,"gmem"),F.where("o","==",o)));mm.docs.forEach(function(d){if(d.data().g===g)refs.push(d.ref)});
  var s=await F.getDoc(gref(g));if(!s.exists())return;
- refs.push(F.doc(db,"gnames",nkId(s.data().n)));refs.push(gref(g));
+ refs.push(F.doc(db,"groups",g,"meta","pin"));refs.push(F.doc(db,"gnames",nkId(s.data().n)));refs.push(gref(g));
  for(var i=0;i<refs.length;i+=400){var b=F.writeBatch(db);refs.slice(i,i+400).forEach(function(r){b.delete(r)});await b.commit()}}
 };
 return api};
@@ -2360,6 +2370,7 @@ if(n!=="db")return null;
 return{collection:function(c){var col=F.collection(db,c),inv=function(){try{localStorage.removeItem("oc_"+c)}catch(e){}},mq=function(o){var cs=[];if(o&&o.orderBy)cs.push(F.orderBy(o.orderBy[0],o.orderBy[1]||"asc"));if(o&&o.limit)cs.push(F.limit(o.limit));return cs.length?F.query.apply(null,[col].concat(cs)):col},mp=function(q){return{docs:q.docs.map(function(d){return{id:d.id,data:function(){return d.data()}}})}};return{
 onSnapshot:function(ok,err,o){return F.onSnapshot(mq(o),function(q){ok(mp(q))},err||function(){})},
 get:function(o){return F.getDocs(mq(o)).then(mp)},
+old:function(t){return F.getDocs(F.query(col,F.where("ts","<",t),F.limit(100))).then(mp)},
 getWhere:function(f,v){return F.getDocs(F.query(col,F.where(f,"==",v))).then(mp)},
 where:function(f,v,ok,err){return F.onSnapshot(F.query(col,F.where(f,"==",v)),function(s){ok({docs:s.docs.map(function(d){return{id:d.id,data:function(){return d.data()}}})})},err||function(){})},
 doc:function(id){var r=F.doc(db,c,cid(id));return{set:function(v){inv();return F.setDoc(r,v)},delete:function(){inv();return F.deleteDoc(r)},listen:function(ok,err){return F.onSnapshot(r,function(x){ok(x.exists()?x.data():null)},err||function(){})},get:function(){return F.getDoc(r).then(function(x){return x.exists()?x.data():null})},inc:function(f,n){inv();var o={};o[f]=F.increment(n);return F.updateDoc(r,o)},tog:function(f,v,on){inv();var o={id:cid(id)};o[f]=on?F.arrayUnion(v):F.arrayRemove(v);return F.setDoc(r,o,{merge:true})}}}
@@ -2517,11 +2528,11 @@ try{VP=JSON.parse(localStorage.getItem("vp"))||[]}catch(e){}
 try{VN=localStorage.getItem("vn")||"";UID2=localStorage.getItem("vu")||(Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem("vu",UID2)}catch(e){UID2=UID2||"u"+Date.now()}
 
 function lsv(){try{localStorage.setItem("vp",JSON.stringify(VP))}catch(e){}}
-function vsave(p,del){lsv();if(FB){(del?FB.doc(p.id).delete():FB.doc(p.id).set(p)).catch(function(e){console.error("feed write failed",e);if(typeof ACC==="function"&&!ACC()){alert(L("سجّل دخول الأول","Sign in first"));return}alert(L("اتحفظ على جهازك بس (مفيش صلاحية للنشر للكل)","Saved on this device only")+"\n["+((e&&(e.code||e.message))||"unknown")+"]")})}}
-(async function(){try{if(!window.BE||!BE.use)return;var d=await BE.use("db");ASSETS=await BE.use("assets");if(!d)return;FB=d.collection("feed");FB.onSnapshot(function(s){var a=[];s.docs.forEach(function(x){var q=x.data();if(q&&q.id)a.push(q)});VP=a;lsv();if(!CF&&!VF&&!document.querySelector("#vc_b,#vn_i,.acf"))render()},function(){},{orderBy:["ts","desc"],limit:FLIM})}catch(e){}})();
-function vcHead(){var m=String(VN||"").match(/[A-Za-z\u0600-\u06FF]/),ar=m?/[\u0600-\u06FF]/.test(m[0]):lang!=="en",ic='<button type="button" data-a="vc_i" aria-label="info" style="flex:none;width:17px;height:17px;border-radius:50%;border:1px solid var(--ink-muted);background:none;color:var(--ink-muted);font:700 10px/15px inherit;padding:0;margin:0;min-height:0;min-width:0;cursor:pointer">i</button>',nm='<p class="pom" style="margin:0;direction:'+(ar?"rtl":"ltr")+'">\u{1F464} '+E(VN)+'</p>';return '<div style="display:flex;direction:ltr;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px">'+(ar?ic+nm:nm+ic)+'</div><p id="vcn" class="muted" style="display:none;margin:0 0 8px;font-size:12px;line-height:1.6">'+L("المنشور بيتحذف بعد ٢٤ ساعة","The post is deleted after 24 hours")+'</p>'}
+function vsave(p,del){if(!del&&p&&p.ts)p.exp=new Date(p.ts+864e5);lsv();if(FB){(del?FB.doc(p.id).delete():FB.doc(p.id).set(p)).catch(function(e){console.error("feed write failed",e);if(typeof ACC==="function"&&!ACC()){alert(L("سجّل دخول الأول","Sign in first"));return}alert(L("اتحفظ على جهازك بس (مفيش صلاحية للنشر للكل)","Saved on this device only")+"\n["+((e&&(e.code||e.message))||"unknown")+"]")})}}
+(async function(){try{if(!window.BE||!BE.use)return;var d=await BE.use("db");ASSETS=await BE.use("assets");if(!d)return;FB=d.collection("feed");try{FB.old(Date.now()-864e5).then(function(s){s.docs.forEach(function(x){FB.doc(x.id).delete().catch(function(){})})}).catch(function(){})}catch(e){}FB.onSnapshot(function(s){var a=[];s.docs.forEach(function(x){var q=x.data();if(q&&q.id)a.push(q)});VP=a;lsv();if(!CF&&!VF&&!document.querySelector("#vc_b,#vn_i,.acf"))render()},function(){},{orderBy:["ts","desc"],limit:FLIM})}catch(e){}})();
+function vcHead(){var m=String(VN||"").match(/[A-Za-z\u0600-\u06FF]/),ar=m?/[\u0600-\u06FF]/.test(m[0]):lang!=="en",ic='<button type="button" data-a="vc_i" aria-label="info" style="flex:none;width:17px;height:17px;border-radius:50%;border:1px solid var(--ink-muted);background:none;color:var(--ink-muted);font:700 10px/15px inherit;padding:0;margin:0;min-height:0;min-width:0;cursor:pointer">i</button>',nm='<p class="pom" style="margin:0;direction:'+(ar?"rtl":"ltr")+'">\u{1F464} '+E(VN)+'</p>';return '<div style="display:flex;direction:ltr;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px">'+(ar?ic+nm:nm+ic)+'</div><p id="vcn" class="muted" style="display:none;margin:0 0 8px;font-size:12px;line-height:1.6">'+L("يختفي المنشور بعد ٢٤ ساعة","The post disappears after 24 hours")+'</p>'}
 function vcomp(){
- if(!CF)return '<div class="card">'+vcHead()+'<button class="cmp" data-a="vp_o">'+L("اكتب الآية المفضلة لك…","Write your favorite verse…")+'</button></div>';
+ if(!CF)return '<div class="card">'+vcHead()+'<button class="cmp" data-a="vp_o">'+L("اكتب آية اليوم ...","Write the verse of the day ...")+'</button></div>';
  return '<div class="card">'+vcHead()+'<label>'+L("المرجع (مثال: رومية ٨: ٢٨)","Reference (e.g. Romans 8:28)")+'</label><input id="vc_r" maxlength="60"><label>'+L("الآية","Verse")+'</label><textarea id="vc_b" maxlength="800"></textarea><div class="row"><button class="btn" data-a="vp_p">'+L("نشر","Post")+'</button><button class="btn alt" data-a="vp_x">'+L("إلغاء","Cancel")+'</button></div></div>'}
 function pmAr(p){var m=String(p.n||"").match(/[A-Za-z\u0600-\u06FF]/);return m?/[\u0600-\u06FF]/.test(m[0]):lang!=="en"}
 function refDig(t,dflt){t=String(t==null?"":t);var m=t.match(/[A-Za-z\u0600-\u06FF]/),ar=m?/[\u0600-\u06FF]/.test(m[0]):dflt;return t.replace(/[0-9\u0660-\u0669\u06F0-\u06F9]/g,function(c){var n=c.charCodeAt(0),d=n>=1776?n-1776:n>=1632?n-1632:n-48;return String.fromCharCode((ar?1632:48)+d)})}
@@ -2562,7 +2573,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
  if(a==="vp_sv"){SS=!SS}else if(a==="vp_ei"){EI=!EI}else if(a==="vp_o"){if(postOK())CF=1}else if(a==="vp_x"){CF=0}
  else if(a==="vp_p"){if(!postOK())return;var tx=v("vc_b");if(!tx)return alert(L("اكتب الآية","Write the verse"));var p={id:"v"+Date.now()+UID2.slice(0,4),u:UID2,n:PN(),r:v("vc_r"),x:tx,ts:srvNow(),h:[]};VP.unshift(p);CF=0;setTimeout(function(){try{pubInfo()}catch(e){}},400);vsave(p)}
  else if(a==="vp_h"){var q=f2(VP,id);if(q){if(isDev()){if(Date.now()-(window.DLP||0)>900)q.hx=(q.hx||0)+1;vsave(q)}else{q.h=q.h||[];var k=q.h.indexOf(UID2);if(k>-1)q.h.splice(k,1);else q.h.push(UID2);vsave(q)}}}
- else if(a==="vp_e"){var qo=f2(VP,id);if(!isDev()&&!(qo&&qo.u===UID2))return;VEDIT=id}else if(a==="vp_ec"){VEDIT=""}else if(a==="vp_es"){var qe=f2(VP,id);if(!qe||(!isDev()&&qe.u!==UID2))return;var tx2=v("ve_x");if(!tx2)return alert(L("اكتب الآية","Write the verse"));qe.x=tx2;qe.r=v("ve_r");qe.ed=Date.now();VEDIT="";vsave(qe)}
+ else if(a==="vp_e"){var qo=f2(VP,id);if(!isDev()&&!(qo&&qo.u===UID2))return;VEDIT=id}else if(a==="vp_ec"){VEDIT=""}else if(a==="vp_es"){var qe=f2(VP,id);if(!qe||(!isDev()&&qe.u!==UID2))return;var tx2=v("ve_x");if(!tx2)return alert(L("اكتب الآية","Write the verse"));qe.x=tx2;qe.r=v("ve_r");if(qe.u===UID2||!isDev())qe.ed=Date.now();/* تعديل المطوّر لمنشور غيره بدون علامة "معدّل" */VEDIT="";vsave(qe)}
  else if(a==="vp_d"){var q0=f2(VP,id);if(!q0||(q0.u!==UID2&&!isDev()))return;if(PDEL!==id){PDEL=id;render();return}var q2=f2(VP,id);VP=VP.filter(function(x){return x.id!==id});PDEL=null;VEDIT="";if(q2)vsave(q2,1)}
  else if(a==="vx_n"){VF={id:"",s:"",c:"",pub:true}}else if(a==="vx_x"){VF=null}
  else if(a==="vx_e"){var o=f2(PUB,id)||f2(PRV,id);if(o)VF={id:o.id,s:o.s,c:o.b,ce:o.be||"",pub:!!f2(PUB,id)}}
@@ -4680,7 +4691,7 @@ setInterval(function(){try{if(typeof IB==="undefined"||!IB||!IB.doc||IB.__dv)ret
    GRPV: "" المستطيلان فقط | "h" صفحة الرئيسية | "g" صفحة المجموعات */
 (function(){
 var GRPV="",MARK='<h2 class="utt">';
-var GL=null,GERR=0,GOPEN=null,GCF=0,GPUB=0,GNV="",GREN=0,GRQ=null,GMB=null,GKICK="",GLV=0,GBUSY=0,GSF=0,GSQ="",GSR=null,GSK=0;
+var GPIN="",GPINE=0,GPU2=null,GA=null,GSW=0,GL=null,GERR=0,GOPEN=null,GCF=0,GPUB=0,GNV="",GREN=0,GRQ=null,GMB=null,GKICK="",GLV=0,GBUSY=0,GSF=0,GSQ="",GSR=null,GSK=0;
 var GMENU=0,GMEM=0;
 var GPOSTS=null,GPF=0,GPE="",GPDEL="",GPU=null,GPK=0,GSHOWN=-1,GEXP=60*864e5;
 var GRP_P=null;window.grB=function(){return GRP_P||(GRP_P=(window.BE&&BE.use)?BE.use("gr"):Promise.resolve(null))};
@@ -4691,7 +4702,8 @@ NAV.layer("grpo",82,function(){return view==="home"&&GRPV==="g"&&!!GOPEN},functi
 NAV.layer("grpc",83,function(){return view==="home"&&GRPV==="g"&&!!GCF},function(){NAV.act("gt_x")});
 
 function me(){var a=ACC();return a?a.uid:""}
-function isOwner(g){return !!g&&!!me()&&g.o===me()}
+/* المطوّر له صلاحية المنشئ على كل المجموعات (عامة وخاصة) لمساعدة المستخدمين */
+function isOwner(g){return !!g&&!!me()&&(g.o===me()||isDev())}
 function val(i){var x=document.getElementById(i);return x?x.value:""}
 function fail(e){var c=e&&e.code;
  if(c==="taken")return L("الاسم مستخدم بالفعل","This name is already taken");
@@ -4706,10 +4718,13 @@ function loadMine(){
  if(!ACC()){GL=[];return}
  GL=null;GERR=0;
  window.grB().then(function(a){if(!a)throw 0;return a.mine()})
-  .then(function(l){GL=l;render()},function(){GL=[];GERR=1;render()})}
+  .then(function(l){GL=l;render()},function(){GL=[];GERR=1;render()});
+ /* المطوّر: كل المجموعات + تنظيف تلقائي لمنشوراتها المنتهية (مرة في الجلسة) */
+ if(isDev()){GA=null;window.grB().then(function(a){if(!a)throw 0;return a.all().then(function(l){GA=l;render();
+  if(!GSW){GSW=1;a.migrate(l).catch(function(){});l.forEach(function(g){a.sweep(g.id).catch(function(){})})}})},function(){GA=[];render()})}}
 function loadOwner(g){
  GRQ=null;GMB=null;if(!isOwner(g))return;
- window.grB().then(function(a){if(!a)throw 0;return Promise.all([a.requests(g.id),a.members(g.id)])})
+ window.grB().then(function(a){if(!a)throw 0;return Promise.all([a.requests(g.id),a.members(g.id,g.o)])})
   .then(function(r){if(GOPEN&&GOPEN.id===g.id){GRQ=r[0];GMB=r[1];render()}},
         function(){if(GOPEN&&GOPEN.id===g.id){GRQ=[];GMB=[];render()}})}
 
@@ -4733,6 +4748,13 @@ function listPage(){
  GL.forEach(function(g){
   h+='<button class="btn alt" data-a="gt_o" data-id="'+E(g.id)+'" style="display:block;width:100%;text-align:start;font-weight:700;margin:0 0 8px;padding:12px 14px">'
    +E(g.n)+' <span class="muted" style="font-weight:400;font-size:12px">· '+(g.pub?L("عامة","Public"):L("خاصة","Private"))+'</span></button>'});
+ if(isDev()){
+  h+='<h2 style="margin:16px 0 8px;font-size:1.05em">'+L("كل المجموعات","All groups")+(GA?' ('+GA.length+')':'')+'</h2>';
+  if(GA===null)h+=note(L("جارٍ التحميل…","Loading…"));
+  else if(!GA.length)h+=note(L("لا توجد مجموعات.","No groups."));
+  else GA.forEach(function(g){
+   h+='<button class="btn alt" data-a="gt_oa" data-id="'+E(g.id)+'" style="display:block;width:100%;text-align:start;font-weight:700;margin:0 0 8px;padding:12px 14px">'
+    +E(g.n)+' <span class="muted" style="font-weight:400;font-size:12px">\u00B7 '+(g.pub?L("عامة","Public"):L("خاصة","Private"))+'</span></button>'})}
  return h}
 
 function createForm(){
@@ -4768,22 +4790,22 @@ function ownerBlocks(g,w){
  return h+'</div>'}
 
 function groupHead(g,own){
-  var tp=' <span style="font-weight:400;font-size:12px;opacity:.75;color:inherit">\u00B7 '+(g.pub?L("عامة","Public"):L("خاصة","Private"))+'</span>',
-   bk='<button class="btn alt" data-a="gt_x" style="flex:none;margin:0">'+L("رجوع","Back")+'</button>',
-   nm=own?'<button class="btn'+(GMENU?'':' alt')+'" data-a="gt_nm" aria-expanded="'+(GMENU?"true":"false")+'" style="flex:1;min-width:0;margin:0;font-weight:700;overflow-wrap:anywhere">'+E(g.n)+tp+' \u25BE</button>'
-    :'<div style="flex:1;min-width:0;text-align:center;font-weight:700;overflow-wrap:anywhere">'+E(g.n)+tp+'</div>',
-   mb=own?'<button class="btn'+(GMEM?'':' alt')+'" data-a="gt_mb" aria-expanded="'+(GMEM?"true":"false")+'" style="flex:none;margin:0">'+L("الأعضاء","Members")+(GMB?' ('+GMB.length+')':'')+'</button>':'';
-  /* ترتيب الـDOM: الأعضاء ثم الاسم ثم رجوع. زر رجوع بيتحط تلقائيًا في طرفه المعتاد (تحت زر اللغة) في كل التطبيق */
-  return '<div style="display:flex;align-items:center;gap:8px;margin:0 0 12px">'+mb+nm+bk+'</div>'}
+  var tl=g.pub?L("عامة","Public"):L("خاصة","Private"),
+   bk='<button class="btn alt" data-a="gt_x" style="flex:none;margin:0;min-height:0;min-width:0;height:34px;padding:0 12px;font-size:14px;font-weight:700;white-space:nowrap">'+L("رجوع","Back")+'</button>',
+   tp=own?'<button class="btn'+(GMENU?'':' alt')+'" data-a="gt_nm" aria-expanded="'+(GMENU?"true":"false")+'" style="flex:none;margin:0;min-height:0;min-width:0;height:34px;padding:0 12px;font-size:14px;font-weight:700;white-space:nowrap">'+tl+' \u25BE</button>'
+    :'<span class="muted" style="font-size:14px;font-weight:700">'+tl+'</span>',
+   mb=own?'<button class="btn'+(GMEM?'':' alt')+'" data-a="gt_mb" aria-expanded="'+(GMEM?"true":"false")+'" style="flex:none;margin:0;min-height:0;min-width:0;height:34px;padding:0 12px;font-size:14px;font-weight:700;white-space:nowrap">'+L("الأعضاء","Members")+(GMB?' ('+GMB.length+')':'')+'</button>':'';
+  /* ترتيب الـDOM: الأعضاء ثم النوع ثم رجوع. اسم المجموعة بقى في العنوان فوق */
+  return '<div style="display:flex;align-items:center;gap:8px;margin:0 0 12px">'+mb+tp+'<span style="flex:1"></span>'+bk+'</div>'}
 function groupPage(){
   var g=GOPEN,own=isOwner(g),h=groupHead(g,own);
-  if(own&&GMENU&&!GREN)h+='<div class="card"><div class="row"><button class="btn alt" data-a="gt_en">'+L("تعديل الاسم","Rename")+'</button><button class="btn dg o" data-a="gt_dl">'+L("حذف المجموعة","Delete group")+'</button></div></div>';
+  if(own&&GMENU&&!GREN&&!GMEM)h+='<div class="card"><div class="row"><button class="btn alt" data-a="gt_en">'+L("تعديل الاسم","Rename")+'</button><button class="btn alt" data-a="gt_tp">'+(g.pub?L("تغيير إلى خاصة","Make private"):L("تغيير إلى عامة","Make public"))+'</button><button class="btn dg o" data-a="gt_dl">'+L("حذف المجموعة","Delete group")+'</button></div></div>';
   if(GREN&&own){
    h+='<div class="card"><label>'+L("اسم المجموعة","Group name")+'</label><input id="gt_rn" maxlength="40" value="'+E(g.n)+'">'
     +'<div class="row"><button class="btn" data-a="gt_es">'+L("حفظ","Save")+'</button><button class="btn alt" data-a="gt_ec">'+L("إلغاء","Cancel")+'</button></div></div>'}
-  if(own&&GMEM)h+=ownerBlocks(g,"m");
+  if(own&&GMEM)return h+ownerBlocks(g,"r")+ownerBlocks(g,"m");
   if(own)h+=ownerBlocks(g,"r");
-  h+=composer()+postsSection(g);
+  h+=pinBox(g,own)+composer()+postsSection(g);
   if(!own)h+='<div class="row" style="margin-top:12px"><button class="btn alt" data-a="gt_lv">'+(GLV?L("تأكيد المغادرة","Confirm leave"):L("مغادرة المجموعة","Leave group"))+'</button></div>';
   return h}
 
@@ -4809,10 +4831,10 @@ function gHead(){
  ic='<button type="button" data-a="gt_pi" aria-label="info" style="flex:none;width:17px;height:17px;border-radius:50%;border:1px solid var(--ink-muted);background:none;color:var(--ink-muted);font:700 10px/15px inherit;padding:0;margin:0;min-height:0;min-width:0;cursor:pointer">i</button>',
  nm='<p class="pom" style="margin:0;direction:'+(ar?"rtl":"ltr")+'">\u{1F464} '+E(nmv)+'</p>';
  return '<div style="display:flex;direction:ltr;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px">'+(ar?ic+nm:nm+ic)+'</div>'
-  +'<p id="gtn" class="muted" style="display:none;margin:0 0 8px;font-size:12px;line-height:1.6">'+L("يُحذف المنشور بعد شهرين من نشره","The post is deleted 2 months after it is posted")+'</p>'}
+  +'<p id="gtn" class="muted" style="display:none;margin:0 0 8px;font-size:12px;line-height:1.6">'+L("يختفي المنشور بعد شهرين من نشره","The post disappears 2 months after it is posted")+'</p>'}
 function composer(){
  var nm=gHead();
- if(!GPF)return '<div class="card">'+nm+'<button class="cmp" data-a="gt_po">'+L("اكتب الآية المفضلة لك…","Write your favorite verse…")+'</button></div>';
+ if(!GPF)return '<div class="card">'+nm+'<button class="cmp" data-a="gt_po">'+L("أقرأ وأكتب الآية ...","Read and write the verse ...")+'</button></div>';
  return '<div class="card">'+nm+'<label>'+L("المرجع (مثال: رومية ٨: ٢٨)","Reference (e.g. Romans 8:28)")+'</label><input id="gt_pr" maxlength="60">'
   +'<label>'+L("الآية","Verse")+'</label><textarea id="gt_pb" maxlength="800"></textarea>'
   +'<div class="row"><button class="btn" data-a="gt_pp">'+L("نشر","Post")+'</button><button class="btn alt" data-a="gt_px">'+L("إلغاء","Cancel")+'</button></div></div>'}
@@ -4820,27 +4842,34 @@ function gcard(p,g){
  if(GPE===p.id)return '<div class="card"><label>'+L("المرجع","Reference")+'</label><input id="gt_er" maxlength="60" value="'+E(p.r||"")+'">'
   +'<label>'+L("الآية","Verse")+'</label><textarea id="gt_eb" maxlength="800">'+E(p.x)+'</textarea>'
   +'<div class="row"><button class="btn" data-a="gt_pes" data-id="'+E(p.id)+'">'+L("حفظ","Save")+'</button><button class="btn alt" data-a="gt_pec">'+L("إلغاء","Cancel")+'</button></div></div>';
- var h=p.h||[],rf=p.r||(L("آية من ","Verse by ")+p.n),mine=p.u===me(),id=E(p.id),gm=mine?"ed":(isOwner(g)?"d":"");
-  return '<div class="card"'+(gm?' data-gown="'+id+'" data-gm="'+gm+'"':'')+'><p class="pom" dir="'+(pmAr(p)?"rtl":"ltr")+'" style="margin:0 0 4px"><b>'+E(p.n)+'</b></p>'+rfRow(p,rf)+'<p class="verse">'+E(p.x)+'</p><div class="row">'
+ var h=p.h||[],rf=p.r||(L("آية من ","Verse by ")+p.n),mine=p.u===me(),id=E(p.id),gm=(mine||isDev())?"ed":(isOwner(g)?"d":"");
+  return '<div class="card"'+(gm?' data-gown="'+id+'" data-gm="'+gm+'"':'')+'><p class="pom" dir="'+(pmAr(p)?"rtl":"ltr")+'" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 4px"><span>'+pmWho(p)+'</span></p>'+rfRow(p,rf)+'<p class="verse">'+E(p.x)+'</p><div class="row">'
   +'<button class="btn alt" data-a="gt_ph" data-id="'+id+'">'+(h.indexOf(me())>-1?"\u2764\uFE0F":"\uD83E\uDD0D")+' '+(h.length+(p.hx||0))+'</button>'
   +'<button class="btn alt'+(isS(rf)?' svr':'')+'" data-a="save" data-r="'+E(rf)+'" data-x="'+E(p.x)+'">'+L("حفظ","Save")+'</button>'
   +'</div></div>'}
+/* مستطيل مثبّت أعلى المجموعة: منشئ المجموعة (والمطوّر) يكتب فيه أي حاجة */
+function pinBox(g,own){
+ if(own&&GPINE)return '<div class="card note"><textarea id="gt_pnx" maxlength="1000" style="min-height:90px">'+E(GPIN)+'</textarea>'
+  +'<div class="row"><button class="btn" data-a="gt_pns">'+L("حفظ","Save")+'</button><button class="btn alt" data-a="gt_pnc">'+L("إلغاء","Cancel")+'</button></div></div>';
+ if(!GPIN)return own?'<div class="row" style="margin:0 0 10px"><button class="btn alt" data-a="gt_pn">+ '+L("تثبيت رسالة","Pin a message")+'</button></div>':'';
+ return '<div class="card note" style="white-space:pre-wrap">\u{1F4CC} '+E(GPIN)+(own?' <button class="ic" data-a="gt_pn" aria-label="edit">'+PEN+'</button>':'')+'</div>'}
 function postsSection(g){
  if(GPOSTS===null){GSHOWN=-1;return note(L("جارٍ التحميل…","Loading…"))}
  var l=livePosts();GSHOWN=l.length;
  if(!l.length)return note(L("لا توجد منشورات بعد.","No posts yet."));
  return l.slice(0,60).map(function(p){return gcard(p,g)}).join("")}
-function stopPosts(){GPK++;if(GPU){try{GPU()}catch(e){}GPU=null}GPOSTS=null;GPF=0;GPE="";GPDEL="";GSHOWN=-1}
+function stopPosts(){GPK++;if(GPU){try{GPU()}catch(e){}GPU=null}if(GPU2){try{GPU2()}catch(e){}GPU2=null}GPIN="";GPINE=0;GPOSTS=null;GPF=0;GPE="";GPDEL="";GSHOWN=-1}
 function startPosts(g){
  stopPosts();var id=g.id,k=GPK;
  gapi().then(function(x){
   if(k!==GPK)return;
   GPU=x.posts(id,function(l){
    if(k!==GPK)return;GPOSTS=l;
-   var t=srvNow();l.forEach(function(p){if(t-(p.ts||0)>=GEXP&&(p.u===me()||isOwner(g)))x.delPost(id,p.id).catch(function(){})});
+   var t=srvNow();l.forEach(function(p){if(t-(p.ts||0)>=GEXP)x.delPost(id,p.id).catch(function(){})});
    if(GPF||GPE)return;
    if(GRPV==="g"&&GOPEN&&GOPEN.id===id&&view==="home")render()},
-  function(){if(k!==GPK)return;GPOSTS=[];if(GRPV==="g"&&GOPEN&&GOPEN.id===id&&view==="home")render()})
+  function(){if(k!==GPK)return;GPOSTS=[];if(GRPV==="g"&&GOPEN&&GOPEN.id===id&&view==="home")render()});
+  GPU2=x.pinListen(id,function(t){if(k!==GPK)return;GPIN=t;if(GPINE||GPF||GPE)return;if(GRPV==="g"&&GOPEN&&GOPEN.id===id&&view==="home")render()},function(){})
  },function(){if(k===GPK){GPOSTS=[];render()}})}
 setInterval(function(){
  if(GRPV==="g"&&GOPEN&&GPOSTS&&!GPF&&!GPE&&view==="home"&&livePosts().length!==GSHOWN)render()},60000);
@@ -4849,13 +4878,13 @@ function groupsPage(){return GCF?createForm():GOPEN?groupPage():GSF?searchPage()
 
 var _base=postsHTML;
 /* أعلى صفحة الرئيسية/المجموعة: إعلان + مستطيلات + العنوان، مستقلة تمامًا عن التبويب الرئيسي (مفتاح الصفحة gh / gg) */
-function subHead(pg){return annHTML(pg)+MARK+L("منشورات المستخدمين","User posts")+'</h2>'}
+function subHead(pg,t){return annHTML(pg)+MARK+(t==null?L("منشورات المستخدمين","User posts"):t)+'</h2>'}
 postsHTML=function(){
  var h=_base(),i=h.indexOf(MARK);
  if(i<0)return h;
  var j=h.indexOf("</h2>",i)+5,head=h.slice(0,j),body=h.slice(j);
- if(GRPV==="h")return subHead("gh")+backHTML()+vcomp()+body;
- if(GRPV==="g")return subHead("gg")+groupsPage();
+ if(GRPV==="h")return subHead("gh",L("آية اليوم","Verse of the day"))+backHTML()+vcomp()+body;
+ if(GRPV==="g")return subHead("gg",GOPEN&&!GCF&&!GSF?E(GOPEN.n):L("المجموعات","Groups"))+groupsPage();
  return head+tabsHTML()};
 
 /* ---------- ضغط مطوّل على منشور في المجموعة: تعديل / حذف (نفس قائمة منشوراتي) ---------- */
@@ -4900,13 +4929,13 @@ document.addEventListener("click",function(e){
  if(a==="gt_h")GRPV="h";
  else if(a==="gt_g"){GRPV="g";GOPEN=null;GCF=0;GREN=0;GSF=0;GMENU=0;GMEM=0;loadMine()}
  else if(a==="gt_x"){
-  if(GRPV==="g"&&(GOPEN||GCF||GSF)){if(GCF)GCF=0;else if(GOPEN){GOPEN=null;GREN=0;GKICK="";GLV=0;GMENU=0;GMEM=0}else GSF=0}else GRPV=""}
+  if(GRPV==="g"&&(GOPEN||GCF||GSF)){if(GCF)GCF=0;else if(GOPEN){if(GMEM)GMEM=0;else{GOPEN=null;GREN=0;GKICK="";GLV=0;GMENU=0;GMEM=0}}else GSF=0}else GRPV=""}
  else if(a==="gt_find"){GSF=1;GSQ="";GSR=null;GSK++}
  else if(a==="gt_go"){
   var q=val("gt_q").trim();GSQ=q;if(!q)return alert(fail({code:"name"}));
   var k=++GSK;GSR="load";render();
   api().then(function(x){return x.find(q)})
-   .then(function(st){if(k===GSK){GSR=st||"none";render()}},function(){if(k===GSK){GSR="err";render()}});
+   .then(function(st){if(st&&isDev())st.member=true;if(k===GSK){GSR=st||"none";render()}},function(){if(k===GSK){GSR="err";render()}});
   return}
  else if(a==="gt_rq"){
   if(!need()||!GSR||!GSR.group)return;var sg=GSR.group;
@@ -4931,9 +4960,16 @@ document.addEventListener("click",function(e){
  else if(a==="gt_o"){
   var f=(GL||[]).filter(function(x){return x.id===d.id})[0];if(!f)return;
   GOPEN=f;GREN=0;GKICK="";GLV=0;GMENU=0;GMEM=0;loadOwner(f)}
+ else if(a==="gt_oa"){
+  var fa=(GA||[]).filter(function(x){return x.id===d.id})[0];if(!fa||!isDev())return;
+  GOPEN=fa;GREN=0;GKICK="";GLV=0;GMENU=0;GMEM=0;loadOwner(fa)}
  else if(a==="gt_en"){if(isOwner(g)){GREN=1;GMENU=0}}
   else if(a==="gt_nm"){if(isOwner(g)){GMENU=GMENU?0:1;GMEM=0;GREN=0}}
   else if(a==="gt_mb"){if(isOwner(g)){GMEM=GMEM?0:1;GMENU=0;GREN=0}}
+  else if(a==="gt_tp"){
+   if(!g||!isOwner(g))return;var np=!g.pub;
+   api().then(function(x){return x.setPub(g.id,np)}).then(function(){g.pub=np;GMENU=0;render()},function(er){alert(fail(er))});
+   return}
   else if(a==="gt_dl"){
    if(!g||!isOwner(g))return;GMENU=0;var gid=g.id;
    window.askC(L("تحذف المجموعة؟ هتتحذف كل منشوراتها وهيتشال كل أعضائها","Delete this group? All its posts will be removed and all members dropped"),function(){
@@ -4943,12 +4979,12 @@ document.addEventListener("click",function(e){
  else if(a==="gt_ec")GREN=0;
  else if(a==="gt_es"){
   if(!g||!isOwner(g))return;var n2=val("gt_rn").trim();if(!n2)return alert(fail({code:"name"}));
-  api().then(function(x){return x.rename(g.id,g.n,n2)})
+  api().then(function(x){return x.rename(g.id,g.n,n2,g.o)})
    .then(function(n){g.n=n;GREN=0;render()},function(er){alert(fail(er))});
   return}
  else if(a==="gt_ac"){
   if(!g||!isOwner(g))return;
-  api().then(function(x){return x.accept(g.id,d.u,d.n)})
+  api().then(function(x){return x.accept(g.id,d.u,d.n,g.o)})
    .then(function(){GRQ=(GRQ||[]).filter(function(r){return r.u!==d.u});GMB=(GMB||[]).concat([{g:g.id,u:d.u,o:g.o,n:d.n,ts:Date.now()}]);render()},
          function(er){alert(fail(er))});
   return}
@@ -4967,6 +5003,11 @@ document.addEventListener("click",function(e){
   if(!GLV)GLV=1;
   else{api().then(function(x){return x.leave(g.id)})
    .then(function(){GL=(GL||[]).filter(function(x){return x.id!==g.id});GOPEN=null;GLV=0;stopPosts();render()},function(er){alert(fail(er))});return}} else if(a==="gt_pi"){var nn=document.getElementById("gtn");if(nn)nn.style.display=nn.style.display==="none"?"block":"none";return}
+ else if(a==="gt_pn"){if(isOwner(g))GPINE=1}
+ else if(a==="gt_pnc")GPINE=0;
+ else if(a==="gt_pns"){
+  if(!g||!isOwner(g))return;var pt=val("gt_pnx").trim();
+  gapi().then(function(x){return x.pinSet(g.id,pt)}).then(function(){GPIN=pt;GPINE=0;render()},function(er){alert(fail(er))});return}
  else if(a==="gt_po"){if(!postOK())return;GPF=1}
  else if(a==="gt_px")GPF=0;
  else if(a==="gt_pp"){
@@ -4979,12 +5020,12 @@ document.addEventListener("click",function(e){
   var hh=(q.h||[]).slice(),ix=hh.indexOf(me());if(ix>-1)hh.splice(ix,1);else hh.push(me());
   var q2=Object.assign({},q,{h:hh});
   gapi().then(function(x){return x.savePost(g.id,q2)}).catch(function(er){alert(fail(er))});return}
- else if(a==="gt_pe"){var q3=(GPOSTS||[]).filter(function(x){return x.id===d.id})[0];if(q3&&q3.u===me())GPE=q3.id}
+ else if(a==="gt_pe"){var q3=(GPOSTS||[]).filter(function(x){return x.id===d.id})[0];if(q3&&(q3.u===me()||isDev()))GPE=q3.id}
  else if(a==="gt_pec")GPE="";
  else if(a==="gt_pes"){
-  var q4=(GPOSTS||[]).filter(function(x){return x.id===d.id})[0];if(!q4||q4.u!==me()||!g)return;
+  var q4=(GPOSTS||[]).filter(function(x){return x.id===d.id})[0];if(!q4||(q4.u!==me()&&!isDev())||!g)return;
   var tx2=val("gt_eb").trim();if(!tx2)return alert(L("اكتب الآية","Write the verse"));
-  var q5=Object.assign({},q4,{x:tx2,r:val("gt_er").trim(),ed:srvNow()});GPE="";
+  var q5=Object.assign({},q4,{x:tx2,r:val("gt_er").trim()});if(q4.u===me())q5.ed=srvNow();/* تعديل المطوّر لمنشور غيره بدون علامة */GPE="";
   gapi().then(function(x){return x.savePost(g.id,q5)}).catch(function(er){alert(fail(er))})}
  else if(a==="gt_pd"){
   var q6=(GPOSTS||[]).filter(function(x){return x.id===d.id})[0];if(!q6||!g||(q6.u!==me()&&!isOwner(g)))return;
@@ -4993,7 +5034,7 @@ document.addEventListener("click",function(e){
 
  else return;
  if(!GOPEN)stopPosts();
- if(a==="gt_o"||a==="gt_so")startPosts(GOPEN);
+ if(a==="gt_o"||a==="gt_so"||a==="gt_oa")startPosts(GOPEN);
  render();if(a.indexOf("gt_p")!==0)window.scrollTo(0,0)},true);
 })();
 </script>
