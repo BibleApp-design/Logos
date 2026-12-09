@@ -1713,6 +1713,22 @@ html[lang="en"] nav#nav button {
   cursor: pointer;
 }
 
+/* ====== زر صندوق الرسائل (.dmib): أصغر في الإنجليزي لأن كلمة Messages أطول من الرسائل ====== */
+.dmib {
+  font-size: 14px;
+  margin-inline-start: auto;
+}
+.dmib .dmie {
+  margin-inline-start: 10px;
+}
+html[lang="en"] .dmib {
+  font-size: 13px;
+  padding: 9px 13px;
+}
+html[lang="en"] .dmib .dmie {
+  margin-inline-start: 7px;
+}
+
 /* ====== شارات الرسائل (.dmbd .dmbc) ====== */
 
 .dmbd {
@@ -2987,11 +3003,11 @@ var _bbS=bbible;bbible=function(){var h=_bbS();if(!BIB||BR.b==null||BR.c==null||
 })();
 ld();acInit();
 var _sc=0,_o=null;try{_o=JSON.parse(localStorage.getItem("lv2")||"null");if(!(_o&&_o.v&&Date.now()-_o.t<1800000&&/^[\w-]{1,40}$/.test(_o.v)))_o=null}catch(e){_o=null}
-window.__svView=function(){try{localStorage.setItem("lv2",JSON.stringify({v:view,ei:!!window.EI,s:(app&&app.scrollTop)||0,t:Date.now(),br:{b:BR.b,c:BR.c,m:BR.m},dm:(window.dmGet?window.dmGet():null),bq:BQ,bg:(typeof BG!=="undefined"?BG:null),ms:window.__ms?window.__ms():"",pv:PV,pvs:!!PVS}))}catch(e){}};
+window.__svView=function(){try{localStorage.setItem("lv2",JSON.stringify({v:view,ei:!!window.EI,s:(app&&app.scrollTop)||0,t:Date.now(),br:{b:BR.b,c:BR.c,m:BR.m},dm:(window.dmGet?window.dmGet():null),gr:(window.grGet?window.grGet():null),bq:BQ,bg:(typeof BG!=="undefined"?BG:null),ms:window.__ms?window.__ms():"",pv:PV,pvs:!!PVS}))}catch(e){}};
 document.addEventListener("click",function(){setTimeout(window.__svView,60)},true);
 window.addEventListener("pagehide",window.__svView);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")window.__svView()});
 render();
-if(_o)document.addEventListener("DOMContentLoaded",function(){try{view=_o.v;window.EI=!!_o.ei;if(_o.br){BR.b=_o.br.b;BR.c=_o.br.c;if(_o.br.m)BR.m=_o.br.m}if(typeof _o.bq==="string")BQ=_o.bq;if(window.__ms)window.__ms(_o.ms||"");if(typeof BG!=="undefined")BG=(typeof _o.bg==="number")?_o.bg:null;PV=_o.pv||null;PVS=!!_o.pvs;if(_o.dm&&window.dmRestore)window.dmRestore(_o.dm);render();_sc=+_o.s||0;if(_sc)[150,500,1200,2500].forEach(function(t){setTimeout(function(){if(app.scrollTop<_sc-5)app.scrollTop=_sc},t)})}catch(e){}});
+if(_o)document.addEventListener("DOMContentLoaded",function(){try{view=_o.v;window.EI=!!_o.ei;if(_o.br){BR.b=_o.br.b;BR.c=_o.br.c;if(_o.br.m)BR.m=_o.br.m}if(typeof _o.bq==="string")BQ=_o.bq;if(window.__ms)window.__ms(_o.ms||"");if(typeof BG!=="undefined")BG=(typeof _o.bg==="number")?_o.bg:null;PV=_o.pv||null;PVS=!!_o.pvs;if(_o.dm&&window.dmRestore)window.dmRestore(_o.dm);if(_o.gr&&window.grRestore)window.grRestore(_o.gr);render();_sc=+_o.s||0;if(_sc)[150,500,1200,2500].forEach(function(t){setTimeout(function(){if(app.scrollTop<_sc-5)app.scrollTop=_sc},t)})}catch(e){}});
 setTimeout(function(){if(DB&&DB.tabs&&!DB.tabs.some(function(x){return x.id===view})){view="home";render()}},4000);
 setTimeout(function(){app.addEventListener("scroll",function(){window.__svView()},{passive:true})},3000);
 </script>
@@ -3772,7 +3788,7 @@ function dmBadge(){var n=dmUnreadN();document.querySelectorAll(".dmbd").forEach(
 function dmBgSync(){var a=ACC(),id=a?a.uid:"";if(id===DMUid)return;if(DMUS){try{DMUS()}catch(e){}DMUS=null}DMUid=id;DMU=null;DMUme="";var k=++DMUK;if(!id)return;
  dmB().then(function(d){if(k!==DMUK||!d)return;DMUS=d.listen("",function(ms,uid){if(k!==DMUK)return;DMU=ms;DMUme=uid;dmBadge()},function(){})}).catch(function(){})}
 function dmNavDot(){try{DB.tabs.forEach(function(x){if(x.blocks&&x.blocks.some(function(b){return b.t==="profile"})){var e=document.querySelector('#nav button[data-v="'+x.id+'"]');if(e&&!e.querySelector(".dmbd"))e.insertAdjacentHTML("beforeend",'<span class="dmbd" style="display:none"></span>')}})}catch(e){}}
-window.dmInbox=function(){return '<button class="btn" data-a="dm_i" style="font-size:14px;margin-inline-start:auto">'+L("الرسائل","Messages")+'<span style="margin-inline-start:10px">\u2709\uFE0F</span><span class="dmbd" style="display:'+(ACC()&&dmUnreadN()?'inline-block':'none')+'"></span></button>'};
+window.dmInbox=function(){return '<button class="btn dmib" data-a="dm_i">'+L("الرسائل","Messages")+'<span class="dmie">\u2709\uFE0F</span><span class="dmbd" style="display:'+(ACC()&&dmUnreadN()?'inline-block':'none')+'"></span></button>'};
 
 RENDER_HOOKS.push({name:"messages-badges",post:function(){dmBgSync();dmNavDot();dmBadge()}});
 
@@ -4694,7 +4710,7 @@ var GRPV="",MARK='<h2 class="utt">';
 /* للكود العام: هل نحن في صفحة فرعية (الرئيسية/المجموعات وداخلها)؟ */
 window.inSubPage=function(){return GRPV!==""};
 var GPIN="",GPINE=0,GPU2=null,GA=null,GSW=0,GL=null,GERR=0,GOPEN=null,GCF=0,GPUB=0,GNV="",GREN=0,GRQ=null,GMB=null,GKICK="",GLV=0,GBUSY=0,GSF=0,GSQ="",GSR=null,GSK=0;
-var GMENU=0,GMEM=0;
+var GMENU=0,GMEM=0,GRST="";
 var GPOSTS=null,GPF=0,GPE="",GPDEL="",GPU=null,GPK=0,GSHOWN=-1,GEXP=60*864e5;
 var GRP_P=null;window.grB=function(){return GRP_P||(GRP_P=(window.BE&&BE.use)?BE.use("gr"):Promise.resolve(null))};
 /* مستويات المجموعات لزر الرجوع: كلها بتتقفل بنفس زر الرجوع (gt_x) واحد واحد من فوق لتحت */
@@ -4716,14 +4732,26 @@ function gapi(){return window.grB().then(function(x){if(!x)throw 0;return x})}
 function note(t){return '<div class="card"><p class="muted" style="margin:0">'+t+'</p></div>'}
 
 /* ---------- تحميل البيانات ---------- */
+/* دخول صفحة المجموعات (من زر المجموعة أو من استرجاع الصفحة بعد refresh). rst = معرّف مجموعة تُفتح بعد تحميل القوائم */
+function enterGroups(rst){GRPV="g";GOPEN=null;GCF=0;GREN=0;GSF=0;GMENU=0;GMEM=0;GRST=rst||"";loadMine()}
+/* بعد refresh: لما القوائم تتحمّل نفتح المجموعة اللي كنت فيها بنفس خطوات فتح المجموعة العادي */
+function resumeOpen(){
+ if(!GRST)return;
+ if(GRPV!=="g"||GOPEN||GCF||GSF){GRST="";return}
+ var f=(GL||[]).concat(GA||[]).filter(function(x){return x.id===GRST})[0];
+ if(f){GRST="";GOPEN=f;GREN=0;GKICK="";GLV=0;GMENU=0;GMEM=0;loadOwner(f);startPosts(f);return}
+ if(GL!==null&&(!isDev()||GA!==null))GRST=""}
+/* حفظ واسترجاع مكانك داخل المستطيلين (الرئيسية / المجموعة) عند الـrefresh، عبر نظام lv2 */
+window.grGet=function(){return GRPV?{p:GRPV,o:GRPV==="g"&&GOPEN?GOPEN.id:""}:null};
+window.grRestore=function(x){if(!x)return;if(x.p==="h")GRPV="h";else if(x.p==="g")enterGroups(x.o)};
 function loadMine(){
- if(!ACC()){GL=[];return}
+ if(!ACC()){GL=[];GRST="";return}
  GL=null;GERR=0;
  window.grB().then(function(a){if(!a)throw 0;return a.mine()})
-  .then(function(l){GL=l;render()},function(){GL=[];GERR=1;render()});
+  .then(function(l){GL=l;resumeOpen();render()},function(){GL=[];GERR=1;resumeOpen();render()});
  /* المطوّر: كل المجموعات + تنظيف تلقائي لمنشوراتها المنتهية (مرة في الجلسة) */
- if(isDev()){GA=null;window.grB().then(function(a){if(!a)throw 0;return a.all().then(function(l){GA=l;render();
-  if(!GSW){GSW=1;a.migrate(l).catch(function(){});l.forEach(function(g){a.sweep(g.id).catch(function(){})})}})},function(){GA=[];render()})}}
+ if(isDev()){GA=null;window.grB().then(function(a){if(!a)throw 0;return a.all().then(function(l){GA=l;resumeOpen();render();
+  if(!GSW){GSW=1;a.migrate(l).catch(function(){});l.forEach(function(g){a.sweep(g.id).catch(function(){})})}})},function(){GA=[];resumeOpen();render()})}}
 function loadOwner(g){
  GRQ=null;GMB=null;if(!isOwner(g))return;
  window.grB().then(function(a){if(!a)throw 0;return Promise.all([a.requests(g.id),a.members(g.id,g.o)])})
@@ -4732,11 +4760,15 @@ function loadOwner(g){
 
 /* ---------- الواجهة ---------- */
 function tabsHTML(){
- var st='flex:1;font-size:14px;font-weight:700;padding:12px 10px';
+ var st='flex:1;font-size:14px;font-weight:900;padding:12px 10px';
  return '<div class="row" style="display:flex;gap:10px;margin:0 0 12px">'
   +'<button class="btn" data-a="gt_h" style="'+st+'">'+L("الرئيسية","Home")+'</button>'
   +'<button class="btn" data-a="gt_g" style="'+st+'">'+L("المجموعة","Groups")+'</button></div>'}
 
+/* زر اسم المجموعة: اتجاه الاسم من لغته هو (عربي يمين، إنجليزي شمال) والرموز بعد الكلام */
+function gBtn(a,g){
+ return '<button class="btn alt" data-a="'+a+'" data-id="'+E(g.id)+'" dir="auto" style="display:block;width:100%;text-align:start;font-weight:700;margin:0 0 8px;padding:12px 14px">'
+  +E(g.n)+' <span class="muted" style="font-weight:400;font-size:12px">\u00B7 '+(g.pub?L("عامة","Public"):L("خاصة","Private"))+'</span></button>'}
 function listPage(){
  var st='flex:1;font-weight:700',h=''
   +'<div class="row" style="display:flex;gap:10px;margin:0 0 12px">'
@@ -4747,29 +4779,28 @@ function listPage(){
  if(GERR)h+=note(L("تعذّر تحميل مجموعاتك الآن.","Could not load your groups right now."));
  else if(!GL.length)h+=note(L("لست في أي مجموعة بعد.","You are not in any group yet."));
  GL.forEach(function(g){
-  h+='<button class="btn alt" data-a="gt_o" data-id="'+E(g.id)+'" style="display:block;width:100%;text-align:start;font-weight:700;margin:0 0 8px;padding:12px 14px">'
-   +E(g.n)+' <span class="muted" style="font-weight:400;font-size:12px">· '+(g.pub?L("عامة","Public"):L("خاصة","Private"))+'</span></button>'});
+  h+=gBtn("gt_o",g)});
  if(isDev()){
   h+='<h2 style="margin:16px 0 8px;font-size:1.05em">'+L("كل المجموعات","All groups")+(GA?' ('+GA.length+')':'')+'</h2>';
   if(GA===null)h+=note(L("جارٍ التحميل…","Loading…"));
   else if(!GA.length)h+=note(L("لا توجد مجموعات.","No groups."));
   else GA.forEach(function(g){
-   h+='<button class="btn alt" data-a="gt_oa" data-id="'+E(g.id)+'" style="display:block;width:100%;text-align:start;font-weight:700;margin:0 0 8px;padding:12px 14px">'
-    +E(g.n)+' <span class="muted" style="font-weight:400;font-size:12px">\u00B7 '+(g.pub?L("عامة","Public"):L("خاصة","Private"))+'</span></button>'})}
+   h+=gBtn("gt_oa",g)})}
  return h}
 
 function createForm(){
  var tg=function(v,t){return '<button class="btn'+(GPUB===v?'':' alt')+'" data-a="gt_t" data-v="'+v+'" style="flex:1;font-weight:700">'+t+'</button>'};
- return '<div class="card"><label>'+L("اسم المجموعة","Group name")+'</label><input id="gt_n" maxlength="40" value="'+E(GNV)+'">'
+ return '<div class="card"><label>'+L("اسم المجموعة","Group name")+'</label><input id="gt_n" dir="auto" maxlength="40" value="'+E(GNV)+'">'
   +'<label>'+L("نوع المجموعة","Group type")+'</label>'
   +'<div class="row" style="display:flex;gap:10px;margin:0 0 6px">'+tg(0,L("عامة","Public"))+tg(1,L("خاصة","Private"))+'</div>'
   +'<p class="muted" style="margin:0 0 12px;font-size:13px">'+(GPUB?L("خاصة: لا يدخلها أحد إلا بقبولك.","Private: nobody joins without your approval."):L("عامة: أي مستخدم يقدر يدخل مباشرة.","Public: any user can join right away."))+'</p>'
   +'<div class="row"><button class="btn" data-a="gt_mk">'+L("إنشاء","Create")+'</button><button class="btn alt" data-a="gt_x">'+L("إلغاء","Cancel")+'</button></div></div>'}
 
-function rowHTML(name,btns){
- return '<div style="display:flex;align-items:center;gap:8px;margin:0 0 8px"><b style="flex:1;min-width:0;overflow-wrap:anywhere">'+E(name||L("عضو","Member"))+'</b>'+btns+'</div>'}
+function rowHTML(name,btns,auto){
+ return '<div style="display:flex;align-items:center;gap:8px;margin:0 0 8px"><b'+(auto?' dir="auto"':'')+' style="flex:1;min-width:0;overflow-wrap:anywhere">'+E(name||L("عضو","Member"))+'</b>'+btns+'</div>'}
 
 function memRow(m,btns){
+  m=liveName(m);
   return '<div style="display:flex;align-items:center;gap:8px;margin:0 0 8px"><button class="lnk" data-a="pv_o" data-id="'+E(m.u)+'" style="flex:1;min-width:0;overflow-wrap:anywhere;text-align:start;font-weight:700">'+E(m.n||L("عضو","Member"))+'</button>'+btns+'</div>'}
 
 function ownerBlocks(g,w){
@@ -4779,7 +4810,7 @@ function ownerBlocks(g,w){
   if(GRQ===null)h+='<p class="muted" style="margin:0">'+L("جارٍ التحميل…","Loading…")+'</p>';
   else if(!GRQ.length)h+='<p class="muted" style="margin:0">'+L("لا توجد طلبات.","No requests.")+'</p>';
   else GRQ.forEach(function(r){
-   h+=rowHTML(r.n,'<button class="btn" data-a="gt_ac" data-u="'+E(r.u)+'" data-n="'+E(r.n||"")+'" style="padding:6px 12px">'+L("قبول","Accept")+'</button>'
+   h+=rowHTML(liveName(r).n,'<button class="btn" data-a="gt_ac" data-u="'+E(r.u)+'" data-n="'+E(r.n||"")+'" style="padding:6px 12px">'+L("قبول","Accept")+'</button>'
     +'<button class="btn alt" data-a="gt_rj" data-u="'+E(r.u)+'" style="padding:6px 12px">'+L("رفض","Reject")+'</button>')});
   h+='</div>'}
  if(w==="r")return h;
@@ -4802,7 +4833,7 @@ function groupPage(){
   var g=GOPEN,own=isOwner(g),h=groupHead(g,own);
   if(own&&GMENU&&!GREN&&!GMEM)h+='<div style="display:flex;gap:8px;margin:0 0 12px"><button class="btn alt" data-a="gt_en" style="flex:1;margin:0;min-height:0;min-width:0;height:34px;padding:0 8px;font-size:13px;font-weight:700;white-space:nowrap">'+L("تعديل الاسم","Rename")+'</button><button class="btn alt" data-a="gt_tp" style="flex:1;margin:0;min-height:0;min-width:0;height:34px;padding:0 8px;font-size:13px;font-weight:700;white-space:nowrap">'+(g.pub?L("تغيير للخاصة","Make private"):L("تغيير للعامة","Make public"))+'</button><button class="btn dg o" data-a="gt_dl" style="flex:1;margin:0;min-height:0;min-width:0;height:34px;padding:0 8px;font-size:13px;font-weight:700;white-space:nowrap">'+L("حذف","Delete")+'</button></div>';
   if(GREN&&own){
-   h+='<div class="card"><label>'+L("اسم المجموعة","Group name")+'</label><input id="gt_rn" maxlength="40" value="'+E(g.n)+'">'
+   h+='<div class="card"><label>'+L("اسم المجموعة","Group name")+'</label><input id="gt_rn" dir="auto" maxlength="40" value="'+E(g.n)+'">'
     +'<div class="row"><button class="btn" data-a="gt_es">'+L("حفظ","Save")+'</button><button class="btn alt" data-a="gt_ec">'+L("إلغاء","Cancel")+'</button></div></div>'}
   if(own&&GMEM)return h+ownerBlocks(g,"r")+ownerBlocks(g,"m");
   if(own)h+=ownerBlocks(g,"r");
@@ -4821,7 +4852,7 @@ function searchPage(){
  if(GSR.member)act='<button class="btn alt" data-a="gt_so" style="padding:6px 12px">'+L("فتح","Open")+'</button>';
  else if(GSR.requested)act='<span class="muted" style="font-size:13px">'+L("تم إرسال الطلب","Request sent")+'</span>';
  else act='<button class="btn" data-a="gt_rq" style="padding:6px 12px">'+L("طلب دخول","Request to join")+'</button>';
- h+='<div class="card">'+rowHTML(g.n,act)+'<p class="muted" style="margin:0;font-size:13px">'+(g.pub?L("مجموعة عامة","Public group"):L("مجموعة خاصة","Private group"))
+ h+='<div class="card">'+rowHTML(g.n,act,1)+'<p class="muted" style="margin:0;font-size:13px">'+(g.pub?L("مجموعة عامة","Public group"):L("مجموعة خاصة","Private group"))
   +(GSR.joined?' · '+L("تم الانضمام","Joined"):'')+'</p></div>';
  return h}
 
@@ -4840,6 +4871,7 @@ function composer(){
   +'<label>'+L("الآية","Verse")+'</label><textarea id="gt_pb" maxlength="800"></textarea>'
   +'<div class="row"><button class="btn" data-a="gt_pp">'+L("نشر","Post")+'</button><button class="btn alt" data-a="gt_px">'+L("إلغاء","Cancel")+'</button></div></div>'}
 function gcard(p,g){
+ p=liveName(p);
  if(GPE===p.id)return '<div class="card"><label>'+L("المرجع","Reference")+'</label><input id="gt_er" maxlength="60" value="'+E(p.r||"")+'">'
   +'<label>'+L("الآية","Verse")+'</label><textarea id="gt_eb" maxlength="800">'+E(p.x)+'</textarea>'
   +'<div class="row"><button class="btn" data-a="gt_pes" data-id="'+E(p.id)+'">'+L("حفظ","Save")+'</button><button class="btn alt" data-a="gt_pec">'+L("إلغاء","Cancel")+'</button></div></div>';
@@ -4850,10 +4882,10 @@ function gcard(p,g){
   +'</div></div>'}
 /* إعلان مثبّت أعلى اسم المجموعة: منشئ المجموعة (والمطوّر) يكتب فيه أي حاجة */
 function pinBox(g,own){
- if(own&&GPINE)return '<div class="card note"><textarea id="gt_pnx" maxlength="1000" style="min-height:90px">'+E(GPIN)+'</textarea>'
+ if(own&&GPINE)return '<div class="card note"><textarea id="gt_pnx" dir="auto" maxlength="1000" style="min-height:90px">'+E(GPIN)+'</textarea>'
   +'<div class="row"><button class="btn" data-a="gt_pns">'+L("حفظ","Save")+'</button><button class="btn alt" data-a="gt_pnc">'+L("إلغاء","Cancel")+'</button></div></div>';
  if(!GPIN)return own?'<div class="row" style="margin:0 0 10px"><button class="btn alt" data-a="gt_pn">+ '+L("تثبيت إعلان","Pin an announcement")+'</button></div>':'';
- return '<div class="card note" style="white-space:pre-wrap">\u{1F4CC} '+E(GPIN)+(own?' <button class="ic" data-a="gt_pn" aria-label="edit">'+PEN+'</button>':'')+'</div>'}
+ return '<div class="card note" dir="auto" style="white-space:pre-wrap">\u{1F4CC} '+E(GPIN)+(own?' <button class="ic" data-a="gt_pn" aria-label="edit">'+PEN+'</button>':'')+'</div>'}
 function postsSection(g){
  if(GPOSTS===null){GSHOWN=-1;return note(L("جارٍ التحميل…","Loading…"))}
  var l=livePosts();GSHOWN=l.length;
@@ -4880,7 +4912,7 @@ function groupsPage(){return GCF?createForm():GOPEN?groupPage():GSF?searchPage()
 var _base=postsHTML;
 /* أعلى صفحة الرئيسية/المجموعة: إعلان + مستطيلات + العنوان، مستقلة تمامًا عن التبويب الرئيسي (مفتاح الصفحة gh / gg) */
 /* bk=1: زر الرجوع على نفس سطر العنوان (عند طرفه المعتاد) */
-function subHead(pg,t,x,bk){var tt=t==null?L("منشورات المستخدمين","User posts"):t,h2=MARK+tt+'</h2>';
+function subHead(pg,t,x,bk,ut){var tt=t==null?L("منشورات المستخدمين","User posts"):t,h2=(ut?MARK.replace('>',' dir="auto">'):MARK)+tt+'</h2>';
  if(bk)h2='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:22px 0 10px">'+MARK.replace('>',' style="margin:0!important;padding:0!important;text-align:start">')+tt+'</h2><button class="btn alt" data-a="gt_x" style="flex:none;margin:0;min-height:0;min-width:0;height:34px;padding:0 12px;font-size:14px;font-weight:700;white-space:nowrap">'+L("رجوع","Back")+'</button></div>';
  return annHTML(pg)+(x||"")+h2}
 postsHTML=function(){
@@ -4888,7 +4920,7 @@ postsHTML=function(){
  if(i<0)return h;
  var j=h.indexOf("</h2>",i)+5,head=h.slice(0,j),body=h.slice(j);
  if(GRPV==="h")return subHead("gh",L("آية اليوم","Verse of the day"),"",1)+vcomp()+body;
- if(GRPV==="g"){var inG=!!GOPEN&&!GCF&&!GSF;return subHead("gg",inG?E(GOPEN.n):L("المجموعات","Groups"),inG&&!GMEM?pinBox(GOPEN,isOwner(GOPEN)):"",!GOPEN)+groupsPage()}
+ if(GRPV==="g"){var inG=!!GOPEN&&!GCF&&!GSF;return subHead("gg",inG?E(GOPEN.n):L("المجموعات","Groups"),inG&&!GMEM?pinBox(GOPEN,isOwner(GOPEN)):"",!GOPEN,inG)+groupsPage()}
  return head+tabsHTML()};
 
 /* ---------- ضغط مطوّل على منشور في المجموعة: تعديل / حذف (نفس قائمة منشوراتي) ---------- */
@@ -4931,7 +4963,7 @@ document.addEventListener("click",function(e){
  var need=function(){if(ACC())return true;alert(L("سجّل دخول الأول","Sign in first"));return false};
  var api=function(){return window.grB().then(function(x){if(!x)throw 0;return x})};
  if(a==="gt_h")GRPV="h";
- else if(a==="gt_g"){GRPV="g";GOPEN=null;GCF=0;GREN=0;GSF=0;GMENU=0;GMEM=0;loadMine()}
+ else if(a==="gt_g")enterGroups();
  else if(a==="gt_x"){
   if(GRPV==="g"&&(GOPEN||GCF||GSF)){if(GCF)GCF=0;else if(GOPEN){if(GMEM)GMEM=0;else{GOPEN=null;GREN=0;GKICK="";GLV=0;GMENU=0;GMEM=0}}else GSF=0}else GRPV=""}
  else if(a==="gt_find"){GSF=1;GSQ="";GSR=null;GSK++}
