@@ -2383,7 +2383,7 @@ if(n==="gr")return grApi();
 if(n==="em")return emApi();
 if(n==="dm")return dmApi();
 if(n!=="db")return null;
-return{collection:function(c){var col=F.collection(db,c),inv=function(){try{localStorage.removeItem("oc_"+c)}catch(e){}},mq=function(o){var cs=[];if(o&&o.orderBy)cs.push(F.orderBy(o.orderBy[0],o.orderBy[1]||"asc"));if(o&&o.limit)cs.push(F.limit(o.limit));return cs.length?F.query.apply(null,[col].concat(cs)):col},mp=function(q){return{docs:q.docs.map(function(d){return{id:d.id,data:function(){return d.data()}}})}};return{
+return{ready:dmReady,collection:function(c){var col=F.collection(db,c),inv=function(){try{localStorage.removeItem("oc_"+c)}catch(e){}},mq=function(o){var cs=[];if(o&&o.orderBy)cs.push(F.orderBy(o.orderBy[0],o.orderBy[1]||"asc"));if(o&&o.limit)cs.push(F.limit(o.limit));return cs.length?F.query.apply(null,[col].concat(cs)):col},mp=function(q){return{docs:q.docs.map(function(d){return{id:d.id,data:function(){return d.data()}}})}};return{
 onSnapshot:function(ok,err,o){return F.onSnapshot(mq(o),function(q){ok(mp(q))},err||function(){})},
 get:function(o){return F.getDocs(mq(o)).then(mp)},
 old:function(t){return F.getDocs(F.query(col,F.where("ts","<",t),F.limit(100))).then(mp)},
@@ -3027,7 +3027,7 @@ setTimeout(function(){app.addEventListener("scroll",function(){window.__svView()
    ملحوظة: المتصفح بيتجاهل سجلات history اللي بتتضاف من غير لمسة من المستخدم، فبنأجّل تسجيل
    أول سجل لحد أول لمسة (arm)، وقبلها بنحدّث الشاشة الأولى في الذاكرة بس. */
 (function(){
-  var LY=[],stack=[],ix=0,busy=0,expect=0,lastBack=0,armed=0,SID=Math.random().toString(36).slice(2);
+  var LY=[],stack=[],ix=0,busy=0,expect=0,lastBack=0,armed=0,hold=0,SID=Math.random().toString(36).slice(2);
 
   /* بتنفّذ إجراء التطبيق (data-a) زي ما لو اتضغط زره، فنستخدم نفس المنطق بالظبط */
   function act(a,d){
@@ -3060,6 +3060,18 @@ setTimeout(function(){app.addEventListener("scroll",function(){window.__svView()
   function snap(){return{v:String(window.view),l:ids(open())}}
   function same(a,b){return !!a&&!!b&&a.v===b.v&&a.l.join()===b.l.join()}
   function mark(s,k){return{nav:s,k:k,sid:SID}}
+  /* السجل بيتحفظ في الجلسة، عشان بعد الـ refresh نكمّل عليه بدل ما نعتبره سجل قديم */
+  function save(){try{sessionStorage.setItem("navstk",JSON.stringify({sid:SID,stack:stack}))}catch(e){}}
+  /* بعد refresh: لو سجل الصفحة الحالي بتاعنا ومحفوظ، نكمّل عليه (الرجوع يفضل شغال حتى قبل أول لمسة) */
+  function adopt(){
+    try{
+      var st=history.state,sv=JSON.parse(sessionStorage.getItem("navstk")||"null");
+      if(st&&st.nav&&st.sid&&sv&&sv.sid===st.sid&&sv.stack&&sv.stack[st.k]){
+        SID=st.sid;stack=sv.stack;ix=st.k;armed=1;hold=1;return 1;
+      }
+    }catch(e){}
+    return 0;
+  }
 
   /* بيوصّل التطبيق للشاشة t: يقفل المستويات الزيادة من فوق، وبعدين يبدّل التاب لو لزم */
   function goTo(t){
@@ -3075,7 +3087,7 @@ setTimeout(function(){app.addEventListener("scroll",function(){window.__svView()
 
   /* بعد كل render: نسجّل الانتقال في history */
   function sync(){
-    if(busy)return;
+    if(busy||hold)return;
     var s=snap();
     if(!armed){stack[0]=s;ix=0;return}
     if(same(stack[ix],s))return;
@@ -3083,17 +3095,29 @@ setTimeout(function(){app.addEventListener("scroll",function(){window.__svView()
       if(same(stack[j],s)){var n=j-ix;ix=j;expect=1;history.go(n);return}
     }
     stack.length=ix+1;stack.push(s);ix++;
-    history.pushState(mark(s,ix),"");
+    history.pushState(mark(s,ix),"");save();
   }
 
   /* وصلنا للسجل الحارس اللي تحت أول شاشة: يعني ضغط رجوع وهو في الشاشة الرئيسية.
      أول مرة: نظهّر رسالة ونرجّع السجل بتاع الشاشة الرئيسية. تاني مرة خلال ثانيتين: نخرج. */
+  /* تنبيه خفيف على الشاشة (من غير alert عشان ما يوقفش الصفحة) */
+  var tt=null;
+  function toast(m){
+    try{
+      var e=document.getElementById("navToast");
+      if(!e){e=document.createElement("div");e.id="navToast";
+        e.style.cssText="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);max-width:92%;white-space:nowrap;background:var(--bar);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:700;z-index:9999;box-shadow:0 4px 14px rgba(0,0,0,.3);text-align:center;pointer-events:none;transition:opacity .25s;opacity:0";
+        document.body.appendChild(e)}
+      e.textContent=m;e.style.opacity="1";
+      clearTimeout(tt);tt=setTimeout(function(){e.style.opacity="0"},1900);
+    }catch(x){}
+  }
   function guard(){
     var now=Date.now();
     if(now-lastBack<2000){history.back();return}
     lastBack=now;
-    try{alert(typeof L==="function"?L("اضغط رجوع مرة تانية للخروج","Press back again to exit"):"Press back again to exit")}catch(e){}
-    ix=0;history.pushState(mark(stack[0],0),"");
+    toast(typeof L==="function"?L("اضغط رجوع مرة تانية للخروج","Press back again to exit"):"Press back again to exit");
+    ix=0;history.pushState(mark(stack[0],0),"");save();
   }
 
   /* زر الرجوع في الموبايل */
@@ -3101,30 +3125,66 @@ setTimeout(function(){app.addEventListener("scroll",function(){window.__svView()
     if(expect){expect=0;return}
     var st=e.state;
     if(st&&st.sid===SID&&st.base){guard();return}
+    if(st&&st.sid!==SID&&(st.nav||st.base)){history.back();return}
     if(!st||st.sid!==SID||!stack[st.k])return;
-    ix=st.k;var t=stack[ix];
+    ix=st.k;var t=stack[ix];hold=0;
+    var before=snap();
     busy=1;try{goTo(t)}finally{busy=0}
-    var a=snap();stack[ix]=a;
-    if(!same(a,t))history.replaceState(mark(a,ix),"");
+    var a=snap();
+    if(same(a,before)){
+      /* الشاشة ماتغيّرتش (السجل ده كان لحالة مش بتتسترجع بعد refresh): نكمّل رجوع لحد شاشة مختلفة */
+      stack[ix]=a;history.replaceState(mark(a,ix),"");save();
+      history.back();return;
+    }
+    if(!same(a,t)){
+      /* الشاشة المطلوبة مبقتش موجودة (مثلًا قفلنا المجموعات بتغيير التاب): لو الشاشة اللي وصلنا لها
+         موجودة في سجل أقدم، نقفز لها على طول بدل ما الرجوع يقف على صفحات مكررة */
+      for(var j=ix-1;j>=0;j--){
+        if(same(stack[j],a)){var n=j-ix;ix=j;expect=1;history.go(n);return}
+      }
+      stack[ix]=a;history.replaceState(mark(a,ix),"");
+    }else stack[ix]=a;
+    save();
   });
 
   /* أول لمسة من المستخدم: نعمل السجل الحارس ونسجّل الشاشة الأولى فوقه.
      لازم يتم جوه لمسة حقيقية، وإلا المتصفح (كروم/WebView) يتخطّى السجل ويخرّج التطبيق عند الرجوع. */
-  var TOUCH=["pointerup","touchend","mousedown","keydown","click"];
+  var TOUCH=["pointerup","mousedown","keydown","click"];
   function arm(){
     if(armed)return;
+    try{if(navigator.userActivation&&!navigator.userActivation.isActive)return}catch(e){}
     armed=1;
     TOUCH.forEach(function(t){window.removeEventListener(t,arm,true)});
-    stack[0]=snap();ix=0;
+    var cur=snap();
     history.replaceState({base:1,sid:SID},"");
-    history.pushState(mark(stack[0],0),"");
+    if(cur.v!=="home"||cur.l.length){
+      /* التطبيق اتفتح على شاشة غير الرئيسية (استرجاع): الرئيسية تحتها عشان الرجوع يوصّل لها */
+      stack[0]={v:"home",l:[]};stack[1]=cur;ix=1;
+      history.pushState(mark(stack[0],0),"");
+      history.pushState(mark(cur,1),"");
+    }else{
+      stack[0]=cur;ix=0;
+      history.pushState(mark(stack[0],0),"");
+    }
+    save();
+  }
+
+  /* أول لمسة بعد refresh: الشاشة اتسترجعت، نثبّت السجل على الشاشة الحالية ونكمّل عادي */
+  function release(){
+    if(!hold)return;
+    try{if(navigator.userActivation&&!navigator.userActivation.isActive)return}catch(e){}
+    hold=0;
+    TOUCH.forEach(function(t){window.removeEventListener(t,release,true)});
+    var s=snap();
+    if(!same(stack[ix],s)){stack[ix]=s;history.replaceState(mark(s,ix),"");save()}
   }
 
   function start(){
     try{history.scrollRestoration="manual"}catch(e){}
+    var ad=adopt();
     RENDER_HOOKS.push({name:"history-nav",post:sync});
     sync();
-    TOUCH.forEach(function(t){window.addEventListener(t,arm,true)});
+    TOUCH.forEach(function(t){window.addEventListener(t,ad?release:arm,true)});
   }
 
   window.NAV={layer:layer,act:act,tab:tab,start:start};
@@ -4712,12 +4772,14 @@ window.inSubPage=function(){return GRPV!==""};
 var GPIN="",GPINE=0,GPU2=null,GA=null,GSW=0,GL=null,GERR=0,GOPEN=null,GCF=0,GPUB=0,GNV="",GREN=0,GRQ=null,GMB=null,GKICK="",GLV=0,GBUSY=0,GSF=0,GSQ="",GSR=null,GSK=0;
 var GMENU=0,GMEM=0,GRST="";
 var GPOSTS=null,GPF=0,GPE="",GPDEL="",GPU=null,GPK=0,GSHOWN=-1,GEXP=60*864e5;
-var GRP_P=null;window.grB=function(){return GRP_P||(GRP_P=(window.BE&&BE.use)?BE.use("gr"):Promise.resolve(null))};
+var GRP_P=null;/* بعد refresh فايربيز بيسترجع تسجيل الدخول بشكل غير متزامن؛ لازم نستنّاه قبل أي طلب للمجموعات، وإلا me() بيفشل ومكانك بيتمسح */
+window.grB=function(){return GRP_P||(GRP_P=(window.BE&&BE.use)?BE.use("gr").then(function(a){return a&&a.ready?a.ready().then(function(){return a}):a}):Promise.resolve(null))};
 /* مستويات المجموعات لزر الرجوع: كلها بتتقفل بنفس زر الرجوع (gt_x) واحد واحد من فوق لتحت */
 NAV.layer("grp",80,function(){return view==="home"&&GRPV!==""},function(){NAV.act("gt_x")});
 NAV.layer("grps",81,function(){return view==="home"&&GRPV==="g"&&!!GSF},function(){NAV.act("gt_x")});
 NAV.layer("grpo",82,function(){return view==="home"&&GRPV==="g"&&!!GOPEN},function(){NAV.act("gt_x")});
 NAV.layer("grpc",83,function(){return view==="home"&&GRPV==="g"&&!!GCF},function(){NAV.act("gt_x")});
+NAV.layer("grpm",84,function(){return view==="home"&&GRPV==="g"&&!!GOPEN&&!!GMEM},function(){NAV.act("gt_x")});
 
 function me(){var a=ACC();return a?a.uid:""}
 /* المطوّر له صلاحية المنشئ على كل المجموعات (عامة وخاصة) لمساعدة المستخدمين */
@@ -4801,7 +4863,7 @@ function rowHTML(name,btns,auto){
 
 function memRow(m,btns){
   m=liveName(m);
-  return '<div style="display:flex;align-items:center;gap:8px;margin:0 0 8px"><button class="lnk" data-a="pv_o" data-id="'+E(m.u)+'" style="flex:1;min-width:0;overflow-wrap:anywhere;text-align:start;font-weight:700">'+E(m.n||L("عضو","Member"))+'</button>'+btns+'</div>'}
+  return '<div style="display:flex;align-items:center;gap:8px;margin:0 0 8px"><button class="lnk" data-a="pv_o" data-id="'+E(m.u)+'" dir="'+(lang==="en"?"ltr":"rtl")+'" style="flex:1;min-width:0;overflow-wrap:anywhere;text-align:start;unicode-bidi:isolate;font-weight:700">'+E(m.n||L("عضو","Member"))+'</button>'+btns+'</div>'}
 
 function ownerBlocks(g,w){
  var h="";
@@ -4814,7 +4876,8 @@ function ownerBlocks(g,w){
     +'<button class="btn alt" data-a="gt_rj" data-u="'+E(r.u)+'" style="padding:6px 12px">'+L("رفض","Reject")+'</button>')});
   h+='</div>'}
  if(w==="r")return h;
- h+='<div class="card"><h2 style="margin:0 0 10px;font-size:1.05em">'+L("الأعضاء","Members")+(GMB?' ('+GMB.length+')':'')+'</h2>';
+ var md=lang==="en"?"ltr":"rtl";
+ h+='<div class="card" dir="'+md+'"><h2 dir="'+md+'" style="margin:0 0 10px;font-size:1.05em">'+L("الأعضاء","Members")+(GMB?' ('+GMB.length+')':'')+'</h2>';
  if(GMB===null)h+='<p class="muted" style="margin:0">'+L("جارٍ التحميل…","Loading…")+'</p>';
  else GMB.forEach(function(m){
   if(m.u===g.o)h+=memRow(m,'<span class="muted" style="font-size:12px">'+L("المنشئ","Owner")+'</span>');
