@@ -4562,8 +4562,8 @@ window.addEventListener("click",function(e){var b=e.target.closest&&e.target.clo
 })();
 </script>
 <script>
-/* زر المقالات يظهر في الصفحة الرئيسية بس */
-RENDER_HOOKS.push({name:"articles-button",post:function(){var b=document.getElementById("artb");if(b&&(view!=="home"||PV||(window.DMS&&DMS.v)))b.style.display="none"}});
+/* زر المقالات يظهر في الصفحة الرئيسية بس (مش في الصفحات الفرعية) */
+RENDER_HOOKS.push({name:"articles-button",post:function(){var b=document.getElementById("artb");if(b&&(view!=="home"||PV||(window.DMS&&DMS.v)||(window.inSubPage&&inSubPage())))b.style.display="none"}});
 </script>
 <script>
 window.askC=function(msg,yes,lbl){var old=document.getElementById("askC");if(old)old.remove();
@@ -4691,6 +4691,8 @@ setInterval(function(){try{if(typeof IB==="undefined"||!IB||!IB.doc||IB.__dv)ret
    GRPV: "" المستطيلان فقط | "h" صفحة الرئيسية | "g" صفحة المجموعات */
 (function(){
 var GRPV="",MARK='<h2 class="utt">';
+/* للكود العام: هل نحن في صفحة فرعية (الرئيسية/المجموعات وداخلها)؟ */
+window.inSubPage=function(){return GRPV!==""};
 var GPIN="",GPINE=0,GPU2=null,GA=null,GSW=0,GL=null,GERR=0,GOPEN=null,GCF=0,GPUB=0,GNV="",GREN=0,GRQ=null,GMB=null,GKICK="",GLV=0,GBUSY=0,GSF=0,GSQ="",GSR=null,GSK=0;
 var GMENU=0,GMEM=0;
 var GPOSTS=null,GPF=0,GPE="",GPDEL="",GPU=null,GPK=0,GSHOWN=-1,GEXP=60*864e5;
@@ -4734,10 +4736,9 @@ function tabsHTML(){
  return '<div class="row" style="display:flex;gap:10px;margin:0 0 12px">'
   +'<button class="btn" data-a="gt_h" style="'+st+'">'+L("الرئيسية","Home")+'</button>'
   +'<button class="btn" data-a="gt_g" style="'+st+'">'+L("المجموعة","Groups")+'</button></div>'}
-function backHTML(){return '<button class="btn alt" data-a="gt_x" style="margin:0 0 12px">'+L("رجوع","Back")+'</button>'}
 
 function listPage(){
- var st='flex:1;font-weight:700',h=backHTML()
+ var st='flex:1;font-weight:700',h=''
   +'<div class="row" style="display:flex;gap:10px;margin:0 0 12px">'
   +'<button class="btn" data-a="gt_new" style="'+st+'">'+L("إنشاء مجموعة","Create group")+'</button>'
   +'<button class="btn alt" data-a="gt_find" style="'+st+'">'+L("بحث","Search")+'</button></div>';
@@ -4759,7 +4760,7 @@ function listPage(){
 
 function createForm(){
  var tg=function(v,t){return '<button class="btn'+(GPUB===v?'':' alt')+'" data-a="gt_t" data-v="'+v+'" style="flex:1;font-weight:700">'+t+'</button>'};
- return backHTML()+'<div class="card"><label>'+L("اسم المجموعة","Group name")+'</label><input id="gt_n" maxlength="40" value="'+E(GNV)+'">'
+ return '<div class="card"><label>'+L("اسم المجموعة","Group name")+'</label><input id="gt_n" maxlength="40" value="'+E(GNV)+'">'
   +'<label>'+L("نوع المجموعة","Group type")+'</label>'
   +'<div class="row" style="display:flex;gap:10px;margin:0 0 6px">'+tg(0,L("عامة","Public"))+tg(1,L("خاصة","Private"))+'</div>'
   +'<p class="muted" style="margin:0 0 12px;font-size:13px">'+(GPUB?L("خاصة: لا يدخلها أحد إلا بقبولك.","Private: nobody joins without your approval."):L("عامة: أي مستخدم يقدر يدخل مباشرة.","Public: any user can join right away."))+'</p>'
@@ -4799,18 +4800,18 @@ function groupHead(g,own){
   return '<div style="display:flex;align-items:center;gap:8px;margin:0 0 12px">'+mb+tp+'<span style="flex:1"></span>'+bk+'</div>'}
 function groupPage(){
   var g=GOPEN,own=isOwner(g),h=groupHead(g,own);
-  if(own&&GMENU&&!GREN&&!GMEM)h+='<div class="card"><div class="row"><button class="btn alt" data-a="gt_en">'+L("تعديل الاسم","Rename")+'</button><button class="btn alt" data-a="gt_tp">'+(g.pub?L("تغيير إلى خاصة","Make private"):L("تغيير إلى عامة","Make public"))+'</button><button class="btn dg o" data-a="gt_dl">'+L("حذف المجموعة","Delete group")+'</button></div></div>';
+  if(own&&GMENU&&!GREN&&!GMEM)h+='<div style="display:flex;gap:8px;margin:0 0 12px"><button class="btn alt" data-a="gt_en" style="flex:1;margin:0;min-height:0;min-width:0;height:34px;padding:0 8px;font-size:13px;font-weight:700;white-space:nowrap">'+L("تعديل الاسم","Rename")+'</button><button class="btn alt" data-a="gt_tp" style="flex:1;margin:0;min-height:0;min-width:0;height:34px;padding:0 8px;font-size:13px;font-weight:700;white-space:nowrap">'+(g.pub?L("تغيير للخاصة","Make private"):L("تغيير للعامة","Make public"))+'</button><button class="btn dg o" data-a="gt_dl" style="flex:1;margin:0;min-height:0;min-width:0;height:34px;padding:0 8px;font-size:13px;font-weight:700;white-space:nowrap">'+L("حذف","Delete")+'</button></div>';
   if(GREN&&own){
    h+='<div class="card"><label>'+L("اسم المجموعة","Group name")+'</label><input id="gt_rn" maxlength="40" value="'+E(g.n)+'">'
     +'<div class="row"><button class="btn" data-a="gt_es">'+L("حفظ","Save")+'</button><button class="btn alt" data-a="gt_ec">'+L("إلغاء","Cancel")+'</button></div></div>'}
   if(own&&GMEM)return h+ownerBlocks(g,"r")+ownerBlocks(g,"m");
   if(own)h+=ownerBlocks(g,"r");
-  h+=pinBox(g,own)+composer()+postsSection(g);
+  h+=composer()+postsSection(g);
   if(!own)h+='<div class="row" style="margin-top:12px"><button class="btn alt" data-a="gt_lv">'+(GLV?L("تأكيد المغادرة","Confirm leave"):L("مغادرة المجموعة","Leave group"))+'</button></div>';
   return h}
 
 function searchPage(){
- var h=backHTML()+'<div class="card"><label>'+L("اسم المجموعة","Group name")+'</label><input id="gt_q" maxlength="40" value="'+E(GSQ)+'">'
+ var h='<div class="card"><label>'+L("اسم المجموعة","Group name")+'</label><input id="gt_q" maxlength="40" value="'+E(GSQ)+'">'
   +'<div class="row"><button class="btn" data-a="gt_go">'+L("بحث","Search")+'</button></div></div>';
  if(GSR===null)return h;
  if(GSR==="load")return h+note(L("جارٍ البحث…","Searching…"));
@@ -4847,11 +4848,11 @@ function gcard(p,g){
   +'<button class="btn alt" data-a="gt_ph" data-id="'+id+'">'+(h.indexOf(me())>-1?"\u2764\uFE0F":"\uD83E\uDD0D")+' '+(h.length+(p.hx||0))+'</button>'
   +'<button class="btn alt'+(isS(rf)?' svr':'')+'" data-a="save" data-r="'+E(rf)+'" data-x="'+E(p.x)+'">'+L("حفظ","Save")+'</button>'
   +'</div></div>'}
-/* مستطيل مثبّت أعلى المجموعة: منشئ المجموعة (والمطوّر) يكتب فيه أي حاجة */
+/* إعلان مثبّت أعلى اسم المجموعة: منشئ المجموعة (والمطوّر) يكتب فيه أي حاجة */
 function pinBox(g,own){
  if(own&&GPINE)return '<div class="card note"><textarea id="gt_pnx" maxlength="1000" style="min-height:90px">'+E(GPIN)+'</textarea>'
   +'<div class="row"><button class="btn" data-a="gt_pns">'+L("حفظ","Save")+'</button><button class="btn alt" data-a="gt_pnc">'+L("إلغاء","Cancel")+'</button></div></div>';
- if(!GPIN)return own?'<div class="row" style="margin:0 0 10px"><button class="btn alt" data-a="gt_pn">+ '+L("تثبيت رسالة","Pin a message")+'</button></div>':'';
+ if(!GPIN)return own?'<div class="row" style="margin:0 0 10px"><button class="btn alt" data-a="gt_pn">+ '+L("تثبيت إعلان","Pin an announcement")+'</button></div>':'';
  return '<div class="card note" style="white-space:pre-wrap">\u{1F4CC} '+E(GPIN)+(own?' <button class="ic" data-a="gt_pn" aria-label="edit">'+PEN+'</button>':'')+'</div>'}
 function postsSection(g){
  if(GPOSTS===null){GSHOWN=-1;return note(L("جارٍ التحميل…","Loading…"))}
@@ -4878,13 +4879,16 @@ function groupsPage(){return GCF?createForm():GOPEN?groupPage():GSF?searchPage()
 
 var _base=postsHTML;
 /* أعلى صفحة الرئيسية/المجموعة: إعلان + مستطيلات + العنوان، مستقلة تمامًا عن التبويب الرئيسي (مفتاح الصفحة gh / gg) */
-function subHead(pg,t){return annHTML(pg)+MARK+(t==null?L("منشورات المستخدمين","User posts"):t)+'</h2>'}
+/* bk=1: زر الرجوع على نفس سطر العنوان (عند طرفه المعتاد) */
+function subHead(pg,t,x,bk){var tt=t==null?L("منشورات المستخدمين","User posts"):t,h2=MARK+tt+'</h2>';
+ if(bk)h2='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:22px 0 10px">'+MARK.replace('>',' style="margin:0!important;padding:0!important;text-align:start">')+tt+'</h2><button class="btn alt" data-a="gt_x" style="flex:none;margin:0;min-height:0;min-width:0;height:34px;padding:0 12px;font-size:14px;font-weight:700;white-space:nowrap">'+L("رجوع","Back")+'</button></div>';
+ return annHTML(pg)+(x||"")+h2}
 postsHTML=function(){
  var h=_base(),i=h.indexOf(MARK);
  if(i<0)return h;
  var j=h.indexOf("</h2>",i)+5,head=h.slice(0,j),body=h.slice(j);
- if(GRPV==="h")return subHead("gh",L("آية اليوم","Verse of the day"))+backHTML()+vcomp()+body;
- if(GRPV==="g")return subHead("gg",GOPEN&&!GCF&&!GSF?E(GOPEN.n):L("المجموعات","Groups"))+groupsPage();
+ if(GRPV==="h")return subHead("gh",L("آية اليوم","Verse of the day"),"",1)+vcomp()+body;
+ if(GRPV==="g"){var inG=!!GOPEN&&!GCF&&!GSF;return subHead("gg",inG?E(GOPEN.n):L("المجموعات","Groups"),inG&&!GMEM?pinBox(GOPEN,isOwner(GOPEN)):"",!GOPEN)+groupsPage()}
  return head+tabsHTML()};
 
 /* ---------- ضغط مطوّل على منشور في المجموعة: تعديل / حذف (نفس قائمة منشوراتي) ---------- */
