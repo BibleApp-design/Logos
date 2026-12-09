@@ -2662,7 +2662,7 @@ function mkLazy(getCol,ttl,after){var D={},T={},Q={},tm=0,dt=0,S={all:0,p:null,d
  function done(){if(dt)return;dt=setTimeout(function(){dt=0;if(after)try{after()}catch(e){}if(!document.querySelector(".acf"))render()},250)}
  function flush(){tm=0;var col=getCol();if(!col){if(Object.keys(Q).length)tm=setTimeout(flush,1500);return}
   var ids=Object.keys(Q).slice(0,60);ids.forEach(function(id){delete Q[id]});
-  ids.forEach(function(id){T[id]=Date.now();col.doc(id).get().then(function(q){if(q)D[id]=q;else delete D[id];done()}).catch(function(){})});
+  ids.forEach(function(id){T[id]=Date.now();col.doc(id).get().then(function(q){if(q)D[id]=q;else delete D[id];done()}).catch(function(){T[id]=Date.now()-ttl+15000})});
   if(Object.keys(Q).length)tm=setTimeout(flush,300)}
  function need(id){if(S.all||(id in Object.prototype))return;var n=Date.now();if(T[id]&&n-T[id]<ttl)return;if(Q[id])return;Q[id]=1;if(!tm)tm=setTimeout(flush,120)}
  S.p=new Proxy(D,{get:function(t,k){if(typeof k==="string"&&RE.test(k))need(k);return t[k]}});
