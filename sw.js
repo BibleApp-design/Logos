@@ -1,8 +1,10 @@
-const CACHE = 'logos-v9';
-const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './icon-1024.png', './icon-maskable-1024.png', './icon.svg'];
+const CACHE = 'logos-v13';
+// ملفات النص (الكتاب عربي وإنجليزي، ملف لكل سفر، + الأجبية عربي وإنجليزي): بتتخزّن وقت التثبيت عشان التطبيق يشتغل أوفلاين من أول مرة،
+// وبعدها بتتقدّم من الكاش دايمًا (لو غيّرتها زوّد رقم CACHE فوق). القائمة بتتولّد من tools/split_bible.py
+const BIBLE_BOOKS = ["GEN", "EXO", "LEV", "NUM", "DEU", "JOS", "JDG", "RUT", "1SA", "2SA", "1KI", "2KI", "1CH", "2CH", "EZR", "NEH", "EST", "JOB", "PSA", "PRO", "ECC", "SOL", "ISA", "JER", "LAM", "EZE", "DAN", "HOS", "JOE", "AMO", "OBA", "JON", "MIC", "NAH", "HAB", "ZEP", "HAG", "ZEC", "MAL", "MAT", "MAR", "LUK", "JOH", "ACT", "ROM", "1CO", "2CO", "GAL", "EPH", "PHI", "COL", "1TH", "2TH", "1TI", "2TI", "TIT", "PHM", "HEB", "JAM", "1PE", "2PE", "1JO", "2JO", "3JO", "JUD", "REV", "TOB", "JDT", "ESG", "P151", "WIS", "SIR", "BAR", "DAG", "1MA", "2MA"];
+const DATA = ['agpeya-ar.bin', 'agpeya-en.bin', ...BIBLE_BOOKS.map(k => 'bible/' + k + '.bin'), ...BIBLE_BOOKS.map(k => 'bible-en/' + k + '.bin')];
+const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './icon-1024.png', './icon-maskable-1024.png', './icon.svg', ...DATA.map(f => './' + f)];
 const EXTRA_HOSTS = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
-// ملفات النص الإنجليزي: بتتحمّل مرة واحدة وتتخزّن، ومش بتتحدّث في الخلفية (لو غيّرتها زوّد رقم CACHE فوق)
-const LAZY = ['bible-en.json', 'agpeya-en.json'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
@@ -33,8 +35,8 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // النص الإنجليزي: من الكاش لو موجود، وإلا من النت ويتخزّن
-  if (sameOrigin && LAZY.some(f => url.pathname.endsWith('/' + f))) {
+  // ملفات البيانات (عربي وإنجليزي): من الكاش لو موجود، وإلا من النت ويتخزّن
+  if (sameOrigin && DATA.some(f => url.pathname.endsWith('/' + f))) {
     e.respondWith(
       caches.match(req).then(cached => cached || fetch(req).then(res => {
         if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
