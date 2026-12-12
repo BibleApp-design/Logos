@@ -2524,7 +2524,7 @@ function bibFetch(dir,st,keys,merge){
   todo.forEach(function(k){
     st[k]=1;
     loadGz(dir+"/"+k+".bin").then(function(d){merge(k,d);st[k]=2},function(){st[k]=-1})
-      .then(function(){if(--left===0)render()})
+      .then(function(){bibProg();if(--left===0)render()})
   })
 }
 /* en=true: حمّل إنجليزي الأسفار كمان. اختياري: القراءة بالعربي ما بتستناهوش، وبيتضاف لما يوصل (مفتاح التبديل عربي/كلاهما/English بيعتمد على وجوده) */
@@ -2534,12 +2534,19 @@ function bibNeed(keys,en){
 }
 function nch(k){return BCH[k]||0}
 function bibGet(k,en){if(!BIB[k]||(en&&!BEN[k]))bibNeed([k],en);return BIB[k]||null}
-function bibAll(){var miss=KEYS.filter(function(k){return !BIB[k]});if(miss.length)bibNeed(miss);return !miss.length}
+/* كل الأسفار جاهزة للبحث؟ (en=true: الإنجليزي كمان). لو فيه سفر ناقص بيبدأ تحميله */
+function bibAll(en){var miss=KEYS.filter(function(k){return !BIB[k]||(en&&BEN[k]!==2)});if(miss.length)bibNeed(miss,en);return !miss.length}
 function bibCur(){return BR.b==null?null:(BIB[KEYS[BR.b]]||null)}
-function bibWait(keys,en){
-  var bad=keys.some(function(k){return BST[k]===-1});
-  return '<div class="card">'+(keys.length===1?'<div class="row" style="margin:0 0 8px"><button class="btn alt" data-a="bkh">'+t("back")+'</button></div>':'')+'<p class="muted">'+(bad?(en?"Could not load the Bible text. Check your connection or update your browser; it will retry automatically.":"تعذّر تحميل نص الكتاب. تأكد من الاتصال أو حدّث المتصفح، وسيُعاد التحميل تلقائيًا."):(en?"Loading the Bible…":"جارٍ تحميل نص الكتاب…"))+'</p></div>'
+function bibWait(keys,en,qen){
+  var bad=keys.some(function(k){return BST[k]===-1||(qen&&BEN[k]===-1)});
+  return '<div class="card">'+(keys.length===1?'<div class="row" style="margin:0 0 8px"><button class="btn alt" data-a="bkh">'+t("back")+'</button></div>':'')+'<p class="muted">'+(bad?(en?"Could not load the Bible text. Check your connection or update your browser; it will retry automatically.":"تعذّر تحميل نص الكتاب. تأكد من الاتصال أو حدّث المتصفح، وسيُعاد التحميل تلقائيًا."):((en?"Loading the Bible…":"جارٍ تحميل نص الكتاب…")+(keys.length>1?' <span id="bibprog">'+bibProgText()+'</span>':'')))+'</p></div>'
 }
+/* عدّاد تقدم تحميل البحث: بيتحدّث في مكانه مع كل ملف من غير إعادة رسم */
+function bibProgText(){
+  var en=lang==="en",q=qEn(BQ),n=KEYS.filter(function(k){return BST[k]===2}).length+(q?KEYS.filter(function(k){return BEN[k]===2}).length:0),tot=KEYS.length*(q?2:1);
+  return (en?n:ar(n))+" / "+(en?tot:ar(tot))
+}
+function bibProg(){var el=document.getElementById("bibprog");if(el)el.textContent=bibProgText()}
 window.addEventListener("online",function(){var r=0;[BST,BEN].forEach(function(st){Object.keys(st).forEach(function(k){if(st[k]===-1){delete st[k];r=1}})});if(r)render()});
 
 /* تحميل ملف بيانات مضغوط (gzip) مرة واحدة بعد تحميل الصفحة، وإعادة المحاولة تلقائيًا لما الاتصال يرجع.
@@ -2559,13 +2566,38 @@ function enApply(){try{if(ENBD)Object.keys(ENBD).forEach(function(k){var s=ENBD[
 function vc(ref,txt,en,n,re){var E2=lang==="en",h='<div class="card"><p class="ref">'+E(E2&&re?re:ref)+'</p>',a=txt?'<p class="verse">'+E(txt)+'</p>':'',e=en?'<p class="verse en">'+E(en)+'</p>':'';h+=E2?(e+a):(a+e);if(n&&!E2)h+='<div class="note">'+E(n)+'</div>';var sx=E2?((en?en+"\n":"")+(txt||"")):((txt||"")+(en?"\n"+en:""));return h+'<div class="row"><button class="btn'+(isS(ref)?' alt svr':'')+'" data-a="save" data-r="'+E(ref)+'" data-x="'+E(txt||en)+'">'+t("save")+'</button><button class="btn alt" data-a="share" data-r="'+E(E2&&re?re:ref)+'" data-x="'+E(sx)+'">'+t("share")+'</button></div></div>'}
 function cl2(B,c,en){return B.t&&B.t[c]&&!en?B.t[c]:(en?c+1:ar(c+1))}
 function nrm(s){return s.replace(/[\u064B-\u0652\u0670\u0640]/g,"").replace(/[إأآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")}
-function search(q){var en=/[a-z]/i.test(q);if(en)bibNeed(KEYS,true);var qq=en?q.toLowerCase():nrm(q),r=[];if(!NRM)NRM={};for(var i=0;i<KEYS.length&&r.length<40;i++){var B=BIB[KEYS[i]],src=en?B.e:B.a;if(!src.length)continue;for(var c=0;c<src.length&&r.length<40;c++)for(var v=0;v<src[c].length;v++){var x=src[c][v],y=en?x.toLowerCase():nrm(x);if(y.indexOf(qq)>-1){r.push([i,c,v,x]);if(r.length>=40)break}}}return r}
+/* البحث: عربي (بيتجاهل التشكيل والهمزات) أو English (بدون حساسية للحروف). أول 40 نتيجة بترتيب الأسفار، ولازم كل الأسفار تكون محمّلة (bibAll).
+   NRM: ذاكرة للنص العربي بعد التطبيع، مفتاحها نص الآية نفسه، فتصحيحات bfApply بتتحسب لوحدها. */
+var NRM=new Map();
+function nrmc(x){var y=NRM.get(x);if(y===undefined){y=nrm(x);NRM.set(x,y)}return y}
+function qEn(q){return /[a-z]/i.test(q)}
+function search(q){
+  var en=qEn(q),qq=en?q.toLowerCase():nrm(q),r=[];
+  for(var i=0;i<KEYS.length&&r.length<40;i++){
+    var B=BIB[KEYS[i]],src=en?B.e:B.a;
+    if(!src.length)continue;
+    for(var c=0;c<src.length&&r.length<40;c++)for(var v=0;v<src[c].length;v++){
+      var x=src[c][v],y=en?x.toLowerCase():nrmc(x);
+      if(y.indexOf(qq)>-1){r.push([i,c,v,x]);if(r.length>=40)break}
+    }
+  }
+  return r
+}
+/* مربع البحث ونتايجه: بيظهر في شاشة الكتاب المقدس تحت الأقسام */
+function bibSearchHTML(en){
+  var h='<div class="card"><input id="sq2" value="'+E(BQ)+'" placeholder="'+(en?"Search words (Arabic or English)":"ابحث عن الآية ...")+'"><div class="row"><button class="btn" data-a="vs">'+(en?"Search":"بحث")+'</button>'+(BQ?'<button class="btn alt" data-a="vsx">'+(en?"Clear":"مسح")+'</button>':'')+'</div></div>';
+  if(!BQ)return h;
+  var qen=qEn(BQ);
+  if(!bibAll(qen))return h+bibWait(KEYS,en,qen);
+  var rs=search(BQ);
+  h+='<h2>'+(en?"Results":"النتائج")+' ('+(rs.length>=40?"+":"")+(en?rs.length:ar(rs.length))+')</h2>';
+  if(!rs.length)h+='<div class="card"><p class="muted">'+(en?"No results.":"لا توجد نتائج.")+'</p></div>';
+  rs.forEach(function(x){h+='<button class="hit" data-a="go" data-i="'+x[0]+'" data-c="'+x[1]+'"><b>'+E(bn(ALL[x[0]]))+" "+(en?x[1]+1:ar(x[1]+1))+": "+(en?x[2]+1:ar(x[2]+1))+'</b><br>'+E(x[3])+'</button>'});
+  return h
+}
 function bbible(){
   var en=lang==="en",h="";
-  if(BR.b==null){
-    h='<div class="card"><input id="sq2" value="'+E(BQ)+'" placeholder="'+(en?"Search words (Arabic or English)":"ابحث بكلمة (عربي أو English)")+'"><div class="row"><button class="btn" data-a="vs">'+(en?"Search":"بحث")+'</button>'+(BQ?'<button class="btn alt" data-a="vsx">'+(en?"Clear":"مسح")+'</button>':'')+'</div></div>';
-    if(BQ){if(!bibAll())return h+bibWait(KEYS,en);var rs=search(BQ);h+='<h2>'+(en?"Results":"النتائج")+' ('+(rs.length>=40?"+":"")+(en?rs.length:ar(rs.length))+')</h2>';if(!rs.length)h+='<div class="card"><p class="muted">'+(en?"No results.":"لا توجد نتائج.")+'</p></div>';rs.forEach(function(x){h+='<button class="hit" data-a="go" data-i="'+x[0]+'" data-c="'+x[1]+'"><b>'+E(bn(ALL[x[0]]))+" "+(en?x[1]+1:ar(x[1]+1))+": "+(en?x[2]+1:ar(x[2]+1))+'</b><br>'+E(x[3])+'</button>'});return h}
-    var n=0;for(var g in BOOKS){h+='<h2>'+(en?(g==="العهد القديم"?"Old Testament":g==="العهد الجديد"?"New Testament":"Deuterocanonical"):g)+'</h2><div class="books">';BOOKS[g].forEach(function(b){h+='<button class="book has" data-a="bk2" data-i="'+ALL.indexOf(b)+'">'+E(bn(b))+'</button>'});h+="</div>"}return h}
+  if(BR.b==null)return h; /* قائمة الأسفار والبحث في شاشة الكتاب المقدس (bbible الخارجية + bibSearchHTML) */
   var B=bibGet(KEYS[BR.b],true);if(!B)return bibWait([KEYS[BR.b]],en);var nm=bn(ALL[BR.b]),isP=KEYS[BR.b]==="PSA";
   if(BR.c==null){h='<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><h2 style="margin:0;line-height:38px">'+E(nm)+'</h2><button class="btn alt" data-a="bkh" style="margin-'+(en?'left':'right')+':auto">'+t("back")+'</button></div><div class="chs">';for(var c=0;c<B.a.length;c++)h+='<button data-a="ch" data-i="'+c+'">'+cl2(B,c,en)+'</button>';return h+"</div>"}
   var A=B.a[BR.c]||[],Z=(B.e&&B.e[BR.c])||[],hasE=Z.length>0,m=hasE?BR.m:"ar",same=A.length===Z.length,show=(m==="both"||m==="ar"),showE=(m==="both"||m==="en");
@@ -4159,9 +4191,7 @@ function dlyVerse(){var en=lang==="en",l=dvList(),r=dvRes(l[dlyPick("dv",l)],en)
 function dlyQuote(){var en=lang==="en",l=fqList(),r=fqRes(l[dlyPick("fq",l)],en);return dlyCard("fq",L("أقوال الآباء","Sayings of the Fathers"),"fq"+dlyDay(),r.r+" \u2014 "+r.t.slice(0,18),r.t,"\u2014 "+r.r)}
 var _bbDH=bbible;bbible=function(){if(BR.b!=null||BR.t)return _bbDH();var en=lang==="en",gs=Object.keys(BOOKS),nm=function(g){return en?(g===gs[0]?"Old Testament":g===gs[1]?"New Testament":"Deuterocanonical"):g},h='<div id="dly_box">';
  if(BG!=null&&gs[BG]){var g=gs[BG];h+='<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><h2 style="margin:0;line-height:38px">'+E(nm(g))+'</h2><button class="btn alt" data-a="bgx" style="margin-'+(en?'left':'right')+':auto">'+t("back")+'</button></div><div class="books">';BOOKS[g].forEach(function(b){h+='<button class="book has" data-a="bk2" data-i="'+ALL.indexOf(b)+'">'+E(bn(b))+'</button>'});return h+'</div></div>'}
- h+='<h2 style="text-align:center;margin:6px 0 10px">'+L("الكتاب المقدس","The Holy Bible")+'</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">';
- gs.forEach(function(g,i){h+='<button class="card hs-has" data-a="bgo" data-g="'+i+'" style="font:inherit;font-weight:700;font-size:18px;color:var(--ink);cursor:pointer;margin:0;padding:20px 8px;text-align:center;white-space:nowrap'+(i===2?';grid-column:1/-1;width:100%':'')+'">'+E(nm(g))+'</button>'});
- return h+'</div>'+(window.bxPageHTML?bxPageHTML("bible"):"")+dlyVerse()+dlyQuote()+'</div>'};
+ return _bbDH()};  /* شاشة الأقسام الرئيسية (الأقسام + البحث) بتتبني في _bbHub تحت */
 /* ===== تبويب الكتاب المقدس: مستطيلات الأقسام (الكتاب المقدس / السنكسار / الأجبية / الخولاجي / الإبصلمودية / البصخة) ===== */
 var HS=null,HSEC=[["bible","الكتاب المقدس","Holy Bible"],["syn","السنكسار","Synaxarium"],["agp","الأجبية","Agpeya"],["khol","الخولاجي","Khulagi"],["psl","الإبصلمودية","Psalmody"],["pas","البصخة","Pascha"]];
 var _bbHub=bbible;bbible=function(){var en=lang==="en";
@@ -4176,7 +4206,7 @@ var _bbHub=bbible;bbible=function(){var en=lang==="en";
   var gs=Object.keys(BOOKS),nm=function(g){return en?(g===gs[0]?"Old Testament":g===gs[1]?"New Testament":"Deuterocanonical"):g},
   h='<div style="display:flex;justify-content:flex-end">'+bk.replace('data-a="hbx">','data-a="hbx" style="width:62px;height:38px;padding:0;font-size:14px;border-radius:8px">')+'</div><h2 style="text-align:center;margin:6px 0 10px">'+L("الكتاب المقدس","The Holy Bible")+'</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">';
   gs.forEach(function(g,i){h+='<button class="card hs-has" data-a="bgo" data-g="'+i+'" style="font:inherit;font-weight:700;font-size:18px;color:var(--ink);cursor:pointer;margin:0;padding:20px 8px;text-align:center;white-space:nowrap'+(i===2?';grid-column:1/-1;width:100%':'')+'">'+E(nm(g))+'</button>'});
-  return h+'</div>'}
+  return h+'</div>'+bibSearchHTML(en)}
  var s=HSEC.filter(function(x){return x[0]===HS})[0];if(!s){HS=null;return bbible()}
  if(HS==="agp"){
   var AGL=[["صلاة باكر","Prime"],["صلاة الساعة الثالثة","Terce"],["صلاة الساعة السادسة","Sext"],["صلاة الساعة التاسعة","None"],["صلاة الغروب","Vespers"],["صلاة النوم","Compline"],["صلاة نصف الليل","Midnight"],["صلاة الستار","Veil"]];
