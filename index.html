@@ -2595,26 +2595,130 @@ function bibSearchHTML(en){
   rs.forEach(function(x){h+='<button class="hit" data-a="go" data-i="'+x[0]+'" data-c="'+x[1]+'"><b>'+E(bn(ALL[x[0]]))+" "+(en?x[1]+1:ar(x[1]+1))+": "+(en?x[2]+1:ar(x[2]+1))+'</b><br>'+E(x[3])+'</button>'});
   return h
 }
+/* ===== تبويب الكتاب المقدس والأقسام =====
+   bbible() بتحدد الشاشة من الحالة وبتبنيها كاملة في مكانها:
+     HS: القسم (bible / agp / khol ...)  ←  BG: العهد  ←  BR: السفر BR.b والإصحاح BR.c ولغة القراءة BR.m ووضع التفسير BR.t.
+   (قبل كده كانت 8 دوال متغلّفة فوق بعض، كل واحدة بتعدّل نص HTML اللي قبلها بالـ regex.)
+   أزرار تتبّع القراءة والصلاة والقداس بتيجي جاهزة من rdChapterUI / rdAgpeyaBtn / rdKholCard (سكريبت تتبع القراءة تحت). */
+var HSBTN="font:inherit;font-weight:700;font-size:18px;color:var(--ink);cursor:pointer;margin:0;padding:0 8px;min-height:84px;display:flex;align-items:center;justify-content:center;text-align:center;width:100%";
+var AGHOURS=[["صلاة باكر","Prime"],["صلاة الساعة الثالثة","Terce"],["صلاة الساعة السادسة","Sext"],["صلاة الساعة التاسعة","None"],["صلاة الغروب","Vespers"],["صلاة النوم","Compline"],["صلاة نصف الليل","Midnight"],["صلاة الستار","Veil"]];
+function bibBackBtn(){return '<button class="btn alt" data-a="hbx">'+t("back")+'</button>'}
+function bibGroupName(g,en){var gs=Object.keys(BOOKS);return en?(g===gs[0]?"Old Testament":g===gs[1]?"New Testament":"Deuterocanonical"):g}
+
+/* الراوتر: شاشة واحدة حسب الحالة */
 function bbible(){
-  var en=lang==="en",h="";
-  if(BR.b==null)return h; /* قائمة الأسفار والبحث في شاشة الكتاب المقدس (bbible الخارجية + bibSearchHTML) */
-  var B=bibGet(KEYS[BR.b],true);if(!B)return bibWait([KEYS[BR.b]],en);var nm=bn(ALL[BR.b]),isP=KEYS[BR.b]==="PSA";
-  if(BR.c==null){h='<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><h2 style="margin:0;line-height:38px">'+E(nm)+'</h2><button class="btn alt" data-a="bkh" style="margin-'+(en?'left':'right')+':auto">'+t("back")+'</button></div><div class="chs">';for(var c=0;c<B.a.length;c++)h+='<button data-a="ch" data-i="'+c+'">'+cl2(B,c,en)+'</button>';return h+"</div>"}
-  var A=B.a[BR.c]||[],Z=(B.e&&B.e[BR.c])||[],hasE=Z.length>0,m=hasE?BR.m:"ar",same=A.length===Z.length,show=(m==="both"||m==="ar"),showE=(m==="both"||m==="en");
-  h='<div style="display:flex;align-items:flex-start;gap:6px;margin-bottom:6px"><button class="btn alt" data-a="chh">'+(en?"Chapters":"الإصحاحات")+'</button><span style="margin-'+(en?'left':'right')+':auto;display:flex;gap:6px"><button class="btn alt" data-a="chh">'+(en?"Back":"رجوع")+'</button></span></div>'+(!hasE?(en?'<p class="muted">'+(BEN[KEYS[BR.b]]===2?"English text is not available for this book yet, so the Arabic text is shown.":"The English text loads when an internet connection is available. The Arabic text is shown meanwhile.")+'</p>':""):'<div class="seg"><button data-a="rm" data-m="ar" aria-pressed="'+(m==="ar")+'">'+(en?"Arabic":"عربي")+'</button><button data-a="rm" data-m="both" aria-pressed="'+(m==="both")+'">'+(en?"Both":"كلاهما")+'</button><button data-a="rm" data-m="en" aria-pressed="'+(m==="en")+'">English</button></div>');
-  h+='<div class="card"><p class="ref">'+E(nm)+" "+cl2(B,BR.c,en)+'</p>';
-  function vn(i,L){return '<span class="vnum">'+(en||L?i+1:ar(i+1))+'</span>'}
-  function EI(t){return E(t).replace(/\[/g,"<i>").replace(/\]/g,"</i>")}
-  var HI=(B.hi&&B.hi[BR.c])||{},hst='color:var(--accent);font-size:calc(var(--verse-size,24px) - 4px)';
+  var en=lang==="en";
+  if(BR.b!=null||BR.t||BG!=null)HS="bible";
+  if(HS==null)return bibHubHome(en);
+  if(HS==="bible"){
+    if(BR.b==null&&!BR.t&&BG!=null&&Object.keys(BOOKS)[BG])return bibGroupBooks(en);
+    if(BR.b!=null||BR.t||BG!=null)return bibBook(en); /* سفر أو تفسير مفتوح (أو عهد غير صالح: بترجّع "") */
+    return bibGroups(en)
+  }
+  var s=HSEC.filter(function(x){return x[0]===HS})[0];if(!s){HS=null;return bbible()}
+  return HS==="agp"?agpeyaScreen(en,s):soonScreen(en,s)
+}
+
+/* ---- الشاشة الرئيسية للأقسام ---- */
+function bibHubHome(en){
+  var h='<div id="dly_box"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 16px">';
+  HSEC.forEach(function(s){h+='<button class="card'+(s[0]==="bible"||s[0]==="agp"?' hs-has':'')+'" data-a="hs" data-k="'+s[0]+'" style="'+HSBTN+'">'+E(en?s[2]:s[1])+'</button>'});
+  return h+'</div>'+(window.bxPageHTML?bxPageHTML("bible"):"")+dlyVerse()+dlyQuote()+'</div>'
+}
+
+/* ---- الكتاب المقدس: العهود + البحث ---- */
+function bibGroups(en){
+  var h='<div style="display:flex;justify-content:flex-end">'+bibBackBtn().replace('data-a="hbx">','data-a="hbx" style="width:62px;height:38px;padding:0;font-size:14px;border-radius:8px">')+'</div><h2 style="text-align:center;margin:6px 0 10px">'+L("الكتاب المقدس","The Holy Bible")+'</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">';
+  Object.keys(BOOKS).forEach(function(g,i){h+='<button class="card hs-has" data-a="bgo" data-g="'+i+'" style="font:inherit;font-weight:700;font-size:18px;color:var(--ink);cursor:pointer;margin:0;padding:20px 8px;text-align:center;white-space:nowrap'+(i===2?';grid-column:1/-1;width:100%':'')+'">'+E(bibGroupName(g,en))+'</button>'});
+  return h+'</div>'+bibSearchHTML(en)
+}
+
+/* ---- أسفار عهد معيّن ---- */
+function bibGroupBooks(en){
+  var g=Object.keys(BOOKS)[BG],h='<div id="dly_box"><div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><h2 style="margin:0;line-height:38px">'+E(bibGroupName(g,en))+'</h2><button class="btn alt" data-a="bgx" style="margin-'+(en?'left':'right')+':auto">'+t("back")+'</button></div><div class="books">';
+  BOOKS[g].forEach(function(b){h+='<button class="book has" data-a="bk2" data-i="'+ALL.indexOf(b)+'">'+E(bn(b))+'</button>'});
+  return h+'</div></div>'
+}
+
+/* ---- سفر مفتوح: قائمة الإصحاحات أو الإصحاح أو شاشة التفسير ---- */
+function bibBook(en){
+  if(BR.b==null||BR.c==null){BR.t=false;TE=null}
+  if(BR.t&&bibCur())return tfView();
+  if(BR.b==null)return "";
+  var B=bibGet(KEYS[BR.b],true);if(!B)return bibWait([KEYS[BR.b]],en);
+  return BR.c==null?bibChapters(B,en):bibChapter(B,en)
+}
+function bibChapters(B,en){
+  var h='<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><h2 style="margin:0;line-height:38px">'+E(bn(ALL[BR.b]))+'</h2><button class="btn alt" data-a="bkh" style="margin-'+(en?'left':'right')+':auto">'+t("back")+'</button></div><div class="chs">';
+  for(var c=0;c<B.a.length;c++)h+='<button data-a="ch" data-i="'+c+'">'+cl2(B,c,en)+'</button>';
+  return h+"</div>"
+}
+
+/* فقرة آية واحدة (en=true: النص الإنجليزي). بتشمل: إخفاء/تعديل المطوّر، وخصائص حفظ الآية (data-v*) */
+function bibVerse(B,en,i,inner){
+  var l=en?"en":"ar",kb=KEYS[BR.b],id=kb+"_"+BR.c+"_"+i+"_"+l,hid=BFX[id]&&BFX[id].d,dv=isDev(),
+      pen=dv?' <button class="ic" data-a="bv_e" data-l="'+l+'" data-i="'+i+'" aria-label="edit">'+PEN+'</button>':'';
+  if(!dv)return hid?"":bibVerseOpen(B,en,i)+inner+'</p>';
+  if(BVE&&BVE.l===l&&BVE.i===i&&BVE.b===BR.b&&BVE.c===BR.c)return '<div class="card"><textarea class="acf" id="bv_t" dir="'+(en?"ltr":"rtl")+'" style="min-height:90px">'+E(BIB[kb][en?"e":"a"][BR.c][i])+'</textarea><div class="row"><button class="btn" data-a="bv_s">'+L("احفظ","Save")+'</button>'+(hid?'<button class="btn alt" data-a="bv_r">'+L("استرجاع","Restore")+'</button>':'<button class="btn dg o" data-a="bv_d">'+L("حذف","Delete")+'</button>')+'<button class="btn alt" data-a="bv_x">'+L("إلغاء","Cancel")+'</button></div></div>';
+  if(hid)return '<p class="verse'+(en?" en":"")+'" style="opacity:.4;text-decoration:line-through">'+inner+pen+'</p>';
+  return bibVerseOpen(B,en,i)+inner+pen+'</p>'
+}
+/* وسم فتح الفقرة: لو الآية ليها نص بنضيف مرجعها ونصها وحالة الحفظ (بيستخدمها الضغط المطوّل لحفظ الآية) */
+function bibVerseOpen(B,en,i){
+  var n=i+1,tx=(en?(B.e&&B.e[BR.c]):B.a[BR.c])[i],cls='<p class="verse'+(en?' en':'');
+  if(!tx)return cls+'">';
+  var refA=vref(ALL[BR.b],BR.c+1,n,0),refE=vref(EN66[BR.b]||ALL[BR.b],BR.c+1,n,1),key=en?refE:refA;
+  return cls+(isS(key)?' vsd':'')+'" data-vr="'+E(key)+'" data-vx="'+E(en?String(tx).replace(/[\[\]]/g,""):tx)+'" data-vd="'+E(key)+'" data-vl="'+(en?'en':'ar')+'" data-vn="'+n+'">'
+}
+
+/* ---- الإصحاح ---- */
+function bibChapter(B,en){
+  var nm=bn(ALL[BR.b]),dv=isDev(),r=tfRec(),side=en?'left':'right',
+  A=B.a[BR.c]||[],Z=(B.e&&B.e[BR.c])||[],hasE=Z.length>0,m=hasE?BR.m:"ar",same=A.length===Z.length,show=(m==="both"||m==="ar"),showE=(m==="both"||m==="en"),
+  HI=(B.hi&&B.hi[BR.c])||{},hst='color:var(--accent);font-size:calc(var(--verse-size,24px) - 4px)';
+  function vn(i,lat){return '<span class="vnum">'+(en||lat?i+1:ar(i+1))+'</span>'}
+  function EI(x){return E(x).replace(/\[/g,"<i>").replace(/\]/g,"</i>")}
   function ih(i){return HI[i]?'<p class="verse en" style="'+hst+'">'+E(HI[i])+'</p>':''}
+  function va(i){return bibVerse(B,false,i,vn(i)+E(A[i]))}
+  function ve(i){return bibVerse(B,true,i,vn(i,1)+EI(Z[i]))}
+  /* عنوان الإصحاح (من التفسير) تحت المرجع */
+  var rt=en?r.he:r.h,hh="";
+  if(TE&&TE.f==="h"&&dv)hh=teForm(rt);else if(rt||dv)hh=GOLD+(rt?E(rt):'<span class="muted" style="font-weight:400">'+L("(بدون عنوان للأصحاح)","(no chapter title)")+'</span>')+tePen("h",0)+'</p>';
+  var h='<div style="display:flex;align-items:flex-start;gap:6px;margin-bottom:6px"><button class="btn alt" data-a="chh">'+E(chLab(BR.b,BR.c,en))+'</button><span style="margin-'+side+':auto;display:flex;gap:6px"><button class="btn alt" data-a="chh">'+(en?"Back":"رجوع")+'</button></span></div>'+(!hasE?(en?'<p class="muted">'+(BEN[KEYS[BR.b]]===2?"English text is not available for this book yet, so the Arabic text is shown.":"The English text loads when an internet connection is available. The Arabic text is shown meanwhile.")+'</p>':""):'<div class="seg"><button data-a="rm" data-m="ar" aria-pressed="'+(m==="ar")+'">'+(en?"Arabic":"عربي")+'</button><button data-a="rm" data-m="both" aria-pressed="'+(m==="both")+'">'+(en?"Both":"كلاهما")+'</button><button data-a="rm" data-m="en" aria-pressed="'+(m==="en")+'">English</button></div>');
+  h+='<div class="card"><p class="ref" style="'+REFS+'">'+E(nm)+" "+cl2(B,BR.c,en)+'</p>'+hh;
   if(B.h&&B.h[BR.c]&&m!=="en")h+='<p class="verse" style="color:var(--accent);font-size:calc(var(--verse-size,24px) - 4px)">'+E(B.h[BR.c])+'</p>';
   if(B.he&&B.he[BR.c]&&m!=="ar")h+='<p class="verse en" style="'+hst+'">'+E(B.he[BR.c])+'</p>';
-  if(m==="both"&&same){for(var i=0;i<A.length;i++)h+=ih(i)+'<div class="vb"><p class="verse">'+vn(i)+E(A[i])+'</p><p class="verse en">'+vn(i,1)+EI(Z[i])+'</p></div>'}
-  else{    if(show){for(var i=0;i<A.length;i++)h+=((!hasE&&HI[i])?'<p class="verse" style="'+hst+'">'+E(HI[i])+'</p>':'')+'<p class="verse">'+vn(i)+E(A[i])+'</p>'}
+  if(m==="both"&&same){for(var i=0;i<A.length;i++)h+=ih(i)+'<div class="vb">'+va(i)+ve(i)+'</div>'}
+  else{
+    if(show){for(var i=0;i<A.length;i++)h+=((!hasE&&HI[i])?'<p class="verse" style="'+hst+'">'+E(HI[i])+'</p>':'')+va(i)}
     if(m==="both")h+='<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">';
-    if(showE){for(var j=0;j<Z.length;j++)h+=ih(j)+'<p class="verse en">'+vn(j,1)+EI(Z[j])+'</p>'}}
+    if(showE){for(var j=0;j<Z.length;j++)h+=ih(j)+ve(j)}
+  }
   if(B.fe&&B.fe[BR.c]&&m!=="ar")h+='<p class="verse en" style="font-size:calc(var(--verse-size,24px) - 6px);color:var(--accent);font-style:italic;margin-top:8px">'+E(B.fe[BR.c]).replace(/\[/g,"").replace(/\]/g,"")+'</p>';
-  h+='</div><div class="row"><button class="btn alt" data-a="cn" data-d="-1">'+(en?"Previous":"السابق")+'</button><button class="btn" data-a="cn" data-d="1">'+(en?"Next":"التالي")+'</button></div>';return h}
+  h+='</div>';
+  var tfBtn='<button class="btn alt" data-a="tf"'+(en?'':' style="margin-right:auto"')+'>'+(en?"Commentary":"التفسير")+'</button>',
+      nav='<div class="row">'+(en?tfBtn:'')+'<button class="btn alt" data-a="cn" data-d="-1">'+(en?"Previous":"السابق")+'</button><button class="btn" data-a="cn" data-d="1">'+(en?"Next":"التالي")+'</button>'+(en?'':tfBtn)+'</div>',
+      rd=rdChapterUI(KEYS[BR.b]);
+  if(!rd)return h+nav;
+  return rd.top+h+rd.btn+nav /* زر "تمت قراءة الأصحاح" قبل صف التنقل (عربي وإنجليزي) */
+}
+
+/* ---- الأجبية: قائمة الصلوات أو صلاة مفتوحة ---- */
+function agpeyaScreen(en,s){
+  if(typeof AG=="undefined")AG=null;
+  if(AG!=null&&AGHOURS[AG]){
+    var ag=AGHOURS[AG];if(en)agEnGo();
+    return '<div style="display:flex;align-items:flex-start;gap:6px;margin-bottom:6px"><button class="btn alt" data-a="agx">'+(en?"Agpeya":"الأجبية")+'</button><span style="margin-'+(en?'left':'right')+':auto;display:flex;gap:6px"><button class="btn alt" data-a="agx">'+(en?"Back":"رجوع")+'</button></span></div>'+(en&&!ENAD?'<p class="muted">The English text loads when an internet connection is available. The Arabic text is shown meanwhile.</p>':"")+agBody(AG,en,en?"en":"ar",en?ag[1]:ag[0])+rdAgpeyaBtn(AG)
+  }
+  var h='<div style="display:flex;justify-content:flex-end">'+bibBackBtn()+'</div><h2 style="text-align:center;margin:6px 0 10px">'+E(en?s[2]:s[1])+'</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">';
+  AGHOURS.forEach(function(x,i){h+='<button class="card'+(typeof AGD!=="undefined"&&AGD&&AGD[i]?' hs-has':'')+'" data-a="ago" data-i="'+i+'" style="'+HSBTN+'">'+(x?E(en?x[1]:x[0]):'')+'</button>'});
+  return h+'</div>'
+}
+
+/* ---- الأقسام اللي لسه "قريبًا" (والخولاجي ومعاه بطاقة تسجيل الحضور) ---- */
+function soonScreen(en,s){
+  return '<div style="display:flex;justify-content:flex-end">'+bibBackBtn()+'</div><h2 style="text-align:center;margin:6px 0 10px">'+E(en?s[2]:s[1])+'</h2>'+(HS==="khol"?rdKholCard():"")+'<div class="card"><p class="muted" style="margin:0;text-align:center">'+L("قريبًا","Coming soon")+'</p></div>'
+}
 document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||!b.dataset.a)return;var a=b.dataset.a,d=b.dataset,k=1;
   if(a==="bk2"){BR.b=+d.i;BR.c=null}else if(a==="bkh"){BR.b=null;BR.c=null}else if(a==="ch"){BR.c=+d.i}else if(a==="chh"){BR.c=null}
   else if(a==="rm"){BR.m=d.m}else if(a==="vs"){BQ=document.getElementById("sq2").value.trim()}else if(a==="vsx"){BQ=""}
@@ -2838,11 +2942,6 @@ var BFX={},BVE=null,BFB=null;
 function bfApply(){Object.keys(BFX).forEach(function(id){var x=BFX[id];try{BIB[x.k[0]][x.k[3]==="en"?"e":"a"][x.k[1]][x.k[2]]=x.t}catch(e){}})}
 try{BFX=JSON.parse(localStorage.getItem("bfix"))||{}}catch(e){}
 (async function(){try{if(!window.BE||!BE.use)return;var d=await BE.use("db");if(!d)return;BFB=d.collection("bfix");ONCE("bfix",BFB,function(sn){sn.docs.forEach(function(x){var q=x.data();if(q&&q.k&&q.id)BFX[q.id]=q});try{localStorage.setItem("bfix",JSON.stringify(BFX))}catch(e){}if(!document.querySelector(".acf"))render()},function(){})}catch(e){}})();
-var _bb8=bbible;bbible=function(){var h=_bb8();if(!bibCur()||BR.c==null)return h;var kb=KEYS[BR.b],ia=0,ie=0,dv=isDev();
- return h.replace(/<p class="verse( en)?">([\s\S]*?)<\/p>/g,function(m,en,inner){var l=en?"en":"ar",i=en?ie++:ia++,id=kb+"_"+BR.c+"_"+i+"_"+l,hid=BFX[id]&&BFX[id].d;
-  if(!dv)return hid?"":m;
-  if(BVE&&BVE.l===l&&BVE.i===i&&BVE.b===BR.b&&BVE.c===BR.c)return '<div class="card"><textarea class="acf" id="bv_t" dir="'+(en?"ltr":"rtl")+'" style="min-height:90px">'+E(BIB[kb][en?"e":"a"][BR.c][i])+'</textarea><div class="row"><button class="btn" data-a="bv_s">'+L("احفظ","Save")+'</button>'+(hid?'<button class="btn alt" data-a="bv_r">'+L("استرجاع","Restore")+'</button>':'<button class="btn dg o" data-a="bv_d">'+L("حذف","Delete")+'</button>')+'<button class="btn alt" data-a="bv_x">'+L("إلغاء","Cancel")+'</button></div></div>';
-  return '<p class="verse'+(en?" en":"")+'"'+(hid?' style="opacity:.4;text-decoration:line-through"':'')+'>'+inner+' <button class="ic" data-a="bv_e" data-l="'+l+'" data-i="'+i+'" aria-label="edit">'+PEN+'</button></p>'})};
 document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||!b.dataset.a||b.dataset.a.indexOf("bv_")!==0)return;e.stopImmediatePropagation();if(!isDev())return;var a=b.dataset.a;
  function put(q){BFX[q.id]=q;try{localStorage.setItem("bfix",JSON.stringify(BFX))}catch(x){}if(BFB)BFB.doc(q.id).set(q).catch(function(){});bfApply()}
  if(a==="bv_e"){BVE={b:BR.b,c:BR.c,l:b.dataset.l,i:+b.dataset.i}}
@@ -3081,22 +3180,6 @@ function tfView(){
  if(!parts.length&&!(TE&&TE.f==="p"))h+='<p class="muted">'+(en?"No commentary for this chapter yet.":"لا يوجد تفسير لهذا الأصحاح بعد.")+'</p>';
  if(dv&&!(TE&&TE.f==="p"&&TE.i===-1))h+='<div class="row"><button class="btn alt" data-a="te_e" data-f="p" data-i="-1">'+L("+ إضافة فقرة","+ Add paragraph")+'</button></div>';
  return h+'</div><div class="row"><button class="btn alt" data-a="tn" data-d="-1">'+(en?"Previous":"السابق")+'</button><button class="btn" data-a="tn" data-d="1">'+(en?"Next":"التالي")+'</button></div>'}
-var _bb9=bbible;
-bbible=function(){
- if(BR.b==null||BR.c==null){BR.t=false;TE=null}
- if(BR.t&&bibCur())return tfView();
- var h=_bb9();
- if(!bibCur()||BR.c==null)return h;
- var en=lang==="en",r=tfRec(),dv=isDev();
- h=h.replace('data-a="chh">'+(en?"Chapters":"الإصحاحات")+'<','data-a="chh">'+E(chLab(BR.b,BR.c,en))+'<');
- var hh="";
- if(TE&&TE.f==="h"&&dv)hh=teForm(en?r.he:r.h);else if((en?r.he:r.h)||dv)hh=GOLD+((en?r.he:r.h)?E(en?r.he:r.h):'<span class="muted" style="font-weight:400">'+L("(بدون عنوان للأصحاح)","(no chapter title)")+'</span>')+tePen("h",0)+'</p>';
- var k=h.indexOf('<p class="ref">'),e2=k>-1?h.indexOf('</p>',k):-1;
- if(hh&&e2>-1){e2+=4;h=h.slice(0,e2)+hh+h.slice(e2)}
- h=h.replace('<p class="ref">','<p class="ref" style="'+REFS+'">');
- var btn='<button class="btn alt" data-a="tf"'+(en?'':' style="margin-right:auto"')+'>'+(en?"Commentary":"التفسير")+'</button>',rw='<div class="row">',p=h.lastIndexOf(rw);
- if(p>-1){if(en){p+=rw.length;h=h.slice(0,p)+btn+h.slice(p)}else{var j=h.lastIndexOf('</div>');h=h.slice(0,j)+btn+h.slice(j)}}
- return h};
 document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||!b.dataset.a)return;var a=b.dataset.a,d=b.dataset,k=1;
  if(a==="tf"){BR.t=true}else if(a==="tx"){BR.t=false;TE=null}
  else if(a==="tn"){TE=null;var n=nch(KEYS[BR.b]),nc=BR.c+ +d.d,nb=BR.b;if(nc<0){nb=(BR.b+KEYS.length-1)%KEYS.length;nc=nch(KEYS[nb])-1}else if(nc>=n){nb=(BR.b+1)%KEYS.length;nc=0}BR.b=nb;BR.c=nc}
@@ -3111,15 +3194,6 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
  else k=0;
  if(!k)return;e.stopImmediatePropagation();render();app.scrollTop=0},true);
 /* حفظ / نسخ الآية بالضغط المستمر: حسب لغة الخانة */
-var _bbS=bbible;bbible=function(){var h=_bbS();if(!bibCur()||BR.c==null||BR.t)return h;
- var kb=KEYS[BR.b];
- return h.replace(/<p class="verse( en)?">(<span class="vnum">([^<]*)<\/span>)([\s\S]*?)<\/p>/g,function(m,en,sp,num,rest){
-  var n=parseInt(String(num).replace(/[\u0660-\u0669]/g,function(c){return c.charCodeAt(0)-1632}),10);if(!(n>0))return m;
-  var src=BIB[kb]&&BIB[kb][en?"e":"a"]&&BIB[kb][en?"e":"a"][BR.c],tx=src&&src[n-1];if(!tx)return m;
-  var bnA=ALL[BR.b],bnE=EN66[BR.b]||ALL[BR.b],
-      refA=vref(bnA,BR.c+1,n,0),refE=vref(bnE,BR.c+1,n,1),
-      key=en?refE:refA,dr=en?refE:refA;
-  return '<p class="verse'+(en?' en':'')+(isS(key)?' vsd':'')+'" data-vr="'+E(key)+'" data-vx="'+E(en?String(tx).replace(/[\[\]]/g,""):tx)+'" data-vd="'+E(dr)+'" data-vl="'+(en?'en':'ar')+'" data-vn="'+n+'">'+sp+rest+'</p>'})};
 (function(){var T=null,M=[],t0=0,sx=0,sy=0,HL=null;
  
  var IC_S='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
@@ -4189,35 +4263,8 @@ function dlyPanel(kind){if(DMG!==kind)return '';var v=kind==="dv",l=v?dvList():f
 function dlyCard(kind,title,id,ref,tx,end){var dv=isDev(),sd=isS(ref),en2=kind==="dv"?"("+(end||ref)+")":(end||ref);return '<h2 style="text-align:center;margin:18px 0 10px">'+title+'</h2><div class="card" style="padding:12px 14px">'+(dv?'<p class="pom" style="margin:0 0 4px;display:flex;justify-content:flex-end"><button class="ic" data-a="dg_m" data-k="'+kind+'" aria-label="edit">\u2699\uFE0F</button></p>':'')+'<p dir="auto" style="margin:0;font-size:16px;line-height:1.9;font-weight:600">'+E(tx)+' <span style="color:var(--accent);font-weight:700;font-size:14px;white-space:nowrap">'+E(en2)+'</span></p><div class="row" style="margin:8px 0 0;gap:6px;display:flex;justify-content:flex-end">'+dlyHeart(id)+'<button class="btn alt'+(sd?' svr':'')+'" data-a="save" data-r="'+E(ref)+'" data-x="'+E(tx)+'" style="padding:4px 10px;font-size:14px;min-height:0">'+L("حفظ","Save")+'</button></div>'+dlyPanel(kind)+'</div>'}
 function dlyVerse(){var en=lang==="en",l=dvList(),r=dvRes(l[dlyPick("dv",l)],en);if(r.w)return '<h2 style="text-align:center;margin:18px 0 10px">'+L("آية اليوم","Verse of the Day")+'</h2><div class="card" style="padding:12px 14px"><p class="muted" style="margin:0">…</p></div>';return dlyCard("dv",L("آية اليوم","Verse of the Day"),"dv"+dlyDay(),r.r,r.t,r.r)}
 function dlyQuote(){var en=lang==="en",l=fqList(),r=fqRes(l[dlyPick("fq",l)],en);return dlyCard("fq",L("أقوال الآباء","Sayings of the Fathers"),"fq"+dlyDay(),r.r+" \u2014 "+r.t.slice(0,18),r.t,"\u2014 "+r.r)}
-var _bbDH=bbible;bbible=function(){if(BR.b!=null||BR.t)return _bbDH();var en=lang==="en",gs=Object.keys(BOOKS),nm=function(g){return en?(g===gs[0]?"Old Testament":g===gs[1]?"New Testament":"Deuterocanonical"):g},h='<div id="dly_box">';
- if(BG!=null&&gs[BG]){var g=gs[BG];h+='<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><h2 style="margin:0;line-height:38px">'+E(nm(g))+'</h2><button class="btn alt" data-a="bgx" style="margin-'+(en?'left':'right')+':auto">'+t("back")+'</button></div><div class="books">';BOOKS[g].forEach(function(b){h+='<button class="book has" data-a="bk2" data-i="'+ALL.indexOf(b)+'">'+E(bn(b))+'</button>'});return h+'</div></div>'}
- return _bbDH()};  /* شاشة الأقسام الرئيسية (الأقسام + البحث) بتتبني في _bbHub تحت */
 /* ===== تبويب الكتاب المقدس: مستطيلات الأقسام (الكتاب المقدس / السنكسار / الأجبية / الخولاجي / الإبصلمودية / البصخة) ===== */
 var HS=null,HSEC=[["bible","الكتاب المقدس","Holy Bible"],["syn","السنكسار","Synaxarium"],["agp","الأجبية","Agpeya"],["khol","الخولاجي","Khulagi"],["psl","الإبصلمودية","Psalmody"],["pas","البصخة","Pascha"]];
-var _bbHub=bbible;bbible=function(){var en=lang==="en";
- if(BR.b!=null||BR.t||BG!=null)HS="bible";
- var bst="font:inherit;font-weight:700;font-size:18px;color:var(--ink);cursor:pointer;margin:0;padding:0 8px;min-height:84px;display:flex;align-items:center;justify-content:center;text-align:center;width:100%",
- bk='<button class="btn alt" data-a="hbx">'+t("back")+'</button>';
- if(HS==null){var h0='<div id="dly_box"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 16px">';
-  HSEC.forEach(function(s){h0+='<button class="card'+(s[0]==="bible"||s[0]==="agp"?' hs-has':'')+'" data-a="hs" data-k="'+s[0]+'" style="'+bst+'">'+E(en?s[2]:s[1])+'</button>'});
-  return h0+'</div>'+(window.bxPageHTML?bxPageHTML("bible"):"")+dlyVerse()+dlyQuote()+'</div>'}
- if(HS==="bible"){
-  if(BR.b!=null||BR.t||BG!=null)return _bbHub();
-  var gs=Object.keys(BOOKS),nm=function(g){return en?(g===gs[0]?"Old Testament":g===gs[1]?"New Testament":"Deuterocanonical"):g},
-  h='<div style="display:flex;justify-content:flex-end">'+bk.replace('data-a="hbx">','data-a="hbx" style="width:62px;height:38px;padding:0;font-size:14px;border-radius:8px">')+'</div><h2 style="text-align:center;margin:6px 0 10px">'+L("الكتاب المقدس","The Holy Bible")+'</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">';
-  gs.forEach(function(g,i){h+='<button class="card hs-has" data-a="bgo" data-g="'+i+'" style="font:inherit;font-weight:700;font-size:18px;color:var(--ink);cursor:pointer;margin:0;padding:20px 8px;text-align:center;white-space:nowrap'+(i===2?';grid-column:1/-1;width:100%':'')+'">'+E(nm(g))+'</button>'});
-  return h+'</div>'+bibSearchHTML(en)}
- var s=HSEC.filter(function(x){return x[0]===HS})[0];if(!s){HS=null;return bbible()}
- if(HS==="agp"){
-  var AGL=[["صلاة باكر","Prime"],["صلاة الساعة الثالثة","Terce"],["صلاة الساعة السادسة","Sext"],["صلاة الساعة التاسعة","None"],["صلاة الغروب","Vespers"],["صلاة النوم","Compline"],["صلاة نصف الليل","Midnight"],["صلاة الستار","Veil"]];
-  if(typeof AG=="undefined")AG=null;
-  if(AG!=null&&AGL[AG]){var ag=AGL[AG];if(en)agEnGo();
-   var am=AGM||(en?"en":"both");
-   return '<div style="display:flex;align-items:flex-start;gap:6px;margin-bottom:6px"><button class="btn alt" data-a="agx">'+(en?"Agpeya":"الأجبية")+'</button><span style="margin-'+(en?'left':'right')+':auto;display:flex;gap:6px"><button class="btn alt" data-a="agx">'+(en?"Back":"رجوع")+'</button></span></div>'+(en&&!ENAD?'<p class="muted">The English text loads when an internet connection is available. The Arabic text is shown meanwhile.</p>':"")+agBody(AG,en,en?"en":"ar",en?ag[1]:ag[0])}
-  var ah='<div style="display:flex;justify-content:flex-end">'+bk+'</div><h2 style="text-align:center;margin:6px 0 10px">'+E(en?s[2]:s[1])+'</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">';
-  AGL.forEach(function(x,i){ah+='<button class="card'+(typeof AGD!=="undefined"&&AGD&&AGD[i]?' hs-has':'')+'" data-a="ago" data-i="'+i+'" style="'+bst+'">'+(x?E(en?x[1]:x[0]):'')+'</button>'});
-  return ah+'</div>'}
- return '<div style="display:flex;justify-content:flex-end">'+bk+'</div><h2 style="text-align:center;margin:6px 0 10px">'+E(en?s[2]:s[1])+'</h2><div class="card"><p class="muted" style="margin:0;text-align:center">'+L("قريبًا","Coming soon")+'</p></div>'};
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b||!b.dataset)return;var a=b.dataset.a;
  if(a==="hs"){e.stopImmediatePropagation();HS=b.dataset.k;BG=null;render();try{app.scrollTop=0;window.scrollTo(0,0)}catch(x){}return}
  if(a==="hbx"){e.stopImmediatePropagation();HS=null;BG=null;BR.b=null;BR.c=null;BR.t=false;render();try{app.scrollTop=0;window.scrollTo(0,0)}catch(x){}return}
@@ -4552,10 +4599,6 @@ function barHTML(k,dn,cur){var n=nch(k),d=dn.length,h='<div class="card" style="
  if(n<=40){h+='<div style="display:flex;gap:3px;margin-top:8px">';for(var i=0;i<n;i++){var on=dn.indexOf(i)>-1;h+='<div style="flex:1;height:7px;border-radius:3px;background:'+(on?'var(--accent)':'var(--line)')+(i===cur&&!on?';outline:2px solid var(--accent);outline-offset:1px':'')+'"></div>'}h+='</div>'}
  else{h+='<div style="margin-top:8px;height:8px;border-radius:4px;background:var(--line);overflow:hidden"><div style="width:'+Math.round(d/n*100)+'%;height:100%;background:var(--accent)"></div></div>'}
  return h+'<p class="muted" style="margin:6px 0 0;font-size:12px">'+L("تمت قراءة ","Read ")+num(d)+L(" من "," of ")+num(n)+'</p></div>'}
-var _bbRD=bbible;bbible=function(){var h=_bbRD();if(!bibCur()||BR.c==null||BR.t)return h;chk();var k=KEYS[BR.b],n=nch(k);if(!n)return h;
- var dn=RD.dn[k]||[],fin=has(RD.ach,k),isd=dn.indexOf(BR.c)>-1,top=fin?'<div class="card" style="margin-bottom:8px;display:flex;align-items:center;gap:10px"><span style="font-size:24px">🏅</span><b style="color:var(--accent)">'+E(L("إتمام قراءة ","Finished reading ")+fullName(k)+L(" بالكامل"," in full"))+'</b></div>':'';
- var btn='<div style="display:flex;justify-content:center;margin:12px 0"><button class="btn'+(isd?' alt':'')+'" data-a="rd_ok"'+(ACC()?'':' style="opacity:.55"')+'>'+(isd?'✓ ':'')+L("تمت قراءة الأصحاح","Chapter read")+'</button></div>',m='<div class="row"><button class="btn alt" data-a="cn" data-d="-1">',i=h.lastIndexOf(m);
- return top+(i<0?h+btn:h.slice(0,i)+btn+h.slice(i))};
 function mark(){chk();if(!bibCur()||BR.c==null)return;var k=KEYS[BR.b],n=nch(k);if(!n)return;var a=RD.dn[k]||(RD.dn[k]=[]);if(a.indexOf(BR.c)<0)a.push(BR.c);RD.cur={k:k,ts:Date.now()};
  if(a.length>=n&&!has(RD.ach,k)){RD.ach.push({k:k,ts:Date.now()});RD.cur=null;
   if(ACC()){var p={id:"a"+Date.now()+String(UID2).slice(0,4),u:UID2,n:PN(),k:"ach",b:k,ts:srvNow(),r:L("إتمام قراءة ","Finished reading ")+fullName(k)+L(" بالكامل"," in full"),h:[]};VP.unshift(p);lsv();if(FB)FB.doc(p.id).set(p).catch(function(){})}}
@@ -4694,7 +4737,7 @@ var _bpFV=bprof;bprof=function(){if(ACHV&&ACHV===UID2&&!PV&&!EI)return achPage(U
  var p=prow(ACC()),i=h.indexOf(p);if(i<0)return h;var j=i+p.length;if(h.substr(j,12)!=="</div></div>")return h;j+=12;return h.slice(0,j)+favBlock()+h.slice(j)};
 
 /* ===== شارات: قارئ / مصلي / مواظب (مطفية لحد ما يوصل للحد المطلوب) ===== */
-var BT={r:50,p:30,m:10},BDH="",AGI=null,HSK=null;
+var BT={r:50,p:30,m:10},BDH="";
 function bdDay(){return Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5)}
 function bdCnt(){chk();var n=0;Object.keys(RD.dn).forEach(function(k){n+=(RD.dn[k]||[]).length});return{r:n,p:(RD.py||[]).length,m:(RD.ml||[]).length}}
 function bdSave(){rsv();try{if(ACC())pubInfo()}catch(e){}}
@@ -4704,17 +4747,20 @@ function bdHTML(){var c=bdCnt(),B=[["r","\uD83D\uDCD6",L("قارئ","Reader"),L(
   if(BDH===x[0])hint=on?'\u2713 '+x[2]+' \u2014 '+num(c[x[0]])+x[3]:x[2]+': '+num(c[x[0]])+' / '+num(BT[x[0]])+x[3]+x[4]});
  return h+'</div>'+(hint?'<div class="muted" style="font-size:11px;text-align:center;max-width:190px">'+E(hint)+'</div>':'')+'</div>'}
 var _prB=prow;prow=function(a){return _prB(a)+bdHTML()};
-/* تتبّع مكان المستخدم في الأجبية والخولاجي (من غير الاعتماد على متغيرات سكريبت تاني) */
+/* أزرار الشارات والصلاة وحضور القداس: بتتعالج قبل باقي المعالجات (capture) */
 window.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b||!b.dataset)return;var a=b.dataset.a;
- if(a==="hs"){HSK=b.dataset.k;AGI=null}else if(a==="hbx"){HSK=null;AGI=null}else if(a==="ago"){AGI=+b.dataset.i}else if(a==="agx"){AGI=null}
- else if(a==="bd_i"){e.stopImmediatePropagation();e.preventDefault();BDH=BDH===b.dataset.k?"":b.dataset.k;render();return}
+ if(a==="bd_i"){e.stopImmediatePropagation();e.preventDefault();BDH=BDH===b.dataset.k?"":b.dataset.k;render();return}
  else if(a==="ag_ok"){e.stopImmediatePropagation();e.preventDefault();if(!ACC()){window.toastC(L("سجّل دخول عشان تسجّل صلاتك","Sign in to record your prayer"));return}chk();var k=bdDay()*10+(+b.dataset.i),ix=(RD.py||(RD.py=[])).indexOf(k);if(ix>-1)RD.py.splice(ix,1);else RD.py.push(k);bdSave();render();return}
  else if(a==="ms_ok"){e.stopImmediatePropagation();e.preventDefault();if(!ACC()){window.toastC(L("سجّل دخولك لتسجيل حضورك للقداس","Sign in to log your liturgy attendance"));return}chk();var d=bdDay(),jx=(RD.ml||(RD.ml=[])).indexOf(d);if(jx>-1)RD.ml.splice(jx,1);else RD.ml.push(d);bdSave();render();return}},true);
-var _bbBD=bbible;bbible=function(){var h=_bbBD();
- if(HSK==="agp"&&AGI!=null&&h.indexOf('data-a="agx"')>-1){chk();var done=(RD.py||[]).indexOf(bdDay()*10+AGI)>-1;h+='<div style="display:flex;justify-content:center;margin:12px 0"><button class="btn'+(done?' alt':'')+'" data-a="ag_ok" data-i="'+AGI+'"'+(ACC()?'':' style="opacity:.55"')+'>'+(done?'\u2713 ':'')+L("صليت","I prayed")+(done?'':'<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:-1px;margin-inline-start:6px"><path d="M10 2h4v6h6v4h-6v10h-4V12H4V8h6z"/></svg>')+'</button></div>'}
- else if(HSK==="khol"&&h.indexOf(">"+(lang==="en"?"Khulagi":"الخولاجي")+"</h2>")>-1){var c=bdCnt(),dn=(RD.ml||[]).indexOf(bdDay())>-1;h=h.replace("</h2>","</h2>"+'<div class="card" style="text-align:center"><div style="font-size:28px">\u26EA</div><p class="muted" style="margin:6px 0 10px">'+L("سجّل حضورك للقداس","Log your liturgy attendance")+'</p><button class="btn'+(dn?'':' alt')+'" data-a="ms_ok"'+(ACC()?'':' style="opacity:.55"')+'>'+(dn?'\u2713 ':'')+L("حضرت القداس اليوم","I attended liturgy today")+'</button><p class="muted" style="margin:10px 0 0;font-size:13px">'+num(c.m)+' / '+num(BT.m)+L(" قداس"," liturgies")+'</p></div>')}
- return h};
-var _bdL=bdDay();function bdWatch(){var d=bdDay();if(d===_bdL)return;_bdL=d;if((HSK==="agp"&&AGI!=null)||HSK==="khol")render()}
+/* واجهة الشاشات (bbible): بتبني أزرار تتبّع القراءة والصلاة والقداس وبترجعها جاهزة، بدل تغليف bbible */
+window.rdChapterUI=function(k){chk();var n=nch(k);if(!n)return null;
+ var dn=RD.dn[k]||[],fin=has(RD.ach,k),isd=dn.indexOf(BR.c)>-1,top=fin?'<div class="card" style="margin-bottom:8px;display:flex;align-items:center;gap:10px"><span style="font-size:24px">🏅</span><b style="color:var(--accent)">'+E(L("إتمام قراءة ","Finished reading ")+fullName(k)+L(" بالكامل"," in full"))+'</b></div>':'';
+ var btn='<div style="display:flex;justify-content:center;margin:12px 0"><button class="btn'+(isd?' alt':'')+'" data-a="rd_ok"'+(ACC()?'':' style="opacity:.55"')+'>'+(isd?'✓ ':'')+L("تمت قراءة الأصحاح","Chapter read")+'</button></div>';
+ return{top:top,btn:btn}};
+window.rdAgpeyaBtn=function(i){chk();var done=(RD.py||[]).indexOf(bdDay()*10+i)>-1;return '<div style="display:flex;justify-content:center;margin:12px 0"><button class="btn'+(done?' alt':'')+'" data-a="ag_ok" data-i="'+i+'"'+(ACC()?'':' style="opacity:.55"')+'>'+(done?'\u2713 ':'')+L("صليت","I prayed")+(done?'':'<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:-1px;margin-inline-start:6px"><path d="M10 2h4v6h6v4h-6v10h-4V12H4V8h6z"/></svg>')+'</button></div>'};
+window.rdKholCard=function(){var c=bdCnt(),dn=(RD.ml||[]).indexOf(bdDay())>-1;return '<div class="card" style="text-align:center"><div style="font-size:28px">\u26EA</div><p class="muted" style="margin:6px 0 10px">'+L("سجّل حضورك للقداس","Log your liturgy attendance")+'</p><button class="btn'+(dn?'':' alt')+'" data-a="ms_ok"'+(ACC()?'':' style="opacity:.55"')+'>'+(dn?'\u2713 ':'')+L("حضرت القداس اليوم","I attended liturgy today")+'</button><p class="muted" style="margin:10px 0 0;font-size:13px">'+num(c.m)+' / '+num(BT.m)+L(" قداس"," liturgies")+'</p></div>'};
+
+var _bdL=bdDay();function bdWatch(){var d=bdDay();if(d===_bdL)return;_bdL=d;if((HS==="agp"&&AG!=null)||HS==="khol")render()}
 setInterval(bdWatch,30000);document.addEventListener("visibilitychange",function(){if(!document.hidden)bdWatch()});window.addEventListener("focus",bdWatch);
 
 /* ===== زرار Back / رجوع: نفس حجم زرار اللغة وتحته بالظبط، في كل التطبيق (عربي: تحت English، إنجليزي: تحت عربي) ===== */
