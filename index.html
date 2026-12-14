@@ -2813,17 +2813,22 @@ function svCard(ref,x,owner,mine){
   return '<div class="card svc"'+(p?' data-own="'+E(p.id)+'"':'')+'><div class="svtop" dir="'+(rtl?"rtl":"ltr")+'">'+(hr?'<p class="ref" dir="auto">'+E(String(ref).split(" \u2014 ")[0])+'</p>':'<span></span>')+pin+'</div><p class="verse" dir="auto">'+E(x)+'</p><div class="row" dir="ltr" style="display:flex;gap:6px;align-items:center;justify-content:'+(rtl?'flex-start':'flex-end')+'">'+save+like+'</div></div>'
 }
 var HMX=30;document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b||!b.dataset||b.dataset.a!=="hm_m")return;e.stopImmediatePropagation();HMX+=30;render()},true);
-var postsHTML=function(){
- var ann=annHTML();
- var ow=PUB.map(function(p){return{p:p,pub:1,ts:p.ts}}).concat(OWN?PRV.map(function(p){return{p:p,pub:0,ts:p.ts}}):[]).filter(function(x){return x.p.k!=="v"}).sort(function(a,b){return a.ts-b.ts}),all=VP.filter(function(p){return Date.now()-(p.ts||0)<864e5}).map(function(p){return{v:p,ts:p.ts}}).sort(function(a,b){return b.ts-a.ts}),h="";
- var _cut=Date.now()-1728e5,_fr=all.filter(function(x){return x.ts>=_cut});if(_fr.length<30)_fr=all.slice(0,30);var _tot=Math.min(_fr.length,150),_sh=Math.min(HMX,_tot);all=_fr.slice(0,_sh);
+/* ===== الصفحة الرئيسية =====
+   homeHead: الإعلان + المثبّت + نموذج النشر + عنوان "منشورات المستخدمين". homeBody: منشورات آخر يومين (عرض المزيد).
+   postsHTML: لو ميزة المجموعات اتحمّلت (grHome) هي اللي بتحدد الشاشة (المستطيلين / آية اليوم / المجموعات)، وإلا القائمة العادية. */
+function homeHead(){
+ var ow=PUB.map(function(p){return{p:p,pub:1,ts:p.ts}}).concat(OWN?PRV.map(function(p){return{p:p,pub:0,ts:p.ts}}):[]).filter(function(x){return x.p.k!=="v"}).sort(function(a,b){return a.ts-b.ts}),h=annHTML();
  if(ow.length)h+='<p class="pom" style="margin:0 0 4px">📌 '+L("مثبّت","Pinned")+'</p>';
  ow.forEach(function(x){if(OWN&&PF&&PF.id===x.p.id)h+=pform();else h+=pcard(x.p,x.pub)});
  if(OWN){if(PF&&!PF.id){h+=pform()}}
- h+='<h2 class="utt">'+L("منشورات المستخدمين","User posts")+'</h2>';
+ return h+'<h2 class="utt">'+L("منشورات المستخدمين","User posts")+'</h2>'}
+function homeBody(){
+ var all=VP.filter(function(p){return Date.now()-(p.ts||0)<864e5}).map(function(p){return{v:p,ts:p.ts}}).sort(function(a,b){return b.ts-a.ts}),h="";
+ var _cut=Date.now()-1728e5,_fr=all.filter(function(x){return x.ts>=_cut});if(_fr.length<30)_fr=all.slice(0,30);var _tot=Math.min(_fr.length,150),_sh=Math.min(HMX,_tot);all=_fr.slice(0,_sh);
  if(!all.length)h+='<div class="card"><p class="muted" style="margin:0">'+L("اقرأ معانا في الكتاب المقدس <svg viewBox='0 0 12 16' width='.8em' height='1.1em' aria-hidden='true' style='vertical-align:-.17em;margin-inline-start:.3em;fill:currentColor'><path d='M4.8 0h2.4v4.6H12v2.6H7.2V16H4.8V7.2H0V4.6h4.8z'/></svg>","Read with us in the Holy Bible <svg viewBox='0 0 12 16' width='.8em' height='1.1em' aria-hidden='true' style='vertical-align:-.17em;margin-inline-start:.3em;fill:currentColor'><path d='M4.8 0h2.4v4.6H12v2.6H7.2V16H4.8V7.2H0V4.6h4.8z'/></svg>")+'</p></div>';
  all.forEach(function(x){h+=vcard(x.v)});if(_sh<_tot)h+='<div class="row" style="margin:0 0 10px"><button class="btn alt" data-a="hm_m">'+L("عرض المزيد","Show more")+' ('+(_tot-_sh)+')</button></div>';
- return ann+h};
+ return h}
+function postsHTML(){return window.grHome?window.grHome():homeHead()+homeBody()}
 function bhome(){return postsHTML()}
 function bvid(){
  var l=PUB.concat(OWN?PRV:[]).filter(function(p){return p.k==="v"}).sort(function(a,b){return b.ts-a.ts}),h="";
@@ -2907,14 +2912,17 @@ function acp(){var a=ACC(),h='';
  return '<div class="acp">'+h+pwCard()+delCard()+(isDev()?devPanel():'')+'</div>'}
 
 var BSZ='height:35px;padding:0 14px;min-width:99px;font-size:14px;line-height:1;display:inline-flex;align-items:center;justify-content:center;gap:6px';
-function prow(a){var so=a?'<button class="btn alt" data-a="ac_out" dir="auto" style="'+BSZ+'">'+L("تسجيل الخروج","Sign out")+'</button>':'<button class="btn alt" data-a="vp_ei" dir="auto" style="'+BSZ+'">'+L("تسجيل الدخول","Sign in")+'</button>',sb='<button class="btn'+(SS?'':' alt')+'" data-a="vp_sv" dir="'+(lang==="en"?"ltr":"rtl")+'" style="'+BSZ+'">'+CRS.replace('width="20" height="20"','width="16" height="16"')+' '+L("المحفوظات","Saved")+' ('+sv.length+')</button>';return so}
+function prow(a){var so=a?'<button class="btn alt" data-a="ac_out" dir="auto" style="'+BSZ+'">'+L("تسجيل الخروج","Sign out")+'</button>':'<button class="btn alt" data-a="vp_ei" dir="auto" style="'+BSZ+'">'+L("تسجيل الدخول","Sign in")+'</button>';return so+bdHTML()}
+var ACHV=null; /* uid صاحب صفحة الإنجازات المفتوحة (أو null): حالة واجهة زي SS وPV وEI */
 var bprof=function(){
+ /* صفحة إنجازاتي */
+ if(ACHV&&ACHV===UID2&&!PV&&!EI)return achPage(UID2,true);
  /* شاشة المحفوظات */
  if(SS)return '<div class="row" style="margin:0 0 10px"><button class="btn alt" data-a="vp_sv">'+t("back")+'</button></div>'+svh();
  /* شاشة إعدادات الحساب */
  if(EI)return '<div class="card"><button class="btn alt" data-a="ac_cl" style="width:100%">'+L("→ رجوع للصفحة الشخصية","← Back to profile")+'</button></div>'+acp()+(isDev()?devStats():"");
  var a=ACC();DELA=false;EME=false;PWO=false;
- return '<div class="card"><div style="display:flex;align-items:center;gap:10px"><div class="avw" style="display:flex;flex-direction:column;align-items:center;gap:3px"><button class="ic av'+(navigator.onLine!==false?' on':'')+'" '+(a?'data-a="vp_ei" ':'')+'aria-label="account">'+ICO+'</button><span class="avl'+(navigator.onLine!==false?' on':'')+'">'+(navigator.onLine!==false?L("أونلاين","Online"):L("أوفلاين","Offline"))+'</span></div><div style="flex:1;min-width:0"><h2 style="margin:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap">'+'<span class="nmf">'+E(a?a.n:L("زائر","Guest"))+'</span>'+dmInbox()+'</h2>'+(a?unLine(a.uid):'')+'</div></div><p class="muted" style="margin:6px 0 0;font-size:13px">'+(a?L("دوس على الأيقونة لإعدادات صفحتك والخصوصية","Tap the icon for page settings and privacy"):L("دوس على زر تسجيل الدخول لدخول حسابك أو إنشاء حساب جديد","Tap Sign in to log in or create an account"))+'</p><div class="row" dir="ltr" style="justify-content:space-between;align-items:center">'+prow(a)+'</div></div>'
+ return '<div class="card"><div style="display:flex;align-items:center;gap:10px"><div class="avw" style="display:flex;flex-direction:column;align-items:center;gap:3px"><button class="ic av'+(navigator.onLine!==false?' on':'')+'" '+(a?'data-a="vp_ei" ':'')+'aria-label="account">'+ICO+'</button><span class="avl'+(navigator.onLine!==false?' on':'')+'">'+(navigator.onLine!==false?L("أونلاين","Online"):L("أوفلاين","Offline"))+'</span></div><div style="flex:1;min-width:0"><h2 style="margin:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap">'+'<span class="nmf">'+E(a?a.n:L("زائر","Guest"))+'</span>'+dmInbox()+'</h2>'+(a?unLine(a.uid):'')+'</div></div><p class="muted" style="margin:6px 0 0;font-size:13px">'+(a?L("دوس على الأيقونة لإعدادات صفحتك والخصوصية","Tap the icon for page settings and privacy"):L("دوس على زر تسجيل الدخول لدخول حسابك أو إنشاء حساب جديد","Tap Sign in to log in or create an account"))+'</p><div class="row" dir="ltr" style="justify-content:space-between;align-items:center">'+prow(a)+'</div></div>'+favBlock()
  +(window.rdBlock?window.rdBlock(UID2,true):'')};
 
 document.addEventListener("click",async function(e){var b=e.target.closest("button");if(!b||!b.dataset.a||b.dataset.a.indexOf("ac_")!==0)return;e.stopImmediatePropagation();var a=b.dataset.a,ac;
@@ -3104,13 +3112,26 @@ function devStats(){if(!isDev())return '';
 function annHTML(pg){var d=isDev(),s=pg?"_"+pg:"",dp=pg?' data-pg="'+pg+'"':'',a=lang==="en"&&CFG["anne"+s]?CFG["anne"+s]:CFG["ann"+s];if(!a)return d?'<div class="row" style="margin:0 0 10px"><button class="btn alt" data-a="cf_n"'+dp+'>+ '+L("إعلان","Announcement")+'</button></div>':'';return '<div class="card note" style="white-space:pre-wrap">\u{1F4E2} '+E(a)+(d?' <button class="ic" data-a="cf_n"'+dp+' aria-label="edit">'+PEN+'</button>':'')+'</div>'}
 function nform(){var s=CFE&&CFE.pg?"_"+CFE.pg:"";return '<b>'+L("الإعلان","Announcement")+'</b><label>'+L("النص (عربي)","Text (Arabic)")+'</label><textarea class="acf" id="cf_an" style="min-height:90px">'+E(CFG["ann"+s]||"")+'</textarea><label>Text (English)</label><textarea class="acf" id="cf_ane" dir="ltr" style="min-height:90px">'+E(CFG["anne"+s]||"")+'</textarea>'}
 function pvBtn(){var en=lang==="en",n=ACC()?((IU[PV]||{}).sv||[]).length:null;return '<div class="row" dir="ltr" style="display:flex;margin-top:12px;justify-content:'+(en?'flex-end':'flex-start')+'"><button class="btn alt" data-a="pv_sv" dir="'+(en?"ltr":"rtl")+'" style="'+BSZ+'">'+CRS.replace('width="20" height="20"','width="16" height="16"')+' '+L("المحفوظات","Saved")+(n===null?'':' ('+n+')')+'</button></div>'}
-function pvHTML(){if(PVS)return '<button class="btn alt" data-a="pv_x">'+L("رجوع","Back")+'</button>'+svHTML(PV);var u=UD[PV]||{},ps=VP.filter(function(q){return q.u===PV&&q.k!=="ach"}).sort(function(a,b){return b.ts-a.ts}),nm=nmOf(PV);
+/* ===== صفحة مستخدم آخر (PV) =====
+   بتتحدد: إنجازاته (ACHV) ← مفضلته الكاملة (PVS) ← صفحته: الاسم والمعلومات + شارات + المفضلة + القراءة (+ للمطوّر: بياناته وكارت إحصاءاته).
+   (قبل كده كانت 4 طبقات: كل واحدة بتحقن أو تمسح أجزاء من HTML اللي قبلها بالـ replace.) */
+function pvSaved(){
+ var p=uPosts(PV),rest=uSaved(PV).filter(function(z){return !p.some(function(q){return q.x===z.x})}),l=p.map(vcard).join("")+rest.map(function(z){return svCard(z.ref,z.x,PV,false)}).join("");
+ return '<button class="btn alt" data-a="pv_x">'+L("رجوع","Back")+'</button><h2>'+L("الآيات المفضلة","Favorite verses")+'</h2>'+(l||'<div class="card"><p class="muted" style="margin:0">'+L("لا توجد آيات محفوظة بعد.","No saved verses yet.")+'</p></div>')}
+function pvHTML(){
+ if(ACHV&&ACHV===PV&&!PVS)return achPage(PV,PV===UID2);
+ if(PVS)return pvSaved();
+ var u=UD[PV]||{},nm=nmOf(PV);
  var _av='<span class="avw" data-u="'+E(PV)+'" style="display:inline-flex;flex-direction:column;align-items:center;gap:3px"><span class="ic av'+((onl(u.ls)&&!u.del)?' on':'')+'" style="pointer-events:none">'+ICO+'</span><span class="avl'+((onl(u.ls)&&!u.del)?' on':'')+'">'+((onl(u.ls)&&!u.del)?L("أونلاين","Online"):L("أوفلاين","Offline"))+'</span></span>';
  var h='<button class="btn alt" data-a="pv_x">'+L("رجوع","Back")+'</button><div class="card">'+(isDev()?'<h2 style="margin:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap">'+_av+'<span class="nmf">'+E(nm)+'</span>'+dvPen("n")+dmBtn()+'</h2>'+dvEdIf("n")+dvUn():'<div style="display:flex;align-items:center;gap:10px">'+_av+'<div style="flex:1;min-width:0"><h2 style="margin:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="nmf">'+E(nm)+'</span>'+dmBtn()+'</h2>'+unLine(PV)+'</div></div>');
  var iu=IU[PV]||{},any=(iu.c||iu.ch||iu.b||iu.ph||iu.bd);h+=isDev()?dvInfo(iu):any?'<p style="margin:8px 0 0">'+(iu.bd?'\u{1F382} '+E(bdText(iu.bd))+'<br>':'')+(iu.ch?'\u{26EA} '+E(iu.ch)+'<br>':'')+(iu.c?'\u{1F4CD} '+E(iu.c)+'<br>':'')+(iu.ph?'\u{1F4DE} <span dir="ltr">'+E(iu.ph)+'</span><br>':'')+E(iu.b||"")+'</p>':'<p class="muted" style="margin:8px 0 0">'+L("لم يشارك بيانات عن نفسه.","No info shared.")+'</p>';
- h+=pvBtn();if(isDev()){var a=null;Object.keys(ACCS).forEach(function(k){if(ACCS[k].uid===PV)a=ACCS[k]});h+='<hr style="border:0;border-top:1px dashed currentColor;opacity:.3"><div dir="ltr" style="font-size:13px">\u{1F6E1}️ Dev: '+(a?E(a.e):'contact is only visible on the device where the account was registered')+(u.ls?' · last seen '+E(fd(u.ls)):'')+'</div>'+((ACCS[DEV_ID]&&ACCS[DEV_ID].uid===PV)?'':'<div class="row"><button class="btn dg'+(PVDEL?'':' o')+'" data-a="pv_del">'+(PVDEL?L("اضغط تاني للحذف","Tap again"):L("حذف الحساب ومنشوراته","Delete account and posts"))+'</button></div>')}
- h+='</div>'+(ACC()&&window.rdBlock?window.rdBlock(PV,false):'')+'<h2>'+L("آياته","Verses")+'</h2>';
- return h+(ps.length?ps.map(vcard).join(""):'<div class="card"><p class="muted" style="margin:0">'+L("لم يشارك آيات بعد.","No verses shared yet.")+'</p></div>')}
+ h+='<div class="row" dir="ltr" style="justify-content:'+(lang==="en"?"flex-end":"flex-start")+';align-items:center">'+uBadges(PV)+'</div>';
+ if(isDev()){var a=null;Object.keys(ACCS).forEach(function(k){if(ACCS[k].uid===PV)a=ACCS[k]});h+='<hr style="border:0;border-top:1px dashed currentColor;opacity:.3"><div dir="ltr" style="font-size:13px">\u{1F6E1}️ Dev: '+(a?E(a.e):'contact is only visible on the device where the account was registered')+(u.ls?' · last seen '+E(fd(u.ls)):'')+'</div>'+((ACCS[DEV_ID]&&ACCS[DEV_ID].uid===PV)?'':'<div class="row"><button class="btn dg'+(PVDEL?'':' o')+'" data-a="pv_del">'+(PVDEL?L("اضغط تاني للحذف","Tap again"):L("حذف الحساب ومنشوراته","Delete account and posts"))+'</button></div>')}
+ h+='</div>';
+ /* المفضلة ثم القراءة؛ وللمطوّر آخر الصفحة بياناته (dvUserSync بعد ما اتحسبت معلومات الصفحة، زي ما كان) وكارت إحصاءاته */
+ var tail=window.rdBlock(PV,false);
+ if(isDev()){window.dvUserSync();tail+=window.dvUserCard(PV)}
+ return h+uFav(PV)+tail}
 document.addEventListener("click",function(e){var b=e.target.closest("button");if(b&&b.dataset.a==="tab"){PV=null;PVS=false;PVDEL=false;SS=false}},true);
 document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||!b.dataset.a||b.dataset.a.indexOf("pv_")!==0)return;e.stopImmediatePropagation();var a=b.dataset.a;
  if(a!=="pv_del")PVDEL=false;
@@ -3240,7 +3261,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
 })();
 ld();acInit();
 var _sc=0,_o=null;try{_o=JSON.parse(localStorage.getItem("lv2")||"null");if(!(_o&&_o.v&&Date.now()-_o.t<1800000&&/^[\w-]{1,40}$/.test(_o.v)))_o=null}catch(e){_o=null}
-window.__svView=function(){try{localStorage.setItem("lv2",JSON.stringify({v:view,ei:!!window.EI,s:(app&&app.scrollTop)||0,t:Date.now(),br:{b:BR.b,c:BR.c,m:BR.m},dm:(window.dmGet?window.dmGet():null),gr:(window.grGet?window.grGet():null),bq:BQ,bg:(typeof BG!=="undefined"?BG:null),ms:window.__ms?window.__ms():"",pv:PV,pvs:!!PVS}))}catch(e){}};
+window.__svView=function(){try{localStorage.setItem("lv2",JSON.stringify({v:view,ei:!!window.EI,s:(app&&app.scrollTop)||0,t:Date.now(),br:{b:BR.b,c:BR.c,m:BR.m},dm:(window.dmGet?window.dmGet():null),gr:(window.grGet?window.grGet():null),bq:BQ,bg:(typeof BG!=="undefined"?BG:null),ms:window.__ms?window.__ms():"",pv:PV,pvs:!!PVS}))}catch(e){}window.rdKeepView&&window.rdKeepView()};
 document.addEventListener("click",function(){setTimeout(window.__svView,60)},true);
 window.addEventListener("pagehide",window.__svView);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")window.__svView()});
 render();
@@ -3545,25 +3566,7 @@ function pubPrv(){var a=ACC();if(!UPB||!a||!a.uid)return;
  UPB.doc(a.uid).set(o).catch(function(){})}
 function subUPV(){if(!UPB||UPS||!isDev())return;UPS=1;
  UPB.onSnapshot(function(sn){var m={};sn.docs.forEach(function(x){var q=x.data();if(q&&q.id)m[q.id]=q});UPV=m;try{localStorage.setItem("upv",JSON.stringify(m))}catch(e){}if(!document.querySelector(".acf"))render()},function(){UPS=0})}
-var _pv=pvHTML;
-pvHTML=function(){var h=_pv();if(!isDev())return h;subUPV();if(window.__dvu!==PV){window.__dvu=PV;DVE=""}
- var d=UPV[PV]||null,ac=null;Object.keys(ACCS).forEach(function(k){if(ACCS[k].uid===PV)ac=ACCS[k]});
- var pr=(d&&d.priv)||{},hid='<span class="bdg">\u{1F512} '+L("مخفي عن الناس","Hidden from others")+'</span> ';
- function row(ic,lb,v,show,f,raw){var pen=f?' <button class="ic" data-a="dv_e" data-f="'+f+'" aria-label="edit">'+PEN+'</button>':'';if(f&&f!=="e"&&DVE===f){var rv=raw===undefined?(v||""):raw,fld=f==="b"?'<textarea class="acf" id="dv_v" dir="auto" maxlength="200" style="margin-top:6px">'+E(rv)+'</textarea>':'<input class="acf" id="dv_v" dir="auto" maxlength="'+(f==="bd"?"10":"60")+'" value="'+E(rv)+'" style="margin-top:6px"'+(f==="ph"?' inputmode="tel"':'')+'>';return '<div style="margin:8px 0 0">'+ic+' <b>'+lb+':</b>'+fld+(f==="bd"?'<p class="muted" style="margin:4px 0 0;font-size:12px" dir="ltr">YYYY-MM-DD / -MM-DD</p>':'')+'<div class="row"><button class="btn" data-a="dv_s" data-f="'+f+'">'+L("حفظ","Save")+'</button><button class="btn alt" data-a="dv_c">'+L("إلغاء","Cancel")+'</button></div></div>'}return '<p style="margin:8px 0 0">'+ic+' <b>'+lb+':</b> '+((show===false)?hid:'')+(v?'<span style="white-space:pre-wrap">'+E(v)+'</span>':'<span class="muted">\u2014</span>')+pen+'</p>'}
- var b='<div class="card">';
- if(!d&&!ac)b="<!--x-->"+'<p class="muted" style="margin:8px 0 0">'+L("لسه بيانات المستخدم ده ما وصلتش. هتظهر أول ما يفتح التطبيق بعد التحديث.","This user's data hasn't arrived yet. It will appear once they open the app after the update.")+'</p>';
- else{d=d||{};
-  var bv=(IU[PV]||{}).bd||"";void row("\u{1F464}",L("الاسم","Name"),d.n||nmOf(PV),undefined,"n")
-   +row("\u{1F4E7}",L("الإيميل","Email"),d.e||(ac&&ac.e)||"",undefined,"e")
-   +row("\u26EA",L("الكنيسة","Church"),d.ch,!!pr.c,"ch")
-   +row("\u{1F4CD}",L("المدينة / البلد","City / country"),d.c,!!pr.c,"c")
-   +row("\u{1F4DE}",L("رقم التليفون","Phone"),d.ph,!!pr.ph,"ph")
-   +row("\u{1F382}",L("تاريخ الميلاد","Birthday"),bdText(bv),undefined,"bd",bv)
-   +row("\u{1F4DD}",L("النبذة","About"),d.b,!!pr.b,"b");
-  var s2=d.sv||[];
-  if(0)b+='<p class="muted" style="margin:10px 0 0;font-size:12px">'+L("آخر تحديث للبيانات","Data updated")+': '+E(fd(d.up))+'</p>'}
- if(b.indexOf("<!--x-->")>-1)return h;b+='</div>';
- return h.replace('<h2>'+L("آياته","Verses")+'</h2>',b+'<h2>'+L("آياته","Verses")+'</h2>')};
+window.dvUserSync=function(){subUPV();if(window.__dvu!==PV){window.__dvu=PV;DVE=""}}; /* بيانات المطوّر للمستخدم المفتوح */
 /* 3) أقسام المطور: بلاغات / إحصائيات / مستخدمين (قابلة للفتح) */
 function sec(k,title,sum,body){
  var o=!!DVO[k];
@@ -4146,10 +4149,7 @@ function emcard(){var cur=EMS.uid===PV?EMS.cur:null;return '<div class="card"><b
 function chgEm(){var el=document.getElementById("dx_emv"),x=normId(el?el.value:""),uid=PV;
  if(!(RXE.test(x)||/^\d{6,15}$/.test(x)))return alert(L("اكتب إيميل صحيح","Enter a valid email"));
  BE.use("em").then(function(d){if(!d||!d.set)throw 0;return d.set(uid,x).then(function(){EMS={uid:uid,cur:x};if(el)el.value="";alert(L("تم تغيير الإيميل ✓","Email changed ✓"));rr()})}).catch(function(er){if(er&&er.code==="taken")return alert(L("الإيميل ده مستخدم عند حد تاني","This email is used by someone else"));alert(L("ما اتغيّرش، تأكد إن القواعد اتنشرت","Not changed, make sure the rules are published"))})}
-var _pvM=pvHTML;
-pvHTML=function(){var h=_pvM();if(!isDev()||!PV)return h;start(PV);
- var mk='<div class="card"><h2 style="margin:0;display:flex',i=h.indexOf(mk);
- var c=card(),j=h.indexOf('<h2>'+L("آياته","Verses")+'</h2>');return j<0?h+c:h.slice(0,j)+c+h.slice(j)};
+window.dvUserCard=function(uid){start(uid);return card()}; /* كارت إحصاءات المطوّر */
 
 RENDER_HOOKS.push({name:"stop-on-render",pre:function(){if(!PV||!isDev()||(window.DMS&&DMS.v))stop()}});
 })();
@@ -4619,12 +4619,12 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
 window.rdGate=function(uid){if(RDS===uid)return false;if(RDP===uid)return true;RDP=uid;chk();
  var fin=function(q){try{if(q&&typeof q==="object"){var d=q.dn||{};Object.keys(d).forEach(function(k){var s=RD.dn[k]||(RD.dn[k]=[]);(d[k]||[]).forEach(function(c){if(s.indexOf(c)<0)s.push(c)})});(q.ach||[]).forEach(function(x){if(x&&x.k&&!has(RD.ach,x.k))RD.ach.push(x)});if(q.rd&&(!RD.cur||(q.rd.ts||0)>(RD.cur.ts||0)))RD.cur=q.rd;["py","ml"].forEach(function(f){var a=RD[f]||(RD[f]=[]);(q[f]||[]).forEach(function(v){if(a.indexOf(v)<0)a.push(v)})})}}catch(e){}RDS=uid;rsv();try{pubInfo()}catch(e){}};
  try{IB.doc(uid).get().then(fin).catch(function(){fin(null)})}catch(e){fin(null)}return true};
-window.rdAdd=function(o){chk();o.dn=RD.dn;o.ach=RD.ach.slice(-200);if(RD.cur)o.rd=RD.cur;o.py=(RD.py||[]).slice(-500);o.ml=(RD.ml||[]).slice(-500)};
-window.rdBlock=function(uid,mine){var d,dn,ach,cur;if(mine){chk();dn=RD.dn;ach=RD.ach;cur=RD.cur}else{d=IU[uid]||{};dn=d.dn||{};ach=d.ach||[];cur=d.rd}
- ach=ach.slice().sort(function(a,b){return b.ts-a.ts});var h='';
- if(cur&&cur.k&&nch(cur.k)&&!has(ach,cur.k)){var n=nch(cur.k),c=(dn[cur.k]||[]).length;h+='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>'+L("يقرأ الآن","Reading now")+'</b><span class="muted" style="font-size:13px">'+E(bname(cur.k))+'</span></div><div style="margin-top:8px;height:8px;border-radius:4px;background:var(--line);overflow:hidden"><div style="width:'+Math.round(c/n*100)+'%;height:100%;background:var(--accent)"></div></div><p class="muted" style="margin:6px 0 0;font-size:13px">'+num(c)+' / '+num(n)+L(" أصحاح"," chapters")+'</p></div>'}
- if(ach.length){h+='<h2>'+L("الإنجازات","Achievements")+'</h2><div class="card">'+ach.map(function(x){return'<div style="display:flex;align-items:center;gap:10px;padding:6px 0"><span style="font-size:24px">🏅</span><div><b style="color:var(--accent)">'+E(L("إتمام قراءة ","Finished reading ")+fullName(x.k)+L(" بالكامل"," in full"))+'</b><div class="muted" style="font-size:12px">'+num(nch(x.k))+L(" أصحاح"," chapters")+' · '+E(dstr(x.ts))+'</div></div></div>'}).join("")+'</div>'}
- return h};
+/* بيانات القراءة اللي بتتنشر مع صفحة المستخدم: التقدم، وإنجاز وقراءة مثبّتين، ونص الآية المفضّلة */
+window.rdAdd=function(o){chk();o.dn=RD.dn;o.ach=RD.ach.slice(-200);if(RD.cur)o.rd=RD.cur;o.py=(RD.py||[]).slice(-500);o.ml=(RD.ml||[]).slice(-500);
+ var pa=pinAchK(UID2,true);if(pa)o.pa=pa;var pr=pinReadK(UID2,true);if(pr)o.pr=pr;
+ var r=pinRef(),q=r&&(sv.filter(function(z){return z.pid===r})[0]||sv.filter(function(z){return z.ref===r})[0]);if(q&&o.sv)o.fp=String(q.x).slice(0,800)};
+/* واجهات للشاشات العامة (bprof / prow): الشارات، وصفحة الإنجازات، وكتلة المفضلة */
+window.bdHTML=bdHTML;window.achPage=achPage;window.favBlock=favBlock;
 window.rdAchCard=function(p){var left=Math.ceil((p.ts+864e5-Date.now())/36e5);if(left<=0)return"";
  return '<div class="card"'+((p.u===UID2&&ACC())||isDev()?' data-own="'+E(p.id)+'" data-ach="1"':'')+'>'+postHead(p)+'<div style="margin-top:10px;padding:10px;border-radius:12px;border:1px solid var(--line);display:flex;align-items:center;gap:10px"><span style="font-size:26px">🏅</span><b style="color:var(--accent)">'+E(L("إتمام قراءة ","Finished reading ")+fullName(p.b)+L(" بالكامل"," in full"))+'</b></div>'+((p.u===UID2&&ACC())||isDev()?'<p class="muted" style="margin:8px 0 0;font-size:12px">'+L("تختفي من الصفحة الرئيسية بعد ","Leaves Home in ")+num(left)+L(" ساعة وتظل في الإنجازات"," h and stays in Achievements")+'</p>':'')+'</div>'};
 
@@ -4640,7 +4640,6 @@ function favBlock(){var r=pinRef(),q=(r?sv.filter(function(x){return x.pid===r})
  return '<h2><button data-a="vp_sv" style="background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-align:start">'+L("الآيات المفضلة","Favorite verses")+'</button></h2><div data-fv="1" style="cursor:pointer">'+body+'</div>'}
 document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;var w=t.closest("[data-fv]");if(!w||t.closest("button,a,input,textarea,select,label"))return;var b=document.createElement("button");b.dataset.a="vp_sv";b.style.display="none";document.body.appendChild(b);b.click();b.remove()});
 /* ===== القراءات + الإنجازات (آخر إنجاز أو المثبّت، والضغط يفتح الكل) ===== */
-var ACHV=null;
 var GOSK=["MAT","MAR","LUK","JOH"],EPIK=["ROM","1CO","2CO","GAL","EPH","PHI","COL","1TH","2TH","1TI","2TI","TIT","PHM","HEB","JAM","1PE","2PE","1JO","2JO","3JO","JUD"];
 function fullName(k){var n=bname(k);if(lang==="en"||KEYS.indexOf(k)<0||k==="P151")return n;if(GOSK.indexOf(k)>-1)return"إنجيل "+n;if(EPIK.indexOf(k)>-1)return"رسالة "+n;return"سفر "+n}
 function grpOf(k){var i=KEYS.indexOf(k);return i<0||i<39?0:(i<66?1:2)}
@@ -4650,7 +4649,6 @@ function pinAchK(uid,mine){if(mine){var a=ACC();if(a)return a.pa||"";try{return 
 function pinReadK(uid,mine){if(mine){var a=ACC();if(a)return a.pr||"";try{return localStorage.getItem("pinr")||""}catch(e){return ""}}return (IU[uid]||{}).pr||""}
 function pinReadSet(k){var a=ACC();if(a){a.pr=k;try{asv()}catch(e){}}else{try{k?localStorage.setItem("pinr",k):localStorage.removeItem("pinr")}catch(e){}}try{pubInfo()}catch(e){}}
 function pinAchSet(k){var a=ACC();if(a){a.pa=k;try{asv()}catch(e){}}else{try{k?localStorage.setItem("pina",k):localStorage.removeItem("pina")}catch(e){}}try{pubInfo()}catch(e){}}
-var _rdA2=window.rdAdd;window.rdAdd=function(o){_rdA2(o);var k=pinAchK(UID2,true);if(k)o.pa=k;var r=pinReadK(UID2,true);if(r)o.pr=r};
 window.rdBlock=function(uid,mine){var cur,dn,ls=achList(uid,mine);
  if(mine){cur=RD.cur;dn=RD.dn}else{var d=IU[uid]||{};cur=d.rd;dn=d.dn||{}}
  var h='<h2><button data-a="fa_r" data-u="'+E(uid)+'" style="background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-align:start">'+L("القراءات","Readings")+'</button></h2>';
@@ -4725,7 +4723,6 @@ window.addEventListener("scroll",function(){if(lpxM&&Date.now()-lpxT0>400)lpxHid
 document.addEventListener("click",function(e){if(!lpxM)return;var b=e.target.closest&&e.target.closest(".vmenu3 button[data-lm]");
  if(!b){if(Date.now()-lpxT0>400&&!(e.target.closest&&e.target.closest(".vmenu3")))lpxHide();return}
  e.stopImmediatePropagation();e.preventDefault();var p=String(b.dataset.lp||"").split(":"),kind=p[0],k=p.slice(1).join(":"),uid=b.dataset.lu||"";lpxHide();if(kind&&k)lpxAsk(kind,k,uid)},true);
-var _pvA2=pvHTML;pvHTML=function(){if(ACHV&&PV&&ACHV===PV&&!PVS)return achPage(PV,PV===UID2);return _pvA2()};
 /* ربط منشور الآية بالمفضلة: الحذف من أي مكان يشيلها من الاتنين، والتعديل يتحدّث */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b||!b.dataset)return;var a=b.dataset.a,id=b.dataset.id;
  if(a==="save"&&b.dataset.pid){var pid=b.dataset.pid,q=VP.filter(function(x){return x.id===pid})[0];if(q&&q.u===UID2){VP=VP.filter(function(x){return x.id!==pid});PDEL=null;vsave(q,1)}}
@@ -4733,28 +4730,22 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
  else if(a==="vp_es"&&id){var q3=VP.filter(function(x){return x.id===id})[0],en=q3&&sv.filter(function(x){return x.pid===id})[0];if(en&&q3.u===UID2){var nx=v("ve_x");if(nx){en.x=nx;st()}}}
 },true);
 /* حفظ مكان المستخدم داخل مستطيلات الصفحة الشخصية (المفضلة / الإنجازات / القراءات) عشان الريفريش مايرجّعوش للصفحة الشخصية */
-(function(){var K="lv3",sv0=window.__svView;
+(function(){var K="lv3";
  function keep(){try{localStorage.setItem(K,JSON.stringify({v:view,ss:!!SS,av:ACHV||"",am:ACHM,t:Date.now()}))}catch(e){}}
- window.__svView=function(){try{if(sv0)sv0()}catch(e){}keep()};
- window.addEventListener("pagehide",keep);
+ window.rdKeepView=keep; /* بتتنادى من window.__svView (واللي بتتسجّل على pagehide والتنقل) */
  document.addEventListener("DOMContentLoaded",function(){try{var o=JSON.parse(localStorage.getItem(K)||"null");if(!o||Date.now()-o.t>1800000||o.v!==view)return;SS=!!o.ss;ACHV=o.av||null;ACHM=o.am==="r"?"r":"a";if(SS||ACHV)render()}catch(e){}});
 })();
-var _bpFV=bprof;bprof=function(){if(ACHV&&ACHV===UID2&&!PV&&!EI)return achPage(UID2,true);var h=_bpFV();
- if(SS){var bk='<div class="row" style="margin:0 0 10px"><button class="btn alt" data-a="vp_sv">'+t("back")+'</button></div>';if(h.indexOf(bk)===0)h=bk+h.slice(bk.length);return h}
-
- var p=prow(ACC()),i=h.indexOf(p);if(i<0)return h;var j=i+p.length;if(h.substr(j,12)!=="</div></div>")return h;j+=12;return h.slice(0,j)+favBlock()+h.slice(j)};
 
 /* ===== شارات: قارئ / مصلي / مواظب (مطفية لحد ما يوصل للحد المطلوب) ===== */
 var BT={r:50,p:30,m:10},BDH="";
 function bdDay(){return Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5)}
 function bdCnt(){chk();var n=0;Object.keys(RD.dn).forEach(function(k){n+=(RD.dn[k]||[]).length});return{r:n,p:(RD.py||[]).length,m:(RD.ml||[]).length}}
 function bdSave(){rsv();try{if(ACC())pubInfo()}catch(e){}}
-function bdHTML(){var c=bdCnt(),B=[["r","\uD83D\uDCD6",L("قارئ","Reader"),L(" أصحاح"," chapters"),""],["p","\uD83D\uDE4F",L("مصلي","Prayerful"),L(" صلاة"," prayers"),L(" (من الأجبية)"," (from Agpeya)")],["m","\u26EA",L("مواظب","Faithful"),L(" قداس"," liturgies"),L(" (من الخولاجي)"," (from Khulagi)")]],h='<div style="display:flex;flex-direction:column;align-items:center;gap:4px"><div dir="'+(lang==="en"?"ltr":"rtl")+'" style="display:flex;gap:8px">',hint="";
+function bdHTML(c){c=c||bdCnt();var B=[["r","\uD83D\uDCD6",L("قارئ","Reader"),L(" أصحاح"," chapters"),""],["p","\uD83D\uDE4F",L("مصلي","Prayerful"),L(" صلاة"," prayers"),L(" (من الأجبية)"," (from Agpeya)")],["m","\u26EA",L("مواظب","Faithful"),L(" قداس"," liturgies"),L(" (من الخولاجي)"," (from Khulagi)")]],h='<div style="display:flex;flex-direction:column;align-items:center;gap:4px"><div dir="'+(lang==="en"?"ltr":"rtl")+'" style="display:flex;gap:8px">',hint="";
  B.forEach(function(x){var on=c[x[0]]>=BT[x[0]];
   h+='<button data-a="bd_i" data-k="'+x[0]+'" aria-label="'+E(x[2])+'" style="background:none;border:0;padding:0;margin:0;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;font:inherit;color:inherit"><span style="width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;box-sizing:border-box;'+(on?'border:2px solid var(--accent);background:rgba(184,134,11,.16);box-shadow:0 0 8px rgba(184,134,11,.45)':'border:2px solid var(--line);filter:grayscale(1);opacity:.4')+'">'+x[1]+'</span><span style="font-size:11px;font-weight:700;'+(on?'color:var(--accent)':'opacity:.55')+'">'+E(x[2])+'</span></button>';
   if(BDH===x[0])hint=on?'\u2713 '+x[2]+' \u2014 '+num(c[x[0]])+x[3]:x[2]+': '+num(c[x[0]])+' / '+num(BT[x[0]])+x[3]+x[4]});
  return h+'</div>'+(hint?'<div class="muted" style="font-size:11px;text-align:center;max-width:190px">'+E(hint)+'</div>':'')+'</div>'}
-var _prB=prow;prow=function(a){return _prB(a)+bdHTML()};
 /* أزرار الشارات والصلاة وحضور القداس: بتتعالج قبل باقي المعالجات (capture) */
 window.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b||!b.dataset)return;var a=b.dataset.a;
  if(a==="bd_i"){e.stopImmediatePropagation();e.preventDefault();BDH=BDH===b.dataset.k?"":b.dataset.k;render();return}
@@ -4783,26 +4774,17 @@ try{new MutationObserver(bkSoon).observe(document.getElementById("app"),{childLi
 window.addEventListener("resize",bkSoon);window.addEventListener("load",bkSoon);bkSoon();
 
 /* صفحة المستخدم عند الزائر بنفس شكل صفحة صاحبها */
-var _rdA3=window.rdAdd;window.rdAdd=function(o){_rdA3(o);var r=pinRef(),q=r&&(sv.filter(function(z){return z.pid===r})[0]||sv.filter(function(z){return z.ref===r})[0]);if(q&&o.sv)o.fp=String(q.x).slice(0,800)};
 window.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest('button[data-a="fv_pin"]');if(b)setTimeout(pubInfo,300)},true);
 function uPosts(u){return VP.filter(function(q){return q.u===u&&q.k!=="ach"}).sort(function(a,b){return b.ts-a.ts})}
 function uSaved(u){return (IU[u]||{}).sv||[]}
 function uFav(u){var s=uSaved(u),p=uPosts(u),fp=(IU[u]||{}).fp,q=(fp&&s.filter(function(z){return z.x===fp})[0])||s[s.length-1]||(p[0]&&{ref:p[0].r||"",x:p[0].x});
  return '<h2><button data-a="pv_sv" style="background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-align:start">'+L("الآيات المفضلة","Favorite verses")+'</button></h2><div data-ufv="1" style="cursor:pointer">'+(q?favCard(q):'<div class="card"><p class="muted" style="margin:0">'+L("لا توجد آيات محفوظة بعد.","No saved verses yet.")+'</p></div>')+'</div>'}
-function uBadges(u){var d=IU[u]||{},own=bdCnt,n=0;Object.keys(d.dn||{}).forEach(function(k){n+=(d.dn[k]||[]).length});
- bdCnt=function(){return{r:n,p:(d.py||[]).length,m:(d.ml||[]).length}};try{return bdHTML()}finally{bdCnt=own}}
-var _pvSame=pvHTML;pvHTML=function(){if(!PV||(ACHV&&ACHV===PV&&!PVS))return _pvSame();
- if(PVS){var p=uPosts(PV),rest=uSaved(PV).filter(function(z){return !p.some(function(q){return q.x===z.x})}),l=p.map(vcard).join("")+rest.map(function(z){return svCard(z.ref,z.x,PV,false)}).join("");
-  return '<button class="btn alt" data-a="pv_x">'+L("رجوع","Back")+'</button><h2>'+L("الآيات المفضلة","Favorite verses")+'</h2>'+(l||'<div class="card"><p class="muted" style="margin:0">'+L("لا توجد آيات محفوظة بعد.","No saved verses yet.")+'</p></div>')}
- var h=_pvSame(),ps=uPosts(PV),old='<h2>'+L("آياته","Verses")+'</h2>'+(ps.length?ps.map(vcard).join(""):'<div class="card"><p class="muted" style="margin:0">'+L("لم يشارك آيات بعد.","No verses shared yet.")+'</p></div>');
- h=h.replace(old,function(){return ""});
- h=h.replace(pvBtn(),function(){return '<div class="row" dir="ltr" style="justify-content:'+(lang==="en"?"flex-end":"flex-start")+';align-items:center">'+uBadges(PV)+'</div>'});
- var rb=window.rdBlock(PV,false),fv=uFav(PV);
- return h.indexOf(rb)>-1?h.replace(rb,function(){return fv+rb}):h+fv+rb};
+function uBadges(u){var d=IU[u]||{},n=0;Object.keys(d.dn||{}).forEach(function(k){n+=(d.dn[k]||[]).length});
+ return bdHTML({r:n,p:(d.py||[]).length,m:(d.ml||[]).length})}
+window.uPosts=uPosts;window.uSaved=uSaved;window.uFav=uFav;window.uBadges=uBadges; /* لصفحة المستخدم (pvHTML) */
 document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest||!t.closest("[data-ufv]")||t.closest("button"))return;var b=document.createElement("button");b.dataset.a="pv_sv";b.style.display="none";document.body.appendChild(b);b.click();b.remove()});
 
 /* ملاحظة "هيتشال من الرئيسية بعد ١٢ ساعة" تحت منشورات المستخدم في الرئيسية، وتظهر لصاحب المنشور بس */
-var HOMEF=0,_phN=postsHTML;postsHTML=function(){HOMEF=1;try{return _phN()}finally{HOMEF=0}};
 
 })();
 </script>
@@ -5166,19 +5148,15 @@ setInterval(function(){
 
 function groupsPage(){return GCF?createForm():GOPEN?groupPage():GSF?searchPage():listPage()}
 
-var _base=postsHTML;
 /* أعلى صفحة الرئيسية/المجموعة: إعلان + مستطيلات + العنوان، مستقلة تمامًا عن التبويب الرئيسي (مفتاح الصفحة gh / gg) */
 /* bk=1: زر الرجوع على نفس سطر العنوان (عند طرفه المعتاد) */
 function subHead(pg,t,x,bk,ut){var tt=t==null?L("منشورات المستخدمين","User posts"):t,h2=(ut?MARK.replace('>',' dir="auto">'):MARK)+tt+'</h2>';
  if(bk)h2='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:22px 0 10px">'+MARK.replace('>',' style="margin:0!important;padding:0!important;text-align:start">')+tt+'</h2><button class="btn alt" data-a="gt_x" style="flex:none;margin:0;min-height:0;min-width:0;height:34px;padding:0 12px;font-size:14px;font-weight:700;white-space:nowrap">'+L("رجوع","Back")+'</button></div>';
  return annHTML(pg)+(x||"")+h2}
-postsHTML=function(){
- var h=_base(),i=h.indexOf(MARK);
- if(i<0)return h;
- var j=h.indexOf("</h2>",i)+5,head=h.slice(0,j),body=h.slice(j);
- if(GRPV==="h")return subHead("gh",L("آية اليوم","Verse of the day"),"",1)+vcomp()+body;
+window.grHome=function(){
  if(GRPV==="g"){var inG=!!GOPEN&&!GCF&&!GSF;return subHead("gg",inG?E(GOPEN.n):L("المجموعات","Groups"),inG&&!GMEM?pinBox(GOPEN,isOwner(GOPEN)):"",!GOPEN,inG)+groupsPage()}
- return head+tabsHTML()};
+ if(GRPV==="h")return subHead("gh",L("آية اليوم","Verse of the day"),"",1)+vcomp()+homeBody();
+ return homeHead()+tabsHTML()};
 
 /* ---------- ضغط مطوّل على منشور في المجموعة: تعديل / حذف (نفس قائمة منشوراتي) ---------- */
 var GM=null,GMT=null,gmx=0,gmy=0,gmt0=0,
