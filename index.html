@@ -782,8 +782,7 @@ p.verse.vsd {
   display: flex;
   gap: 10px;
 }
-#vmenu .btn,
-.vmenu2 .btn {
+#vmenu .btn {
   min-width: 112px;
   padding: 11px 16px;
   background: var(--surface);
@@ -941,6 +940,23 @@ html:not(.rl) header {
 .utt {
   text-align: center;
   margin: 22px 0 10px;
+}
+
+/* ====== مستطيلات صفحة عن التطبيق (.abt-h عنوان، .abt-b نص) ======
+   العنوان: بوردو بخط ذهبي تحته. النص: عادي (مش bold) وسطوره متباعدة، فالتدرّج بين العنوان والنص واضح */
+.abt-h {
+  margin: 0 0 8px;
+  flex: 1;
+  min-width: 0;
+  padding-bottom: 4px;
+  line-height: 1.4;
+  border-bottom: 2px solid var(--gold-l);
+}
+.abt-b {
+  margin: 0;
+  white-space: pre-wrap;
+  font-weight: 400;
+  line-height: 1.6;
 }
 
 /* ====== المقارنة والريلز (.cmp .reels .reel .rc .ra) ====== */
@@ -1409,23 +1425,30 @@ p.verse.vhl {
 /* ====== الألعاب: توحيد الخط ====== */
 
 .gmov,
-.gmov b,
 .gmov p,
 .gmov span {
   color: #fff !important;
+}
+/* عنوان اللعبة (وعنوان شاشة النهاية): ذهبي فاتح من هوية التطبيق بدل الأبيض */
+.gmov b {
+  color: var(--gold-l) !important;
 }
 .gmhud,
 .gmhud span {
   color: #fff !important;
 }
+/* أزرار اختيار اللعبة: الخط أبيض bold في الكل (text-stroke زي باقي التطبيق لأن خط النظام مفيهوش وزن أتقل). غير المختارة بوردو غامق بحد ذهبي رفيع، والمختارة بوردو أفتح بحد ذهبي سميك وهالة */
 button[data-a="g2_t"] {
-  background: #3B1219 !important;
+  background: var(--burg) !important;
   color: #fff !important;
-  border: 1px solid rgba(255,255,255,.25) !important;
+  border: 1px solid var(--gold) !important;
+  font-weight: 900 !important;
+  -webkit-text-stroke: .5px currentColor;
 }
 button[data-a="g2_t"]:not(.alt) {
-  background: #1F5D63 !important;
-  border-color: #7FC4C0 !important;
+  background: var(--burg-l) !important;
+  border: 2px solid var(--gold-l) !important;
+  box-shadow: 0 0 0 2px rgba(228,204,150,.35), 0 4px 12px rgba(0,0,0,.35) !important;
 }
 
 /* ====== لعبة 2 (.g2st .g2row .g2p) ====== */
@@ -1875,6 +1898,8 @@ html[dir="ltr"] span>button.btn[data-a="agx"] {
   --ink: #f2f2f2;
   --ink-muted: #9a9a9a;
   --line: #262626;
+  --alt-ink: var(--ink);      /* لون نص أزرار الرجوع/اللغة على الأسود */
+  --alt-active: var(--line);
 }
 html.rl,
 html.rl body {
@@ -2168,7 +2193,7 @@ bdi[dir="ltr"] {
 }
 
 /* تنسيق العناوين والمستطيلات في النسخة العربية زي الإنجليزي */
-html[lang="ar"] #app h2 {
+html[lang="ar"] #app h2:not(:where(.abt-h)) {
   line-height: 1.3 !important;
   margin: 14px 0 8px !important;
   padding-bottom: 0 !important;
@@ -2360,13 +2385,13 @@ html body header h1#ttl {
 html body header .tools button,
 #lg, #artb, #fdn, #fup {
   background: var(--surface) !important;
-  color: var(--burg) !important;
+  color: var(--alt-ink, var(--burg)) !important;
   border: 1px solid var(--gold) !important;
   border-radius: 9px !important;
   box-shadow: none;
   transition: transform .12s, background .15s;
 }
-html body header .tools button:active { transform: scale(.94); background: var(--gold-l) !important; }
+html body header .tools button:active { transform: scale(.94); background: var(--alt-active, var(--gold-l)) !important; }
 
 /* العناوين */
 #app h2, html body #app h2 { color: var(--burg); }
@@ -2376,7 +2401,8 @@ main>h2::after { display: none !important; }
 /* البطاقات */
 html body .card, html body .card:nth-of-type(even) {
   background: var(--surface);
-  border: 1px solid var(--line);
+  border-width: 1px;
+  border-style: solid;   /* لون الحد مش بيتفرض هنا: بييجي من .card (--line) أو من .card.hs-has (--accent) */
   border-radius: var(--r);
   box-shadow: var(--sh);
 }
@@ -2407,16 +2433,18 @@ html body .btn:not(.alt):not(.dg):active {
   box-shadow: 0 0 0 transparent;
   background: var(--burg-l);
 }
-html body .btn.alt {
+/* أزرار قايمة الآية (.vmenu2) ليها ستايلها الخاص فمستثناة من الستايل العام للأزرار */
+html body .btn.alt:not(:where(.vmenu2 .btn)) {
   background: var(--surface);
-  color: var(--burg);
+  color: var(--alt-ink, var(--burg));
   border: 1px solid var(--gold);
   box-shadow: none;
 }
-html body .btn.alt:active { transform: scale(.96); background: var(--gold-l); }
+html body .btn.alt:not(:where(.vmenu2 .btn)):active { transform: scale(.96); background: var(--alt-active, var(--gold-l)); }
 html body .btn.dg { background: #A32A2A; border-color: #A32A2A; color: #fff; }
 html body .btn.dg.o { background: var(--surface); color: #A32A2A; }
-html body .btn.alt.svr { color: #A32A2A; }
+html body .btn.alt.svr { color: #A32A2A; font-weight: 900; }
+html body .btn.alt.rpd { color: #d93025; border-color: #d93025; background: rgba(217,48,37,.12); }
 .svb.on { background: var(--gold) !important; color: var(--burg) !important; border-color: var(--gold) !important; }
 .pen { border-color: var(--gold); color: var(--burg); background: var(--surface); transition: transform .12s; }
 .pen:active { transform: scale(.92); }
@@ -2433,6 +2461,8 @@ html body .book {
 }
 html body .book:active { transform: scale(.98); }
 html body .book.has { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold),var(--sh); color: var(--burg); }
+/* سفر اكتملت قراءته: غامق زي أزرار الأقسام (الكتاب المقدس/الأجبية) */
+html body .book.done { background: var(--burg); color: #fff; }
 html body .grid button {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -2505,7 +2535,7 @@ html body p.pom .ic.on { color: var(--burg) !important; }
 .alk:active { transform: scale(.94); }
 .alk.on { color: var(--burg-l); border-color: rgba(112,42,56,.5); background: rgba(112,42,56,.08); }
 .pimg { border-radius: 12px; border: 1px solid var(--line); }
-#vmenu .btn, .vmenu2 .btn, .vmenu3 .btn {
+#vmenu .btn, .vmenu3 .btn {
   background: var(--surface);
   color: var(--burg);
   border: 1px solid var(--gold);
@@ -2532,8 +2562,6 @@ html body .dmm.th .dmb { background: var(--surface); color: var(--ink); border: 
 .gmp { color: var(--gold-l); }
 .gmrow.me { background: rgba(198,161,91,.2); }
 .g4t i { background: var(--gold); }
-button[data-a="g2_t"] { background: var(--burg) !important; border: 1px solid var(--gold) !important; }
-button[data-a="g2_t"]:not(.alt) { background: var(--burg-l) !important; border-color: var(--gold-l) !important; }
 
 /* صفحات الدخول والإعدادات والعناصر العامة */
 .annc, .mdc, .dvc { border-radius: var(--r); }
@@ -2543,6 +2571,7 @@ a { color: var(--burg-l); }
   html body .card { animation: none; }
   * { transition-duration: .01ms !important; }
 }
+
 </style></head>
 <body>
 <header><h1 id="ttl"></h1><div class="tools"><button data-a="dn" id="fdn" style="display:none">خط -</button><button data-a="up" id="fup" style="display:none">خط +</button><button data-a="art_v" id="artb" style="display:none"></button><button data-a="lang" id="lg"></button></div></header>
@@ -2898,7 +2927,7 @@ function bibGroups(en){
 /* ---- أسفار عهد معيّن ---- */
 function bibGroupBooks(en){
   var g=Object.keys(BOOKS)[BG],h='<div id="dly_box"><div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><h2 style="margin:0;line-height:38px">'+E(bibGroupName(g,en))+'</h2><button class="btn alt" data-a="bgx" style="margin-'+(en?'left':'right')+':auto">'+t("back")+'</button></div><div class="books">';
-  BOOKS[g].forEach(function(b){h+='<button class="book has" data-a="bk2" data-i="'+ALL.indexOf(b)+'">'+E(bn(b))+'</button>'});
+  BOOKS[g].forEach(function(b){var ix=ALL.indexOf(b),dn=window.rdBookDone&&window.rdBookDone(KEYS[ix]);h+='<button class="book has'+(dn?' done':'')+'" data-a="bk2" data-i="'+ix+'">'+E(bn(b))+'</button>'});
   return h+'</div></div>'
 }
 
@@ -2973,7 +3002,7 @@ function agpeyaScreen(en,s){
     return '<div style="display:flex;align-items:flex-start;gap:6px;margin-bottom:6px"><button class="btn alt" data-a="agx">'+(en?"Agpeya":"الأجبية")+'</button><span style="margin-'+(en?'left':'right')+':auto;display:flex;gap:6px"><button class="btn alt" data-a="agx">'+(en?"Back":"رجوع")+'</button></span></div>'+(en&&!ENAD?'<p class="muted">The English text loads when an internet connection is available. The Arabic text is shown meanwhile.</p>':"")+agBody(AG,en,en?"en":"ar",en?ag[1]:ag[0])+rdAgpeyaBtn(AG)
   }
   var h='<div style="display:flex;justify-content:flex-end">'+bibBackBtn()+'</div><h2 style="text-align:center;margin:6px 0 10px">'+E(en?s[2]:s[1])+'</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">';
-  AGHOURS.forEach(function(x,i){h+='<button class="card'+(typeof AGD!=="undefined"&&AGD&&AGD[i]?' hs-has':'')+'" data-a="ago" data-i="'+i+'" style="'+HSBTN+'">'+(x?E(en?x[1]:x[0]):'')+'</button>'});
+  AGHOURS.forEach(function(x,i){h+='<button class="card hs-has" data-a="ago" data-i="'+i+'" style="'+HSBTN+'">'+(x?E(en?x[1]:x[0]):'')+'</button>'});
   return h+'</div>'
 }
 
@@ -4454,8 +4483,8 @@ function abxForm(){var f=ABXF;return '<div class="card" style="margin-top:12px">
 function abxInner(){var d=isDev(),en=lang==="en",l=ABX.slice().sort(function(a,b){return ordK(a)-ordK(b)}),h="";
  l.forEach(function(p,i){if(d&&ABXF&&ABXF.id===p.id){h+=abxForm();return}var ti=en&&p.te?p.te:p.t,bo=en&&p.xe?p.xe:p.x;
   var ctl=d?'<span style="display:flex;gap:6px;align-items:center;flex:none;margin-inline-start:auto"><button class="ic" data-a="x_bxe" data-id="'+E(p.id)+'" aria-label="edit">'+PEN+'</button>'+(i>0?'<button class="ic" data-a="x_bxu" data-id="'+E(p.id)+'">▲</button>':'')+(i<l.length-1?'<button class="ic" data-a="x_bxd" data-id="'+E(p.id)+'">▼</button>':'')+'</span>':'',
-      hd=ti?'<h2 dir="auto" style="margin:0 0 8px;flex:1;min-width:0">'+E(ti)+'</h2>':'';
-  h+='<div class="card" style="margin-top:12px">'+(d?'<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;'+(ti?'':'margin:0 0 6px')+'">'+hd+ctl+'</div>':hd)+(bo?'<p dir="auto" style="white-space:pre-wrap;margin:0">'+E(bo)+'</p>':'')+'</div>'});
+      hd=ti?'<h2 class="abt-h" dir="auto">'+E(ti)+'</h2>':'';
+  h+='<div class="card" style="margin-top:12px">'+(d?'<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;'+(ti?'':'margin:0 0 6px')+'">'+hd+ctl+'</div>':hd)+(bo&&String(bo).trim()?'<p class="abt-b" dir="auto">'+E(String(bo).trim())+'</p>':'')+'</div>'});
  if(d){if(ABXF&&!ABXF.id)h+=abxForm();else if(!ABXF)h+='<div class="row" style="margin-top:12px"><button class="btn alt" data-a="x_bxn">+ '+L("مستطيل جديد","New box")+'</button></div>'}
  return h}
 function sgForm(){var q=ACC();return '<div class="card" style="margin-top:12px"><b class="sgt" style="display:flex;align-items:flex-start;gap:.3em"><span>\u2709\uFE0F</span><span>'+L("رسالة إلى المطور، اقتراحات وشكاوى.","Message to the developer<br>suggestions &amp; complaints")+'</span></b><label>'+L("الاسم","Name")+'</label><input class="acf" id="sg_n" maxlength="60" value="'+E((q&&q.n)||"")+'"><label>'+L("الإيميل للرد","Email for reply")+'</label><input class="acf" id="sg_c" dir="ltr" inputmode="email" autocapitalize="none" maxlength="100" value="'+E((q&&q.e)||"")+'"><label>'+L("نص الرسالة","Message")+'</label><textarea class="acf" id="sg_t" maxlength="850" style="min-height:110px"></textarea><div class="row"><button class="btn" data-a="x_sgm">'+L("إرسال","Send")+'</button></div></div>'}
@@ -4481,7 +4510,7 @@ function abRefresh(){if(window.dmRefresh)dmRefresh();if(!ABT)return;var g=docume
 function aboutHTML(){var a=CFG.abt||{},en=lang==="en",ti=(en&&a.te)?a.te:a.t,bo=(en&&a.xe)?a.xe:a.x,dv=isDev();
  var h='<button class="btn alt" data-a="x_abx">'+L("رجوع","Back")+'</button>';
  if(dv&&ABED){h+='<div class="card" style="margin-top:12px"><b>\u270F\uFE0F '+L("تعديل (عن التطبيق)","Edit (About the app)")+'</b><label>'+L("العنوان (عربي)","Title (Arabic)")+'</label><input class="acf" id="ab_t" maxlength="80" value="'+E(a.t||"")+'"><label>'+L("النص (عربي)","Text (Arabic)")+'</label><textarea class="acf" id="ab_x" style="min-height:140px">'+E(a.x||"")+'</textarea><label>'+L("العنوان (English)","Title (English)")+'</label><input class="acf" id="ab_te" dir="ltr" maxlength="80" value="'+E(a.te||"")+'"><label>'+L("النص (English)","Text (English)")+'</label><textarea class="acf" id="ab_xe" dir="ltr" style="min-height:140px">'+E(a.xe||"")+'</textarea><div class="row"><button class="btn" data-a="x_ps">'+L("احفظ","Save")+'</button><button class="btn alt" data-a="x_pc">'+L("إلغاء","Cancel")+'</button></div></div>'}
- else{h+='<div class="card" style="margin-top:12px"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px"><h2 dir="auto" style="margin:0 0 8px;flex:1;min-width:0">'+E(ti||L("عن التطبيق","About the app"))+'</h2>'+(dv?'<button class="ic" data-a="x_pe" aria-label="edit">'+PEN+'</button>':'')+'</div><p dir="auto" style="white-space:pre-wrap;margin:0;font-weight:700">'+(bo?E(bo):'<span class="muted">'+L("لا توجد معلومات بعد.","No info yet.")+'</span>')+'</p></div>'}
+ else{h+='<div class="card" style="margin-top:12px"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px"><h2 class="abt-h" dir="auto">'+E(ti||L("عن التطبيق","About the app"))+'</h2>'+(dv?'<button class="ic" data-a="x_pe" aria-label="edit">'+PEN+'</button>':'')+'</div><p class="abt-b" dir="auto">'+(bo&&String(bo).trim()?E(String(bo).trim()):'<span class="muted">'+L("لا توجد معلومات بعد.","No info yet.")+'</span>')+'</p></div>'}
  h+='<div id="ab_bx">'+abxInner()+'</div>';h+='<div id="ab_gal">'+galInner()+'</div>';
  if(dv)h+=imgForm();
  if(!dv)h+=sgForm();
@@ -4845,7 +4874,7 @@ var POM="";
 /* زر 🚩 + قائمة التأكيد: مشترك بين منشورات الرئيسية والمجموعات */
 window.rpBtn=function(pid){var idq=E(pid),rd=!!(RPD&&RPD[pid+"_"+UID2]),bb='';
  if(POM===pid&&!rd)bb='<button class="btn alt" data-a="rp_s" data-id="'+idq+'" style="position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;z-index:5;background:var(--surface);box-shadow:0 6px 18px rgba(0,0,0,.28)">'+(RPC===pid?L("اضغط تاني للتأكيد","Tap again"):L("إبلاغ","Report"))+'</button>';
- return '<span style="position:relative;display:inline-flex"><button class="btn alt" data-a="pm_t" data-id="'+idq+'" aria-label="'+(rd?L("إلغاء الإبلاغ","Cancel report"):L("إبلاغ","Report"))+'" style="'+(rd?'color:#d93025;border-color:#d93025;background:rgba(217,48,37,.12)':'filter:grayscale(1);opacity:.75')+'">\u{1F6A9}</button>'+bb+'</span>'};
+ return '<span style="position:relative;display:inline-flex"><button class="btn alt'+(rd?' rpd':'')+'" data-a="pm_t" data-id="'+idq+'" aria-label="'+(rd?L("إلغاء الإبلاغ","Cancel report"):L("إبلاغ","Report"))+'">\u{1F6A9}</button>'+bb+'</span>'};
 
 window.addEventListener("click",function(e){
   if(POM&&!(e.target.closest&&e.target.closest('[data-a="pm_t"],[data-a="rp_s"]')))setTimeout(function(){if(POM){POM="";RPC="";render()}},0);
@@ -5042,6 +5071,8 @@ window.rdChapterUI=function(k){chk();var n=nch(k);if(!n)return null;
  var dn=RD.dn[k]||[],fin=has(RD.ach,k),isd=dn.indexOf(BR.c)>-1,top=fin?'<div class="card" style="margin-bottom:8px;display:flex;align-items:center;gap:10px"><span style="font-size:24px">🏅</span><b style="color:var(--accent)">'+E(L("إتمام قراءة ","Finished reading ")+fullName(k)+L(" بالكامل"," in full"))+'</b></div>':'';
  var btn='<div style="display:flex;justify-content:center;margin:12px 0"><button class="btn'+(isd?' alt':'')+'" data-a="rd_ok"'+(ACC()?'':' style="opacity:.55"')+'>'+(isd?'✓ ':'')+L("تمت قراءة الأصحاح","Chapter read")+'</button></div>';
  return{top:top,btn:btn}};
+/* هل السفر k مكتمل القراءة؟ (نفس مصدر "إتمام قراءة ... بالكامل": RD.ach) */
+window.rdBookDone=function(k){chk();return has(RD.ach,k)};
 window.rdAgpeyaBtn=function(i){chk();var done=(RD.py||[]).indexOf(bdDay()*10+i)>-1;return '<div style="display:flex;justify-content:center;margin:12px 0"><button class="btn'+(done?' alt':'')+'" data-a="ag_ok" data-i="'+i+'"'+(ACC()?'':' style="opacity:.55"')+'>'+(done?'\u2713 ':'')+L("صليت","I prayed")+(done?'':'<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:-1px;margin-inline-start:6px"><path d="M10 2h4v6h6v4h-6v10h-4V12H4V8h6z"/></svg>')+'</button></div>'};
 window.rdKholCard=function(){var c=bdCnt(),dn=(RD.ml||[]).indexOf(bdDay())>-1;return '<div class="card" style="text-align:center"><div style="font-size:28px">\u26EA</div><p class="muted" style="margin:6px 0 10px">'+L("سجّل حضورك للقداس","Log your liturgy attendance")+'</p><button class="btn'+(dn?'':' alt')+'" data-a="ms_ok"'+(ACC()?'':' style="opacity:.55"')+'>'+(dn?'\u2713 ':'')+L("حضرت القداس اليوم","I attended liturgy today")+'</button><p class="muted" style="margin:10px 0 0;font-size:13px">'+num(c.m)+' / '+num(BT.m)+L(" قداس"," liturgies")+'</p></div>'};
 
