@@ -2379,7 +2379,7 @@ html body .card, html body .card:nth-of-type(even) {
   border: 1px solid var(--line);
   border-radius: var(--r);
   box-shadow: var(--sh);
-  animation: lgIn .22s ease-out both;
+  /* الأنيميشن اتشال: render() بيتنادى كذا مرة بعد التحميل فكان بيعيد الحركة على كل كارت (رعشة المنشور المثبّت) */
 }
 @keyframes lgIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 html body .card b, html body .po { color: var(--ink); }
@@ -3549,7 +3549,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
 })();
 ld();acInit();
 var _sc=0,_o=null;try{_o=JSON.parse(localStorage.getItem("lv2")||"null");if(!(_o&&_o.v&&Date.now()-_o.t<1800000&&/^[\w-]{1,40}$/.test(_o.v)))_o=null}catch(e){_o=null}
-window.__svView=function(){try{localStorage.setItem("lv2",JSON.stringify({v:view,ei:!!window.EI,s:(app&&app.scrollTop)||0,t:Date.now(),br:{b:BR.b,c:BR.c,m:BR.m},dm:(window.dmGet?window.dmGet():null),gr:(window.grGet?window.grGet():null),bq:BQ,bg:(typeof BG!=="undefined"?BG:null),ms:window.__ms?window.__ms():"",pv:PV,pvs:!!PVS}))}catch(e){}window.rdKeepView&&window.rdKeepView()};
+window.__svView=function(){try{localStorage.setItem("lv2",JSON.stringify({v:view,ei:!!window.EI,s:(app&&app.scrollTop)||0,t:Date.now(),br:{b:BR.b,c:BR.c,m:BR.m},dm:(window.dmGet?window.dmGet():null),gr:(window.grGet?window.grGet():null),bq:BQ,bg:(typeof BG!=="undefined"?BG:null),ms:window.__ms?window.__ms():"",pv:PV,pvs:!!PVS}))}catch(e){}window.rdKeepView&&window.rdKeepView();window.xKeepView&&window.xKeepView()};
 document.addEventListener("click",function(){setTimeout(window.__svView,60)},true);
 window.addEventListener("pagehide",window.__svView);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")window.__svView()});
 render();
@@ -4739,6 +4739,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
 document.addEventListener("change",function(e){var x=e.target;if(!x||x.id!=="bx_img"||!BF||!x.files||!x.files[0])return;bxSync();bxImg(x.files[0],function(d){BF.img=d;render()})});
 /* ===== المقالات: أي مستخدم مسجّل يكتب مقال (عنوان + بقلم + نص)، والصورة للمطور فقط ===== */
 var AO=null,AF=null,ADEL="",AV=false,AL=[],AB=null;
+window.arGet=function(){return{av:AV,ao:AO}};/* للحفظ بعد الريفريش (lv4) */
 /* مستويات المقالات لزر الرجوع: القائمة ثم المقال ثم نموذج الكتابة/التعديل */
 NAV.layer("art",70,function(){return AV&&view==="home"},function(){NAV.act("art_c")});
 NAV.layer("arto",71,function(){return AV&&view==="home"&&AO!=null},function(){NAV.act("art_b")});
@@ -5601,6 +5602,24 @@ document.addEventListener("click",function(e){
  else return;
  if(!GOPEN)stopPosts();
  render();if(a.indexOf("gt_p")!==0)window.scrollTo(0,0)},true);
+})();
+</script>
+<script>
+/* ===== حفظ واسترجاع مكانك بعد الريفريش: الشاشات اللي ما كانتش بتتحفظ في lv2 =====
+   أقسام القراءات (HS: السنكسار/الأجبية/الخولاجي...) + الأجبية (AG) + المقالات (AV/AO) + صفحة "عن التطبيق" (ABT).
+   بتتحفظ في مفتاح lv4 من نفس window.__svView، وبتتسترجع بعد ما استرجاع lv2 يخلّص (نفس مدة الـ30 دقيقة). */
+(function(){var K="lv4";
+window.xKeepView=function(){try{localStorage.setItem(K,JSON.stringify({v:window.view,hs:window.HS||null,ag:(window.AG==null?null:window.AG),av:!!(window.arGet&&arGet().av),ao:(window.arGet&&arGet().ao)||null,abt:!!window.ABT,t:Date.now()}))}catch(e){}};
+document.addEventListener("DOMContentLoaded",function(){try{
+ var o=JSON.parse(localStorage.getItem(K)||"null");
+ if(!o||Date.now()-o.t>1800000||o.v!==window.view)return;
+ if(window.PV||(window.inSubPage&&inSubPage())||(window.DMS&&DMS.v))return;
+ var ch=0;
+ if(o.abt&&window.view==="home"){window.ABT=true;if(typeof SGO!=="undefined")SGO=true;ch=1}
+ else if(o.av&&window.view==="home"&&!(window.arGet&&arGet().av)){NAV.act("art_v");if(o.ao)NAV.act("art_o",{id:o.ao});try{window.xKeepView()}catch(e){}return}
+ else if(o.hs&&window.view==="bible"&&HSEC.some(function(x){return x[0]===o.hs})){window.HS=o.hs;if(o.hs==="agp"&&typeof o.ag==="number")window.AG=o.ag;ch=1}
+ if(ch){render();try{window.xKeepView()}catch(e){}}
+}catch(e){}});
 })();
 </script>
 <script>NAV.start()</script>
