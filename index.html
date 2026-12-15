@@ -551,9 +551,6 @@ html[dir="ltr"] span>button.btn[data-a="chh"] {
   background: var(--teal);
   color: #fff;
 }
-.btn.alt.svr {
-  color: #D32F2F;
-}
 .pw {
   position: relative;
 }
@@ -2448,8 +2445,8 @@ html body .btn.alt:not(:where(.vmenu2 .btn)) {
 html body .btn.alt:not(:where(.vmenu2 .btn)):active { transform: scale(.96); background: var(--alt-active, var(--gold-l)); }
 html body .btn.dg { background: #A32A2A; border-color: #A32A2A; color: #fff; }
 html body .btn.dg.o { background: var(--surface); color: #A32A2A; }
-/* زر «حفظ» بعد الحفظ: تعبئة ذهبية وإطار بوردو عشان يبان بوضوح (زي حالة .pen.on) */
-html body .btn.alt.svr { background: var(--gold); color: var(--burg); border-color: var(--burg); font-weight: 900; }
+/* زر «حفظ» بعد الحفظ: بوردو ممتلئ ونص أبيض، نفس شكل الأزرار المفعّلة (مثل زر الأعضاء/النوع المفتوح) */
+html body .btn.alt.svr { background: var(--burg); color: #fff; border-color: var(--burg); font-weight: 900; }
 html body .btn.alt.rpd { color: #d93025; border-color: #d93025; background: rgba(217,48,37,.12); }
 .svb.on { background: var(--gold) !important; color: var(--burg) !important; border-color: var(--gold) !important; }
 .pen { border-color: var(--gold); color: var(--burg); background: var(--surface); transition: transform .12s; }
@@ -5380,11 +5377,12 @@ function ownerBlocks(g,w){
  return h+'</div>'}
 
 function groupHead(g,own){
-  var tl=g.pub?L("عامة","Public"):L("خاصة","Private"),
-   bk='<button class="btn alt" data-a="gt_x" style="flex:none;margin:0;min-height:0;min-width:0;height:34px;padding:0 12px;font-size:14px;font-weight:700;white-space:nowrap">'+L("رجوع","Back")+'</button>',
-   tp=own?'<button class="btn'+(GMENU?'':' alt')+'" data-a="gt_nm" aria-expanded="'+(GMENU?"true":"false")+'" style="flex:none;margin:0;min-height:0;min-width:0;height:34px;padding:0 12px;font-size:14px;font-weight:700;white-space:nowrap">'+tl+' \u25BE</button>'
-    :'<span class="muted" style="font-size:14px;font-weight:700">'+tl+'</span>',
-   mb=own?'<button class="btn'+(GMEM?'':' alt')+'" data-a="gt_mb" aria-expanded="'+(GMEM?"true":"false")+'" style="flex:none;margin:0;min-height:0;min-width:0;height:34px;padding:0 12px;font-size:14px;font-weight:700;white-space:nowrap">'+L("الأعضاء","Members")+(GMB?' ('+GMB.length+')':'')+'</button>':'';
+  /* أزرار الصف كلها بارتفاع 30px: نفس ارتفاع زرار اللغة اللي زرار رجوع بيتظبط عليه (bkFix) */
+  var hb="flex:none;margin:0;min-height:0;min-width:0;height:30px;padding:0 12px;font-size:14px;font-weight:700;white-space:nowrap",
+   tl=g.pub?L("عامة","Public"):L("خاصة","Private"),
+   bk='<button class="btn alt" data-a="gt_x" style="'+hb+'">'+L("رجوع","Back")+'</button>',
+   tp='<button class="btn'+(GMENU?'':' alt')+'" data-a="gt_nm" aria-expanded="'+(GMENU?"true":"false")+'" style="'+hb+'">'+tl+' \u25BE</button>',
+   mb=own?'<button class="btn'+(GMEM?'':' alt')+'" data-a="gt_mb" aria-expanded="'+(GMEM?"true":"false")+'" style="'+hb+'">'+L("الأعضاء","Members")+(GMB?' ('+GMB.length+')':'')+'</button>':'';
   /* ترتيب الـDOM: الأعضاء ثم النوع ثم رجوع. اسم المجموعة بقى في العنوان فوق */
   return '<div style="display:flex;align-items:center;gap:8px;margin:0 0 12px">'+mb+tp+'<span style="flex:1"></span>'+bk+'</div>'}
 function groupPage(){
@@ -5395,8 +5393,8 @@ function groupPage(){
     +'<div class="row"><button class="btn" data-a="gt_es">'+L("حفظ","Save")+'</button><button class="btn alt" data-a="gt_ec">'+L("إلغاء","Cancel")+'</button></div></div>'}
   if(own&&GMEM)return h+ownerBlocks(g,"r")+ownerBlocks(g,"m");
   if(own)h+=ownerBlocks(g,"r");
+  if(!own&&GMENU)h+='<div style="display:flex;gap:8px;margin:0 0 12px"><button class="btn dg o" data-a="gt_lv" style="flex:1;margin:0;min-height:0;min-width:0;height:34px;padding:0 8px;font-size:13px;font-weight:700;white-space:nowrap">'+(GLV?L("تأكيد المغادرة","Confirm leave"):L("مغادرة المجموعة","Leave group"))+'</button></div>';
   h+=composer()+postsSection(g);
-  if(!own)h+='<div class="row" style="margin-top:12px"><button class="btn alt" data-a="gt_lv">'+(GLV?L("تأكيد المغادرة","Confirm leave"):L("مغادرة المجموعة","Leave group"))+'</button></div>';
   return h}
 
 function searchPage(){
@@ -5556,7 +5554,7 @@ document.addEventListener("click",function(e){
   var fa=(GA||[]).filter(function(x){return x.id===d.id})[0];if(!fa||!isDev())return;
   openGroup(fa)}
  else if(a==="gt_en"){if(isOwner(g)){GREN=1;GMENU=0}}
-  else if(a==="gt_nm"){if(isOwner(g)){GMENU=GMENU?0:1;GMEM=0;GREN=0}}
+  else if(a==="gt_nm"){if(g){GMENU=GMENU?0:1;GMEM=0;GREN=0;GLV=0}}
   else if(a==="gt_mb"){if(isOwner(g)){GMEM=GMEM?0:1;GMENU=0;GREN=0}}
   else if(a==="gt_tp"){
    if(!g||!isOwner(g))return;var np=!g.pub;
