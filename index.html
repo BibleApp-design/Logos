@@ -1069,6 +1069,10 @@ html:not(.rl) header {
   text-decoration: underline dotted;
   cursor: pointer;
 }
+/* اسم بدون تسطير منقّط (أعضاء المجموعات) */
+.lnk.plain {
+  text-decoration: none;
+}
 .dot {
   display: inline-block;
   width: 9px;
@@ -1900,6 +1904,7 @@ html[dir="ltr"] span>button.btn[data-a="agx"] {
   --line: #262626;
   --alt-ink: var(--ink);      /* لون نص أزرار الرجوع/اللغة على الأسود */
   --alt-active: var(--line);
+  --alt-line: transparent;    /* بدون إطار ذهبي حول أزرار الرجوع/اللغة في وضع الريلز */
 }
 html.rl,
 html.rl body {
@@ -2386,7 +2391,7 @@ html body header .tools button,
 #lg, #artb, #fdn, #fup {
   background: var(--surface) !important;
   color: var(--alt-ink, var(--burg)) !important;
-  border: 1px solid var(--gold) !important;
+  border: 1px solid var(--alt-line, var(--gold)) !important;
   border-radius: 9px !important;
   box-shadow: none;
   transition: transform .12s, background .15s;
@@ -2411,7 +2416,7 @@ html body .card b, html body .po { color: var(--ink); }
 html body .verse, html body .verse.en, html body .vb .verse.en { color: var(--ink); }
 html body .muted, html body .note { color: var(--ink-muted); }
 .note { border-inline-start: 3px solid var(--gold); background: rgba(228,204,150,.18); border-radius: 0 10px 10px 0; }
-html[dir="rtl"] .note { border-radius: 10px 0 0 10px; }
+html[dir="rtl"] .note:not(.annc) { border-radius: 10px 0 0 10px; } /* مستطيل الإعلان (.annc) له نصف قطره الخاص في الاتجاهين */
 html body .card b.sgt { color: var(--burg) !important; }
 p.verse.vsd { border-inline-start: 3px solid var(--gold); }
 html body #app .chs button { color: var(--burg); }
@@ -2437,13 +2442,14 @@ html body .btn:not(.alt):not(.dg):active {
 html body .btn.alt:not(:where(.vmenu2 .btn)) {
   background: var(--surface);
   color: var(--alt-ink, var(--burg));
-  border: 1px solid var(--gold);
+  border: 1px solid var(--alt-line, var(--gold));
   box-shadow: none;
 }
 html body .btn.alt:not(:where(.vmenu2 .btn)):active { transform: scale(.96); background: var(--alt-active, var(--gold-l)); }
 html body .btn.dg { background: #A32A2A; border-color: #A32A2A; color: #fff; }
 html body .btn.dg.o { background: var(--surface); color: #A32A2A; }
-html body .btn.alt.svr { color: #A32A2A; font-weight: 900; }
+/* زر «حفظ» بعد الحفظ: تعبئة ذهبية وإطار بوردو عشان يبان بوضوح (زي حالة .pen.on) */
+html body .btn.alt.svr { background: var(--gold); color: var(--burg); border-color: var(--burg); font-weight: 900; }
 html body .btn.alt.rpd { color: #d93025; border-color: #d93025; background: rgba(217,48,37,.12); }
 .svb.on { background: var(--gold) !important; color: var(--burg) !important; border-color: var(--gold) !important; }
 .pen { border-color: var(--gold); color: var(--burg); background: var(--surface); transition: transform .12s; }
@@ -3216,7 +3222,7 @@ var bprof=function(){
  /* شاشة المحفوظات */
  if(SS)return '<div class="row" style="margin:0 0 10px"><button class="btn alt" data-a="vp_sv">'+t("back")+'</button></div>'+svh();
  /* شاشة إعدادات الحساب */
- if(EI)return '<div class="card"><button class="btn alt" data-a="ac_cl" style="width:100%">'+L("→ رجوع للصفحة الشخصية","← Back to profile")+'</button></div>'+acp()+(isDev()?devStats():"");
+ if(EI)return '<div class="card"><button class="btn alt" data-a="ac_cl" style="width:100%">'+L("رجوع للصفحة الشخصية","Back to profile")+'</button></div>'+acp()+(isDev()?devStats():"");
  var a=ACC();DELA=false;EME=false;PWO=false;
  return '<div class="card"><div style="display:flex;align-items:center;gap:10px"><div class="avw" style="display:flex;flex-direction:column;align-items:center;gap:3px"><button class="ic av'+(navigator.onLine!==false?' on':'')+'" '+(a?'data-a="vp_ei" ':'')+'aria-label="account">'+ICO+'</button><span class="avl'+(navigator.onLine!==false?' on':'')+'">'+(navigator.onLine!==false?L("أونلاين","Online"):L("أوفلاين","Offline"))+'</span></div><div style="flex:1;min-width:0"><h2 style="margin:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap">'+'<span class="nmf">'+E(a?a.n:L("زائر","Guest"))+'</span>'+dmInbox()+'</h2>'+(a?unLine(a.uid):'')+'</div></div><p class="muted" style="margin:6px 0 0;font-size:13px">'+(a?L("دوس على الأيقونة لإعدادات صفحتك والخصوصية","Tap the icon for page settings and privacy"):L("دوس على زر تسجيل الدخول لدخول حسابك أو إنشاء حساب جديد","Tap Sign in to log in or create an account"))+'</p><div class="row" dir="ltr" style="justify-content:space-between;align-items:center">'+prow(a)+'</div></div>'+favBlock()
  +(window.rdBlock?window.rdBlock(UID2,true):'')};
@@ -5352,7 +5358,7 @@ function rowHTML(name,btns,auto){
 
 function memRow(m,btns){
   m=liveName(m);
-  return '<div style="display:flex;align-items:center;gap:8px;margin:0 0 8px"><button class="lnk" data-a="pv_o" data-id="'+E(m.u)+'" dir="'+(lang==="en"?"ltr":"rtl")+'" style="flex:1;min-width:0;overflow-wrap:anywhere;text-align:start;unicode-bidi:isolate;font-weight:700">'+E(m.n||L("عضو","Member"))+'</button>'+btns+'</div>'}
+  return '<div style="display:flex;align-items:center;gap:8px;margin:0 0 8px"><button class="lnk plain" data-a="pv_o" data-id="'+E(m.u)+'" dir="'+(lang==="en"?"ltr":"rtl")+'" style="flex:1;min-width:0;overflow-wrap:anywhere;text-align:start;unicode-bidi:isolate;font-weight:700">'+E(m.n||L("عضو","Member"))+'</button>'+btns+'</div>'}
 
 function ownerBlocks(g,w){
  var h="";
