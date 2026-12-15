@@ -1390,6 +1390,15 @@ p.verse.vhl {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.gmdel {
+  flex: none;
+  background: transparent;
+  border: 0;
+  padding: 2px 6px;
+  font-size: 16px;
+  opacity: .7;
+  cursor: pointer;
+}
 
 /* ====== الألعاب: توحيد الخط ====== */
 
@@ -2283,11 +2292,11 @@ div[style*="flex:1"]>h2+p.muted:has(>bdi[dir="ltr"]) {
   margin-top: -10px !important;
 }
 html[lang="en"] div[style*="flex:1"]>h2+p.muted:has(>bdi[dir="ltr"]) {
-  margin-top: -8px !important;
+  margin-top: -2px !important;
 }
 
-/* الكلام المثبت بخط bold */
-.annc {
+/* الكلام المثبت: bold افتراضيًا، وبيتغيّر من إعدادات الإعلان (annb) */
+.annc:not(.nb) {
   font-weight: 700 !important;
 }
 
@@ -2608,7 +2617,7 @@ function search(q){
 }
 /* مربع البحث ونتايجه: بيظهر في شاشة الكتاب المقدس تحت الأقسام */
 function bibSearchHTML(en){
-  var h='<div class="card"><input id="sq2" value="'+E(BQ)+'" placeholder="'+(en?"Search words (Arabic or English)":"ابحث عن الآية ...")+'"><div class="row"><button class="btn" data-a="vs">'+(en?"Search":"بحث")+'</button>'+(BQ?'<button class="btn alt" data-a="vsx">'+(en?"Clear":"مسح")+'</button>':'')+'</div></div>';
+  var h='<div class="card"><input id="sq2" value="'+E(BQ)+'" placeholder="'+(en?"Search for a verse ...":"ابحث عن الآية ...")+'"><div class="row"><button class="btn" data-a="vs">'+(en?"Search":"بحث")+'</button>'+(BQ?'<button class="btn alt" data-a="vsx">'+(en?"Clear":"مسح")+'</button>':'')+'</div></div>';
   if(!BQ)return h;
   var qen=qEn(BQ);
   if(!bibAll(qen))return h+bibWait(KEYS,en,qen);
@@ -3058,6 +3067,17 @@ var GCAP={1:2000,2:200,3:200,4:400},GBRD={1:"gmBoard",2:"g2Board",3:"g3Board",4:
 function gLoc(n,uid){try{return +localStorage.getItem("gu_"+n+"_"+uid)||0}catch(e){return 0}}
 function gSave(n,sc){var a=gMe();if(!a||!(sc>0))return;sc=Math.min(sc,GCAP[n]);if(sc>gLoc(n,a.uid)){try{localStorage.setItem("gu_"+n+"_"+a.uid,sc)}catch(e){}}}
 function gStat(n,t){if(t!=null)GST[n]=t;var b=document.getElementById(GBRD[n]);if(!b)return;var s=document.getElementById("gst"+n);if(!s){s=document.createElement("div");s.id="gst"+n;s.className="muted";s.style.cssText="margin-top:8px;font-size:13px";b.insertAdjacentElement("afterend",s)}s.textContent=GST[n]||""}
+/* حذف نتيجة من قائمة الأبطال (للمطور فقط): يمسح من السيرفر ومن ذاكرة الجهاز عشان ما ترجعش تترفع تاني */
+function gRow(n,x,i,me,md){return'<div class="gmrow'+(me&&x.id===me.uid?' me':'')+'"><span class="gmk">'+(md[i]||(i+1))+'</span><span class="gmn" dir="auto">'+E(x.n||"?")+'</span><b>'+x.s+'</b>'+(isDev()?'<button class="gmdel" data-a="g_del" data-g="'+n+'" data-id="'+E(x.id)+'" aria-label="'+E(L("حذف النتيجة","Delete score"))+'">\u{1F5D1}</button>':'')+'</div>'}
+function gDel(n,id){if(!isDev()||!id)return;var col=[null,GB,G2B,G3B,G4B][n];if(!col)return;
+ if(!confirm(L("تحذف النتيجة دي من القائمة؟","Delete this score from the leaderboard?")))return;
+ col.doc(id).delete().then(function(){
+  if(GOWN[n]&&GOWN[n].id===id)delete GOWN[n];
+  try{localStorage.removeItem("gu_"+n+"_"+id);var a=gMe();if(a&&a.uid===id)localStorage.removeItem("g"+n+"b")}catch(e){}
+  var f=function(l){return l.filter(function(x){return x.id!==id})};
+  if(n===1){GM=f(GM);gmFill()}else if(n===2){G2M=f(G2M);g2Fill()}else if(n===3){G3M=f(G3M);g3Fill()}else{G4M=f(G4M);g4Fill()}
+ }).catch(function(e){alert(L("ما اتحذفتش. اتأكد من قواعد Firestore (السماح للمطور بالحذف). ","Not deleted. Check the Firestore rules (allow the developer to delete). ")+"["+((e&&(e.code||e.message))||"unknown")+"]")})}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b||!b.dataset||b.dataset.a!=="g_del")return;e.stopImmediatePropagation();e.preventDefault();gDel(+b.dataset.g,b.dataset.id)},true);
 function gOk(){return L("✓ نتيجتك محفوظة","✓ Your score is saved")}
 function gBad(e){return L("⚠ نتيجتك لسه متسجلتش على السيرفر، هنحاول تاني لما تفتح الألعاب. ","⚠ Your score is not on the server yet; will retry next time. ")+"["+((e&&(e.code||e.message))||"unknown")+"]"}
 var GREG={};
@@ -3140,7 +3160,7 @@ function devStats(){if(!isDev())return '';
  return h+'</div>'}
 function annHTML(pg){var d=isDev(),s=pg?"_"+pg:"",dp=pg?' data-pg="'+pg+'"':'',a=lang==="en"&&CFG["anne"+s]?CFG["anne"+s]:CFG["ann"+s];var h;if(!a)h=d?'<div class="row" style="margin:0 0 10px"><button class="btn alt" data-a="cf_n"'+dp+'>+ '+L("إعلان","Announcement")+'</button></div>':'';else h='<div class="card note" style="white-space:pre-wrap">\u{1F4E2} '+E(a)+(d?' <button class="ic" data-a="cf_n"'+dp+' aria-label="edit">'+PEN+'</button>':'')+'</div>';
  return h+(window.bxPageHTML?bxPageHTML(pg):"")}
-function nform(){var s=CFE&&CFE.pg?"_"+CFE.pg:"";return '<b>'+L("الإعلان","Announcement")+'</b><label>'+L("النص (عربي)","Text (Arabic)")+'</label><textarea class="acf" id="cf_an" style="min-height:90px">'+E(CFG["ann"+s]||"")+'</textarea><label>Text (English)</label><textarea class="acf" id="cf_ane" dir="ltr" style="min-height:90px">'+E(CFG["anne"+s]||"")+'</textarea>'}
+function nform(){var s=CFE&&CFE.pg?"_"+CFE.pg:"";return '<b>'+L("الإعلان","Announcement")+'</b><label>'+L("النص (عربي)","Text (Arabic)")+'</label><textarea class="acf" id="cf_an" style="min-height:90px">'+E(CFG["ann"+s]||"")+'</textarea><label>Text (English)</label><textarea class="acf" id="cf_ane" dir="ltr" style="min-height:90px">'+E(CFG["anne"+s]||"")+'</textarea><label class="tg"><span>'+L("خط عريض (Bold)","Bold text")+'</span><input type="checkbox" class="acf" id="cf_ab"'+(CFG["annb"+s]===0?'':' checked')+'></label>'}
 function pvBtn(){var en=lang==="en",n=ACC()?((IU[PV]||{}).sv||[]).length:null;return '<div class="row" dir="ltr" style="display:flex;margin-top:12px;justify-content:'+(en?'flex-end':'flex-start')+'"><button class="btn alt" data-a="pv_sv" dir="'+(en?"ltr":"rtl")+'" style="'+BSZ+'">'+CRS.replace('width="20" height="20"','width="16" height="16"')+' '+L("المحفوظات","Saved")+(n===null?'':' ('+n+')')+'</button></div>'}
 /* ===== صفحة مستخدم آخر (PV) =====
    بتتحدد: إنجازاته (ACHV) ← مفضلته الكاملة (PVS) ← صفحته: الاسم والمعلومات + شارات + المفضلة + القراءة (+ للمطوّر: بياناته وكارت إحصاءاته).
@@ -3216,7 +3236,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
  function ix(){var T2=cfTabs();for(var i=0;i<T2.length;i++)if(T2[i].id===CFE.id)return i;return -1}
  if(a==="cf_a")CFE={k:"a"};else if(a==="cf_t")CFE={k:"t",id:b.dataset.id};else if(a==="cf_n")CFE={k:"n",pg:b.dataset.pg||""};else if(a==="cf_x")CFE=null;
  else if(a==="cf_nd"){var ns=CFE&&CFE.pg?"_"+CFE.pg:"";CFG["ann"+ns]="";CFG["anne"+ns]="";cfSave();CFE=null}
- else if(a==="cf_s"&&CFE){if(CFE.k==="n"){var ns2=CFE.pg?"_"+CFE.pg:"";CFG["ann"+ns2]=gv("cf_an").trim();CFG["anne"+ns2]=gv("cf_ane").trim();cfSave();CFE=null;render();return}var n=gv("cf_n").trim(),ne=gv("cf_ne").trim();if(!n)return alert(L("الاسم فاضي","Name is empty"));
+ else if(a==="cf_s"&&CFE){if(CFE.k==="n"){var ns2=CFE.pg?"_"+CFE.pg:"";CFG["ann"+ns2]=gv("cf_an").trim();CFG["anne"+ns2]=gv("cf_ane").trim();CFG["annb"+ns2]=document.getElementById("cf_ab").checked?1:0;cfSave();CFE=null;render();return}var n=gv("cf_n").trim(),ne=gv("cf_ne").trim();if(!n)return alert(L("الاسم فاضي","Name is empty"));
   if(CFE.k==="a"){CFG.app=n;if(ne)CFG.appe=ne;var c=gv("cf_c").trim();if(c)CFG.acc=c;CFG.noreg=document.getElementById("cf_rg").checked?1:0}
   else{var T3=cfTabs(),i3=ix();if(i3<0)return;var tb=T3[i3];tb.name=n;if(ne)tb.ne=ne;var bk=(tb.blocks||[]).filter(function(x){return x.t==="text"})[0];if(bk){bk.title=gv("cf_bt");bk.body=gv("cf_bb");bk.te=gv("cf_bte");bk.be=gv("cf_bbe")}}
   cfSave();CFE=null}
@@ -3565,7 +3585,7 @@ var CROSS='<svg class="acx" viewBox="0 0 24 32" width="28" height="37" aria-hidd
 var NM={h:"قلب",l:"لايك"};
 function btn(k,d,pg){var a=d[k]||[],on=a.indexOf(UID2)>-1;return '<button type="button" class="alk'+(on?' on':'')+'" data-alk="'+k+'"'+(pg?' data-pg="'+pg+'"':'')+' aria-pressed="'+on+'" aria-label="'+NM[k]+'">'+IC[k]+'<span>'+(a.length+((d.hx&&d.hx[k])||0))+'</span></button>'}
 annHTML=function(pg){var h=_ann(pg);var o='<div class="card note" style="white-space:pre-wrap">';if(h.indexOf(o)<0)return h;var d=ANL[aid(pg)]||{};
- return h.replace(o,'<div class="card note annc" dir="auto" style="white-space:pre-wrap"><div class="alc" dir="ltr"><div class="acc">'+CROSS+'</div><div class="alr">'+btn("h",d,pg)+btn("l",d,pg)+'</div></div>')};
+ return h.replace(o,'<div class="card note annc'+(CFG["annb"+(pg?"_"+pg:"")]===0?' nb':'')+'" dir="auto" style="white-space:pre-wrap"><div class="alc" dir="ltr"><div class="acc">'+CROSS+'</div><div class="alr">'+btn("h",d,pg)+btn("l",d,pg)+'</div></div>')};
 
 function save(){try{localStorage.setItem("annlk",JSON.stringify(ANL))}catch(e){}}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-alk]");if(!b)return;e.stopImmediatePropagation();
@@ -3778,7 +3798,7 @@ function gmBest(){return Math.max(gmLb(),g1Loc())}
 function gmBoardHTML(){if(GERR&&!GM.length)return'<p class="muted" style="margin:8px 0 0">'+L("القائمة مش متاحة دلوقتي.","Leaderboard unavailable.")+(isDev()?" (gscores rules)":"")+'</p>';
  var l=GM.slice().sort(function(a,b){return b.s-a.s||a.ts-b.ts}),me=gmMe(),md=["\u{1F947}","\u{1F948}","\u{1F949}"];
  if(!l.length)return'<p class="muted" style="margin:8px 0 0">'+L("لسه مفيش حد سجّل. كن أول واحد!","No scores yet. Be the first!")+'</p>';
- var row=function(x,i){return'<div class="gmrow'+(me&&x.id===me.uid?' me':'')+'"><span class="gmk">'+(md[i]||(i+1))+'</span><span class="gmn" dir="auto">'+E(x.n||"?")+'</span><b>'+x.s+'</b></div>'};
+ var row=function(x,i){return gRow(1,x,i,me,md)};
  var h=l.slice(0,30).map(row).join("");
  if(me){var ix=l.findIndex(function(x){return x.id===me.uid});if(ix>=30)h+='<div class="muted" style="text-align:center">\u22EF</div>'+row(l[ix],ix)}
  return h}
@@ -3856,7 +3876,7 @@ function g2Best(){return Math.max(g2Lb(),g2Loc())}
 function g2BoardHTML(){if(G2ERR&&!G2M.length)return'<p class="muted" style="margin:8px 0 0">'+L("القائمة مش متاحة دلوقتي.","Leaderboard unavailable.")+(isDev()?" (gscores2 rules)":"")+'</p>';
  var l=G2M.slice().sort(function(a,b){return b.s-a.s||a.ts-b.ts}),me=gmMe(),md=["\u{1F947}","\u{1F948}","\u{1F949}"];
  if(!l.length)return'<p class="muted" style="margin:8px 0 0">'+L("لسه مفيش حد سجّل. كن أول واحد!","No scores yet. Be the first!")+'</p>';
- var row=function(x,i){return'<div class="gmrow'+(me&&x.id===me.uid?' me':'')+'"><span class="gmk">'+(md[i]||(i+1))+'</span><span class="gmn" dir="auto">'+E(x.n||"?")+'</span><b>'+x.s+'</b></div>'};
+ var row=function(x,i){return gRow(2,x,i,me,md)};
  var h=l.slice(0,30).map(row).join("");
  if(me){var ix=l.findIndex(function(x){return x.id===me.uid});if(ix>=30)h+='<div class="muted" style="text-align:center">\u22EF</div>'+row(l[ix],ix)}
  return h}
@@ -3907,7 +3927,7 @@ function g3Best(){return Math.max(g3Lb(),g3Loc())}
 function g3BoardHTML(){if(G3ERR&&!G3M.length)return'<p class="muted" style="margin:8px 0 0">'+L("القائمة مش متاحة دلوقتي.","Leaderboard unavailable.")+'</p>';
  var l=G3M.slice().sort(function(a,b){return b.s-a.s||a.ts-b.ts}),me=gmMe(),md=["\u{1F947}","\u{1F948}","\u{1F949}"];
  if(!l.length)return'<p class="muted" style="margin:8px 0 0">'+L("لسه مفيش حد سجّل. كن أول واحد!","No scores yet. Be the first!")+'</p>';
- var row=function(x,i){return'<div class="gmrow'+(me&&x.id===me.uid?' me':'')+'"><span class="gmk">'+(md[i]||(i+1))+'</span><span class="gmn" dir="auto">'+E(x.n||"?")+'</span><b>'+x.s+'</b></div>'};
+ var row=function(x,i){return gRow(3,x,i,me,md)};
  var h=l.slice(0,30).map(row).join("");
  if(me){var ix=l.findIndex(function(x){return x.id===me.uid});if(ix>=30)h+='<div class="muted" style="text-align:center">\u22EF</div>'+row(l[ix],ix)}
  return h}
@@ -3957,7 +3977,7 @@ function g4Lv(){return"❤️".repeat(Math.max(0,G4.lv))+"\u{1F5A4}".repeat(3-Ma
 function g4BoardHTML(){if(G4ERR&&!G4M.length)return'<p class="muted" style="margin:8px 0 0">'+L("القائمة مش متاحة دلوقتي.","Leaderboard unavailable.")+(isDev()?" (gscores4 rules)":"")+'</p>';
  var l=G4M.slice().sort(function(a,b){return b.s-a.s||a.ts-b.ts}),me=gmMe(),md=["\u{1F947}","\u{1F948}","\u{1F949}"];
  if(!l.length)return'<p class="muted" style="margin:8px 0 0">'+L("لسه مفيش حد سجّل. كن أول واحد!","No scores yet. Be the first!")+'</p>';
- var row=function(x,i){return'<div class="gmrow'+(me&&x.id===me.uid?' me':'')+'"><span class="gmk">'+(md[i]||(i+1))+'</span><span class="gmn" dir="auto">'+E(x.n||"?")+'</span><b>'+x.s+'</b></div>'};
+ var row=function(x,i){return gRow(4,x,i,me,md)};
  var h=l.slice(0,30).map(row).join("");
  if(me){var ix=l.findIndex(function(x){return x.id===me.uid});if(ix>=30)h+='<div class="muted" style="text-align:center">⋯</div>'+row(l[ix],ix)}
  return h}
