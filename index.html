@@ -1399,6 +1399,12 @@ p.verse.vhl {
   opacity: .7;
   cursor: pointer;
 }
+.gmdel.gmsure {
+  opacity: 1;
+  font-size: 13px;
+  font-weight: 700;
+  color: #b3261e;
+}
 
 /* ====== الألعاب: توحيد الخط ====== */
 
@@ -3069,15 +3075,22 @@ function gSave(n,sc){var a=gMe();if(!a||!(sc>0))return;sc=Math.min(sc,GCAP[n]);i
 function gStat(n,t){if(t!=null)GST[n]=t;var b=document.getElementById(GBRD[n]);if(!b)return;var s=document.getElementById("gst"+n);if(!s){s=document.createElement("div");s.id="gst"+n;s.className="muted";s.style.cssText="margin-top:8px;font-size:13px";b.insertAdjacentElement("afterend",s)}s.textContent=GST[n]||""}
 /* حذف نتيجة من قائمة الأبطال (للمطور فقط): يمسح من السيرفر ومن ذاكرة الجهاز عشان ما ترجعش تترفع تاني */
 function gRow(n,x,i,me,md){return'<div class="gmrow'+(me&&x.id===me.uid?' me':'')+'"><span class="gmk">'+(md[i]||(i+1))+'</span><span class="gmn" dir="auto">'+E(x.n||"?")+'</span><b>'+x.s+'</b>'+(isDev()?'<button class="gmdel" data-a="g_del" data-g="'+n+'" data-id="'+E(x.id)+'" aria-label="'+E(L("حذف النتيجة","Delete score"))+'">\u{1F5D1}</button>':'')+'</div>'}
-function gDel(n,id){if(!isDev()||!id)return;var col=[null,GB,G2B,G3B,G4B][n];if(!col)return;
- if(!confirm(L("تحذف النتيجة دي من القائمة؟","Delete this score from the leaderboard?")))return;
+/* تأكيد الحذف بضغطتين داخل التطبيق (بدل confirm/alert: بتتمنع في بعض المتصفحات والـ WebView فبيبان إن مفيش حاجة بتحصل) */
+var GDK="",GDT=0;
+function gDelReset(btn){GDK="";clearTimeout(GDT);if(btn&&btn.isConnected){btn.textContent="\u{1F5D1}";btn.classList.remove("gmsure")}}
+function gDel(n,id,btn){if(!isDev()||!id)return;var col=[null,GB,G2B,G3B,G4B][n];
+ if(!col){gStat(n,L("القائمة لسه بتتحمّل، جرّب تاني بعد ثانية.","The board is still loading, try again."));return}
+ var k=n+"_"+id;
+ if(GDK!==k){gDelReset(btn);GDK=k;if(btn){btn.textContent=L("تأكيد؟","Sure?");btn.classList.add("gmsure")}gStat(n,L("اضغط تاني للتأكيد على حذف النتيجة","Tap again to confirm deleting this score"));GDT=setTimeout(function(){gDelReset(btn);gStat(n,"")},4000);return}
+ gDelReset(btn);gStat(n,L("جاري الحذف…","Deleting…"));
  col.doc(id).delete().then(function(){
+  gStat(n,L("✓ اتحذفت النتيجة","✓ Score deleted"));
   if(GOWN[n]&&GOWN[n].id===id)delete GOWN[n];
   try{localStorage.removeItem("gu_"+n+"_"+id);var a=gMe();if(a&&a.uid===id)localStorage.removeItem("g"+n+"b")}catch(e){}
   var f=function(l){return l.filter(function(x){return x.id!==id})};
   if(n===1){GM=f(GM);gmFill()}else if(n===2){G2M=f(G2M);g2Fill()}else if(n===3){G3M=f(G3M);g3Fill()}else{G4M=f(G4M);g4Fill()}
- }).catch(function(e){alert(L("ما اتحذفتش. اتأكد من قواعد Firestore (السماح للمطور بالحذف). ","Not deleted. Check the Firestore rules (allow the developer to delete). ")+"["+((e&&(e.code||e.message))||"unknown")+"]")})}
-document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b||!b.dataset||b.dataset.a!=="g_del")return;e.stopImmediatePropagation();e.preventDefault();gDel(+b.dataset.g,b.dataset.id)},true);
+ }).catch(function(e){gStat(n,L("⚠ ما اتحذفتش. اتأكد من قواعد Firestore (السماح للمطور بالحذف). ","⚠ Not deleted. Check the Firestore rules (allow the developer to delete). ")+"["+((e&&(e.code||e.message))||"unknown")+"]")})}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b||!b.dataset||b.dataset.a!=="g_del")return;e.stopImmediatePropagation();e.preventDefault();gDel(+b.dataset.g,b.dataset.id,b)},true);
 function gOk(){return L("✓ نتيجتك محفوظة","✓ Your score is saved")}
 function gBad(e){return L("⚠ نتيجتك لسه متسجلتش على السيرفر، هنحاول تاني لما تفتح الألعاب. ","⚠ Your score is not on the server yet; will retry next time. ")+"["+((e&&(e.code||e.message))||"unknown")+"]"}
 var GREG={};
