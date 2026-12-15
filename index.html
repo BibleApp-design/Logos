@@ -162,6 +162,17 @@ main {
 .card {
   padding: 16px;
   margin-bottom: 14px;
+  /* كل المستطيلات: الكلام bold، والنص مايخرجش منها أبدًا (الروابط الطويلة بتتكسر جوه المستطيل) */
+  font-weight: 700;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+.card img,
+.card video {
+  max-width: 100%;
+  height: auto;
 }
 .verse {
   font-family: Amiri,"Traditional Arabic",serif;
@@ -270,7 +281,9 @@ input,
 textarea,
 select {
   width: 100%;
+  max-width: 100%;
   font: inherit;
+  font-weight: 700;
   padding: 9px 10px;
   border-radius: 8px;
   border: 1px solid var(--line);
@@ -1084,6 +1097,19 @@ html:not(.rl) header {
 }
 .vmenu2 svg {
   flex: none;
+}
+button.hit {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+button.hit.vsd {
+  border-color: var(--accent);
+}
+button.hit.vhl {
+  background: rgba(184,134,11,.24);
+  box-shadow: 0 0 0 4px rgba(184,134,11,.24);
+  transition: background .15s,box-shadow .15s;
 }
 p.verse.vhl {
   background: rgba(184,134,11,.24);
@@ -2589,7 +2615,7 @@ function bibSearchHTML(en){
   var rs=search(BQ);
   h+='<h2>'+(en?"Results":"النتائج")+' ('+(rs.length>=40?"+":"")+(en?rs.length:ar(rs.length))+')</h2>';
   if(!rs.length)h+='<div class="card"><p class="muted">'+(en?"No results.":"لا توجد نتائج.")+'</p></div>';
-  rs.forEach(function(x){h+='<button class="hit" data-a="go" data-i="'+x[0]+'" data-c="'+x[1]+'"><b>'+E(bn(ALL[x[0]]))+" "+(en?x[1]+1:ar(x[1]+1))+": "+(en?x[2]+1:ar(x[2]+1))+'</b><br>'+E(x[3])+'</button>'});
+  rs.forEach(function(x){var vk=en?vref(EN66[x[0]]||ALL[x[0]],x[1]+1,x[2]+1,1):vref(ALL[x[0]],x[1]+1,x[2]+1,0);h+='<button class="hit'+(isS(vk)?' vsd':'')+'" data-a="go" data-i="'+x[0]+'" data-c="'+x[1]+'" data-vr="'+E(vk)+'" data-vx="'+E(en?String(x[3]).replace(/[\[\]]/g,""):x[3])+'" data-vd="'+E(vk)+'" data-vl="'+(en?'en':'ar')+'"><b>'+E(bn(ALL[x[0]]))+" "+(en?x[1]+1:ar(x[1]+1))+": "+(en?x[2]+1:ar(x[2]+1))+'</b><br>'+E(x[3])+'</button>'});
   return h
 }
 /* ===== تبويب الكتاب المقدس والأقسام =====
@@ -3219,7 +3245,7 @@ function tfView(){
  h='<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><h2 style="margin:0;line-height:38px">'+(en?"Commentary on ":"تفسير ")+E(chLab(BR.b,BR.c,en))+'</h2><button class="btn alt" data-a="tx" style="margin-'+(en?'left':'right')+':auto">'+(en?"Back":"رجوع")+'</button></div>';
  h+='<div class="card"><p class="ref" style="'+REFS+'">'+E(nm)+" "+cl2(B,BR.c,en)+'</p>';
  if(TE&&TE.f==="t"&&dv)h+=teForm(en?r.te:r.t);else if((en?r.te:r.t)||dv)h+=GOLD+((en?r.te:r.t)?E(en?r.te:r.t):'<span class="muted" style="font-weight:400">'+L("(بدون عنوان للتفسير)","(no title)")+'</span>')+tePen("t",0)+'</p>';
- parts.forEach(function(p,i){if(TE&&TE.f==="p"&&TE.i===i&&dv)h+=teForm(p);else h+='<p class="verse" style="white-space:pre-wrap;font-weight:400">'+E(p)+tePen("p",i)+'</p>'});
+ parts.forEach(function(p,i){if(TE&&TE.f==="p"&&TE.i===i&&dv)h+=teForm(p);else h+='<p class="verse" style="white-space:pre-wrap">'+E(p)+tePen("p",i)+'</p>'});
  if(TE&&TE.f==="p"&&TE.i===-1&&dv)h+=teForm("");
  if(!parts.length&&!(TE&&TE.f==="p"))h+='<p class="muted">'+(en?"No commentary for this chapter yet.":"لا يوجد تفسير لهذا الأصحاح بعد.")+'</p>';
  if(dv&&!(TE&&TE.f==="p"&&TE.i===-1))h+='<div class="row"><button class="btn alt" data-a="te_e" data-f="p" data-i="-1">'+L("+ إضافة فقرة","+ Add paragraph")+'</button></div>';
@@ -3251,14 +3277,14 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
  function show(p,y){hide();t0=Date.now();HL=p;p.classList.add("vhl");var d=grp(p);d.style.top=clampTop((y||200)-80)+"px"}
  function fb(t){var a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(x){}a.remove()}
  function cp(t){try{if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).catch(function(){fb(t)})}catch(x){}fb(t);return Promise.resolve()}
- function pick(e){var el=e.target&&e.target.closest?e.target.closest("p[data-vr]"):null;return el&&!e.target.closest("button")?el:null}
+ function pick(e){var el=e.target&&e.target.closest?e.target.closest("p[data-vr],button.hit[data-vr]"):null;if(!el)return null;var bt=e.target.closest("button");return !bt||bt===el?el:null}
  function clr(){if(T){clearTimeout(T);T=null}}
  document.addEventListener("touchstart",function(e){var p=pick(e);if(!p)return;var t=e.touches[0];sx=t.clientX;sy=t.clientY;clr();T=setTimeout(function(){T=null;show(p,sy);if(navigator.vibrate)try{navigator.vibrate(15)}catch(x){}},500)},{passive:true});
  document.addEventListener("touchmove",function(e){if(!T)return;var t=e.touches[0];if(Math.abs(t.clientX-sx)>10||Math.abs(t.clientY-sy)>10)clr()},{passive:true});
  ["touchend","touchcancel"].forEach(function(n){document.addEventListener(n,clr,{passive:true})});
  window.addEventListener("scroll",function(){if(M.length&&Date.now()-t0>400)hide()},true);
  document.addEventListener("contextmenu",function(e){var p=pick(e);if(!p)return;e.preventDefault();clr();show(p,e.clientY)});
- document.addEventListener("click",function(e){if(!M.length)return;var b=e.target.closest&&e.target.closest(".vmenu2 button");
+ document.addEventListener("click",function(e){var ht=e.target.closest&&e.target.closest("button.hit[data-vr]");if(ht&&Date.now()-t0<900){e.stopImmediatePropagation();e.preventDefault();return}if(!M.length)return;var b=e.target.closest&&e.target.closest(".vmenu2 button");
   if(!b){if(Date.now()-t0>400&&!(e.target.closest&&e.target.closest(".vmenu2")))hide();return}
   if(b.dataset.a==="vcopy"){e.stopImmediatePropagation();var t=b.dataset.t;hide();cp(t).then(function(){alert(L("تم النسخ ✓","Copied ✓"))});return}
   var y=app.scrollTop,w=window.scrollY;hide();setTimeout(function(){app.scrollTop=y;window.scrollTo(0,w)},0)},true);
@@ -4289,7 +4315,7 @@ function dlyPanel(kind){if(DMG!==kind)return '';var v=kind==="dv",l=v?dvList():f
  l.forEach(function(it,i){var r=v?dvRes(it,false):fqRes(it,false);h+='<div style="display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)"><span dir="auto" style="flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+E(r.r)+' — '+E(r.t)+'</span><button class="ic" data-a="dg_e" data-k="'+kind+'" data-i="'+i+'">'+PEN+'</button><button class="ic" data-a="dg_t" data-k="'+kind+'" data-i="'+i+'" title="'+L("اعرضها اليوم","Show today")+'">\u{1F4CC}</button><button class="ic" data-a="dg_d" data-k="'+kind+'" data-i="'+i+'">\u{1F5D1}\uFE0F</button></div>'});
  if(DME&&DME.k===kind)h+=dlyForm(kind);else h+='<div class="row"><button class="btn alt" data-a="dg_n" data-k="'+kind+'">+ '+L("إضافة","Add")+'</button></div><p class="muted" style="font-size:12px;margin:6px 0 0">\u{1F4CC} '+L("= اعرضها اليوم. والباقي بيتغيّر كل يوم بالترتيب.","= show it today. The rest rotate daily in order.")+'</p>';
  return h+'</div>'}
-function dlyCard(kind,title,id,ref,tx,end){var dv=isDev(),sd=isS(ref),en2=kind==="dv"?"("+(end||ref)+")":(end||ref);return '<h2 style="text-align:center;margin:18px 0 10px">'+title+'</h2><div class="card" style="padding:12px 14px">'+(dv?'<p class="pom" style="margin:0 0 4px;display:flex;justify-content:flex-end"><button class="ic" data-a="dg_m" data-k="'+kind+'" aria-label="edit">\u2699\uFE0F</button></p>':'')+'<p dir="auto" style="margin:0;font-size:16px;line-height:1.9;font-weight:600">'+E(tx)+' <span style="color:var(--accent);font-weight:700;font-size:14px;white-space:nowrap">'+E(en2)+'</span></p><div class="row" style="margin:8px 0 0;gap:6px;display:flex;justify-content:flex-end">'+dlyHeart(id)+'<button class="btn alt'+(sd?' svr':'')+'" data-a="save" data-r="'+E(ref)+'" data-x="'+E(tx)+'" style="padding:4px 10px;font-size:14px;min-height:0">'+L("حفظ","Save")+'</button></div>'+dlyPanel(kind)+'</div>'}
+function dlyCard(kind,title,id,ref,tx,end){var dv=isDev(),sd=isS(ref),en2=kind==="dv"?"("+(end||ref)+")":(end||ref);return '<h2 style="text-align:center;margin:18px 0 10px">'+title+'</h2><div class="card" style="padding:12px 14px">'+(dv?'<p class="pom" style="margin:0 0 4px;display:flex;justify-content:flex-end"><button class="ic" data-a="dg_m" data-k="'+kind+'" aria-label="edit">\u2699\uFE0F</button></p>':'')+'<p dir="auto" style="margin:0;font-size:16px;line-height:1.9">'+E(tx)+' <span style="color:var(--accent);font-weight:700;font-size:14px;white-space:nowrap">'+E(en2)+'</span></p><div class="row" style="margin:8px 0 0;gap:6px;display:flex;justify-content:flex-end">'+dlyHeart(id)+'<button class="btn alt'+(sd?' svr':'')+'" data-a="save" data-r="'+E(ref)+'" data-x="'+E(tx)+'" style="padding:4px 10px;font-size:14px;min-height:0">'+L("حفظ","Save")+'</button></div>'+dlyPanel(kind)+'</div>'}
 function dlyVerse(){var en=lang==="en",l=dvList(),r=dvRes(l[dlyPick("dv",l)],en);if(r.w)return '<h2 style="text-align:center;margin:18px 0 10px">'+L("آية اليوم","Verse of the Day")+'</h2><div class="card" style="padding:12px 14px"><p class="muted" style="margin:0">…</p></div>';return dlyCard("dv",L("آية اليوم","Verse of the Day"),"dv"+dlyDay(),r.r,r.t,r.r)}
 function dlyQuote(){var en=lang==="en",l=fqList(),r=fqRes(l[dlyPick("fq",l)],en);return dlyCard("fq",L("أقوال الآباء","Sayings of the Fathers"),"fq"+dlyDay(),r.r+" \u2014 "+r.t.slice(0,18),r.t,"\u2014 "+r.r)}
 /* ===== تبويب الكتاب المقدس: مستطيلات الأقسام (الكتاب المقدس / السنكسار / الأجبية / الخولاجي / الإبصلمودية / البصخة) ===== */
