@@ -2575,6 +2575,9 @@ a { color: var(--burg-l); }
   * { transition-duration: .01ms !important; }
 }
 
+/* صورة الميلاد (الرئيسية فقط): تتوسّط المساحة الفاضية تحت المستطيلات، وحافتها السفلية تذوب في الخلفية */
+main:has(>.home-art){display:flex;flex-direction:column}
+.home-art{display:block;flex:none;width:100%;max-width:520px;height:auto;margin:auto;filter:sepia(.4) saturate(.95);-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
 </style></head>
 <body>
 <header><h1 id="ttl"></h1><div class="tools"><button data-a="dn" id="fdn" style="display:none">خط -</button><button data-a="up" id="fup" style="display:none">خط +</button><button data-a="art_v" id="artb" style="display:none"></button><button data-a="lang" id="lg"></button></div></header>
@@ -5475,7 +5478,7 @@ function subHead(pg,t,x,bk,ut){var tt=t==null?L("منشورات المستخدم
 window.grHome=function(){
  if(GRPV==="g"){var inG=!!GOPEN&&!GCF&&!GSF;return subHead("gg",inG?E(GOPEN.n):L("المجموعات","Groups"),inG&&!GMEM?pinBox(GOPEN,isOwner(GOPEN)):"",!GOPEN,inG)+groupsPage()}
  if(GRPV==="h")return subHead("gh",L("آية اليوم","Verse of the day"),"",1)+vcomp()+homeBody();
- return homeHead()+tabsHTML()};
+ return homeHead()+tabsHTML()+'<img class="home-art" src="nativity.webp" width="900" height="600" alt="" decoding="async">'};
 
 /* ---------- ضغط مطوّل على منشور في المجموعة: تعديل / حذف (نفس قائمة منشوراتي) ---------- */
 var GM=null,GMT=null,gmx=0,gmy=0,gmt0=0,
