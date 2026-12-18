@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>اللوغوس</title>
+<title>آجيوس</title>
 <link rel="manifest" href="manifest.json">
 <!-- Firebase: ابدأ الاتصال والتحميل من أول الصفحة. رقم النسخة (10.14.1) لازم يطابق المتغير B في سكربت الـ module -->
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
@@ -13,17 +13,17 @@
 <meta name="theme-color" content="#4B1420">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="اللوغوس">
+<meta name="apple-mobile-web-app-title" content="آجيوس">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-512.png">
 <!-- الخطوط: اتصال مبكر، والـ stylesheet بتتحمّل بدون ما تعطّل أول عرض (media=print ثم all بعد التحميل).
      لحد ما توصل بتظهر الخطوط البديلة (system-ui/Tahoma) ثم تتبدّل. لو غيّرت الرابط غيّره في السطرين. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;700;900&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;700;900&display=swap"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;700;900&family=Noto+Naskh+Arabic:wght@700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;700;900&family=Noto+Naskh+Arabic:wght@700&display=swap"></noscript>
 <style>
-/* LOGOS
+/* AGIOS
    ترتيب القواعد مهم: القاعدة الأحدث تغلب الأقدم لو نفس الأولوية.
    كل قسم تحته عنوانه، والتعليقات الوصفية الأصلية محفوظة. */
 
@@ -620,7 +620,7 @@ nav button {
   z-index: 2;
 }
 
-/* ====== هوية اللوغوس: رق ومداد ====== */
+/* ====== هوية آجيوس: رق ومداد ====== */
 
 body {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .12 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -635,6 +635,7 @@ header h1 {
   font-family: Cairo,system-ui,Tahoma,sans-serif;
   font-size: 21px;
   font-weight: 900;
+  line-height: 30px; /* = ارتفاع اللوجو الإنجليزي وأزرار الشريط، فيتساوى طول الشريط في اللغتين */
   color: var(--bar);
   -webkit-text-stroke: .5px currentColor;
   letter-spacing: 0;
@@ -2384,6 +2385,15 @@ html body header h1#ttl {
   color: #fff !important;
   letter-spacing: .3px;
 }
+/* عنوان التطبيق بالعربي: Noto Naskh Arabic بحجم أكبر. الـ !important لأن "تثبيت الخط العام" بيفرض خط النظام بـ !important على كل العناصر.
+   ارتفاع السطر ثابت 30px من قاعدة header h1، فالتكبير مبيطوّلش الشريط. */
+html[lang="ar"] body header h1#ttl {
+  font-family: "Noto Naskh Arabic",system-ui,Tahoma,sans-serif !important;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0;
+  -webkit-text-stroke: 0;
+}
 html body header .tools button,
 #lg, #artb, #fdn, #fup {
   background: var(--surface) !important;
@@ -2753,8 +2763,8 @@ onUser:function(cb){return Au.onAuthStateChanged(auth,cb)}
 <script id="mj">
 var BOOKS={"العهد القديم":["التكوين","الخروج","اللاويين","العدد","التثنية","يشوع","القضاة","راعوث","صموئيل الأول","صموئيل الثاني","الملوك الأول","الملوك الثاني","أخبار الأيام الأول","أخبار الأيام الثاني","عزرا","نحميا","أستير","أيوب","المزامير","الأمثال","الجامعة","نشيد الأنشاد","إشعياء","إرميا","مراثي إرميا","حزقيال","دانيال","هوشع","يوئيل","عاموس","عوبديا","يونان","ميخا","ناحوم","حبقوق","صفنيا","حجي","زكريا","ملاخي"],"العهد الجديد":["متى","مرقس","لوقا","يوحنا","أعمال الرسل","رومية","كورنثوس الأولى","كورنثوس الثانية","غلاطية","أفسس","فيلبي","كولوسي","تسالونيكي الأولى","تسالونيكي الثانية","تيموثاوس الأولى","تيموثاوس الثانية","تيطس","فليمون","العبرانيين","يعقوب","بطرس الأولى","بطرس الثانية","يوحنا الأولى","يوحنا الثانية","يوحنا الثالثة","يهوذا","رؤيا يوحنا"]};
 var ALL=BOOKS["العهد القديم"].concat(BOOKS["العهد الجديد"]);
-var T={ar:{app:"اللوغوس",home:"الرئيسية",bible:"القراءات",vid:"الفيديو",me:"الصفحة الشخصية",sv:"آياتي المفضلة",save:"احفظ",saved:"محفوظة ✓",share:"شارك",back:"رجوع",none:"لا توجد آيات محفوظة بعد."},
-en:{app:"The Logos",home:"Home",bible:"Readings",vid:"Videos",me:"Profile",sv:"My favorite verses",save:"Save",saved:"Saved ✓",share:"Share",back:"Back",none:"No saved verses yet."}};
+var T={ar:{app:"آجيوس",home:"الرئيسية",bible:"القراءات",vid:"الفيديو",me:"الصفحة الشخصية",sv:"آياتي المفضلة",save:"احفظ",saved:"محفوظة ✓",share:"شارك",back:"رجوع",none:"لا توجد آيات محفوظة بعد."},
+en:{app:"Agios",home:"Home",bible:"Readings",vid:"Videos",me:"Profile",sv:"My favorite verses",save:"Save",saved:"Saved ✓",share:"Share",back:"Back",none:"No saved verses yet."}};
 window.alert=function(m){var x=document.getElementById("ts");x.textContent=m;x.style.display="block";clearTimeout(window._t);window._t=setTimeout(function(){x.style.display="none"},2500)};
 var DB,view="home",lang="ar",fs=24,sv=[],app=document.getElementById("app");
 function ld(){try{DB=JSON.parse(localStorage.getItem("db"));sv=JSON.parse(localStorage.getItem("sv"))||[];fs=+localStorage.getItem("fs")||24;lang=localStorage.getItem("lg")||"ar"}catch(e){}if(!DB||typeof DB!=="object")DB={};if(!sv.push)sv=[];BR.m=lang==="en"?"en":"both"}
@@ -3966,8 +3976,8 @@ bvid=function(){if(MS&&catT(MS)==="g")return gamePage();if(MS===""||!cget(MS)){M
  return h+'</div>'+backBar(cn(MS),1)};
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest('button[data-a="sh_s"]');if(!b)return;e.stopImmediatePropagation();var u=b.dataset.u;if(navigator.share){navigator.share({title:document.title,url:u}).catch(function(){})}else{try{navigator.clipboard.writeText(u).then(function(){alert(L("اتنسخ الرابط","Link copied"))},function(){prompt("",u)})}catch(x){prompt("",u)}}},true);
 
-var LOGOSVG="<svg viewBox=\"-30 -795 4617 1106\" width=\"125.2\" height=\"30\" fill=\"currentColor\" role=\"img\" aria-label=\"The Logos\" style=\"display:block\"><path d=\"M650 -700 644 -474H578Q581 -528 567.5 -563.5Q554 -599 527.5 -616.5Q501 -634 463 -633H415L391 -164Q390 -137 387 -112Q384 -87 382 -74Q393 -75 409 -75.5Q425 -76 440 -76.5Q455 -77 462 -77L458 0H168L172 -66Q195 -67 211 -72Q227 -77 236.5 -95Q246 -113 248 -153L273 -632H227Q170 -631 134.5 -593Q99 -555 95 -474H29L46 -700ZM1065 11Q1010 11 990 -19Q970 -49 970 -102Q970 -132 974 -169.5Q978 -207 982.5 -246Q987 -285 991 -319.5Q995 -354 995 -377Q995 -392 992 -401.5Q989 -411 983 -415Q977 -419 967 -419Q949 -419 929.5 -397Q910 -375 891.5 -337.5Q873 -300 858.5 -254.5Q844 -209 835.5 -161.5Q827 -114 827 -72Q827 -59 828 -35.5Q829 -12 830 0H702Q700 -21 699.5 -29.5Q699 -38 699 -48Q699 -97 701 -152.5Q703 -208 706 -264.5Q709 -321 713 -375Q717 -429 721.5 -476Q726 -523 730 -559Q732 -576 735.5 -604Q739 -632 743 -652L673 -649L677 -725Q724 -725 755 -730Q786 -735 804 -742Q822 -749 829 -755H883Q880 -726 875 -686Q870 -646 865.5 -608.5Q861 -571 858 -551Q857 -543 855 -522.5Q853 -502 849 -474Q845 -446 840.5 -416.5Q836 -387 830 -360H831Q854 -420 883 -453Q912 -486 943 -498.5Q974 -511 1002 -511Q1066 -511 1095 -469.5Q1124 -428 1124 -357Q1124 -321 1118 -277Q1112 -233 1105.5 -189Q1099 -145 1099 -108Q1099 -92 1103.5 -87Q1108 -82 1114 -82Q1125 -82 1137 -99Q1149 -116 1162 -161L1216 -145Q1212 -124 1200.5 -97Q1189 -70 1170 -45.5Q1151 -21 1125 -5Q1099 11 1065 11ZM1502 -511Q1546 -511 1580 -498Q1614 -485 1633 -457Q1652 -429 1652 -385Q1652 -344 1627.5 -315.5Q1603 -287 1563.5 -269Q1524 -251 1477 -239.5Q1430 -228 1386 -222Q1386 -165 1399.5 -134.5Q1413 -104 1434 -92.5Q1455 -81 1476 -81Q1493 -81 1516.5 -87.5Q1540 -94 1564 -115Q1588 -136 1606 -177L1662 -150Q1634 -85 1599 -50Q1564 -15 1526 -2Q1488 11 1449 11Q1357 12 1303 -42Q1249 -96 1249 -207Q1249 -255 1264 -308Q1279 -361 1309.5 -407Q1340 -453 1388 -482Q1436 -511 1502 -511ZM1491 -445Q1457 -445 1436 -421Q1415 -397 1404 -360.5Q1393 -324 1389 -287Q1443 -297 1475 -314Q1507 -331 1521.5 -353Q1536 -375 1535 -399Q1534 -424 1520 -434.5Q1506 -445 1491 -445ZM1990 0 1994 -66Q2016 -67 2032 -72Q2048 -77 2057.5 -95Q2067 -113 2069 -153L2089 -536Q2091 -563 2093.5 -588Q2096 -613 2098 -626Q2082 -625 2058 -624.5Q2034 -624 2023 -623L2027 -700H2311L2308 -634Q2286 -633 2269.5 -628Q2253 -623 2243.5 -605.5Q2234 -588 2232 -547L2212 -164Q2211 -137 2208.5 -113Q2206 -89 2204 -76H2338Q2397 -76 2433 -117Q2469 -158 2473 -240H2539L2521 0ZM2840 -511Q2896 -511 2941.5 -485Q2987 -459 3014 -409Q3041 -359 3041 -288Q3041 -209 3010.5 -140.5Q2980 -72 2924 -30.5Q2868 11 2790 11Q2723 11 2678 -19.5Q2633 -50 2611 -102Q2589 -154 2589 -216Q2589 -296 2619.5 -363Q2650 -430 2706.5 -470.5Q2763 -511 2840 -511ZM2825 -445Q2795 -446 2772.5 -418.5Q2750 -391 2737.5 -345Q2725 -299 2725 -244Q2725 -214 2728.5 -181Q2732 -148 2741.5 -119.5Q2751 -91 2766.5 -73Q2782 -55 2806 -55Q2832 -55 2850 -75Q2868 -95 2879.5 -126.5Q2891 -158 2896.5 -193Q2902 -228 2903 -259Q2904 -286 2901 -318Q2898 -350 2890 -379Q2882 -408 2866 -426.5Q2850 -445 2825 -445ZM3258 271Q3221 271 3191 264.5Q3161 258 3139.5 245Q3118 232 3106.5 212.5Q3095 193 3095 168Q3095 153 3102 136Q3109 119 3123.5 107Q3138 95 3162 95Q3189 95 3207 112Q3225 129 3225 158Q3225 174 3219 188Q3224 195 3240 200Q3256 205 3267 205Q3307 205 3329 182.5Q3351 160 3361.5 121Q3372 82 3378 33Q3385 -20 3392.5 -59Q3400 -98 3412 -138H3411Q3392 -94 3372 -65Q3352 -36 3330.5 -19.5Q3309 -3 3286.5 4Q3264 11 3241 11Q3205 11 3173.5 -8.5Q3142 -28 3122.5 -68.5Q3103 -109 3103 -171Q3103 -240 3119.5 -301.5Q3136 -363 3171.5 -410Q3207 -457 3262 -484Q3317 -511 3393 -511Q3421 -511 3463.5 -505.5Q3506 -500 3546 -490Q3544 -454 3540.5 -396.5Q3537 -339 3532.5 -273Q3528 -207 3523 -145.5Q3518 -84 3514 -40Q3506 54 3478.5 124Q3451 194 3397.5 232.5Q3344 271 3258 271ZM3282 -78Q3304 -78 3323 -100.5Q3342 -123 3357.5 -161.5Q3373 -200 3385 -247.5Q3397 -295 3405 -344.5Q3413 -394 3415 -439Q3409 -441 3395.5 -443Q3382 -445 3369 -445Q3335 -445 3310 -426.5Q3285 -408 3269.5 -372Q3254 -336 3246.5 -284.5Q3239 -233 3239 -166Q3239 -139 3244.5 -119Q3250 -99 3260 -88.5Q3270 -78 3282 -78ZM3875 -511Q3931 -511 3976.5 -485Q4022 -459 4049 -409Q4076 -359 4076 -288Q4076 -209 4045.5 -140.5Q4015 -72 3959 -30.5Q3903 11 3825 11Q3758 11 3713 -19.5Q3668 -50 3646 -102Q3624 -154 3624 -216Q3624 -296 3654.5 -363Q3685 -430 3741.5 -470.5Q3798 -511 3875 -511ZM3860 -445Q3830 -446 3807.5 -418.5Q3785 -391 3772.5 -345Q3760 -299 3760 -244Q3760 -214 3763.5 -181Q3767 -148 3776.5 -119.5Q3786 -91 3801.5 -73Q3817 -55 3841 -55Q3867 -55 3885 -75Q3903 -95 3914.5 -126.5Q3926 -158 3931.5 -193Q3937 -228 3938 -259Q3939 -286 3936 -318Q3933 -350 3925 -379Q3917 -408 3901 -426.5Q3885 -445 3860 -445ZM4311 11Q4263 11 4222.5 -3Q4182 -17 4157 -43.5Q4132 -70 4132 -105Q4132 -136 4150.5 -155.5Q4169 -175 4196 -175Q4223 -175 4240 -157Q4257 -139 4257 -113Q4257 -106 4255.5 -98.5Q4254 -91 4251 -83Q4256 -73 4277.5 -64Q4299 -55 4314 -55Q4358 -55 4375.5 -74Q4393 -93 4393 -117Q4393 -136 4378.5 -150.5Q4364 -165 4341 -179Q4318 -193 4292 -208Q4245 -235 4214 -258Q4183 -281 4168.5 -306.5Q4154 -332 4154 -367Q4154 -402 4176 -435Q4198 -468 4240.5 -489.5Q4283 -511 4344 -511Q4384 -511 4422.5 -498Q4461 -485 4486.5 -460.5Q4512 -436 4512 -401Q4512 -375 4495 -355Q4478 -335 4449 -335Q4422 -335 4405.5 -353.5Q4389 -372 4389 -396Q4389 -404 4390.5 -411Q4392 -418 4395 -425Q4387 -436 4370.5 -440.5Q4354 -445 4340 -445Q4326 -445 4310.5 -439Q4295 -433 4284 -421.5Q4273 -410 4273 -393Q4273 -379 4279.5 -368.5Q4286 -358 4306 -344.5Q4326 -331 4366 -307Q4399 -288 4433.5 -266Q4468 -244 4491.5 -214.5Q4515 -185 4515 -143Q4515 -98 4488 -63Q4461 -28 4415 -8.5Q4369 11 4311 11Z\"/></svg>";
-RENDER_HOOKS.push({name:"logo-title",post:function(){var h=document.getElementById("ttl");if(h&&lang==="en"&&h.textContent.trim()==="The Logos"){h.innerHTML=LOGOSVG}}});
+var AGIOSVG="<svg viewBox=\"-71 -795 2593 1106\" width=\"70.3\" height=\"30\" fill=\"currentColor\" role=\"img\" aria-label=\"Agios\" style=\"display:block\"><path d=\"M384 -718 569 -173Q574 -158 582.5 -127.5Q591 -97 592 -74L649 -77L646 0H378L382 -66Q410 -66 421.5 -77.5Q433 -89 432.5 -109Q432 -129 424 -154L407 -209L188 -205L169 -158Q164 -145 153.5 -119.5Q143 -94 133 -77L207 -80L202 0H-12L-8 -69Q20 -69 37.5 -85Q55 -101 68 -127Q81 -153 94 -183L317 -718ZM315 -542Q311 -525 299 -491Q287 -457 268 -410L217 -280H385L346 -405Q336 -441 327 -477.5Q318 -514 315 -542ZM849 271Q812 271 782 264.5Q752 258 730.5 245Q709 232 697.5 212.5Q686 193 686 168Q686 153 693 136Q700 119 714.5 107Q729 95 753 95Q780 95 798 112Q816 129 816 158Q816 174 810 188Q815 195 831 200Q847 205 858 205Q898 205 920 182.5Q942 160 952.5 121Q963 82 969 33Q976 -20 983.5 -59Q991 -98 1003 -138H1002Q983 -94 963 -65Q943 -36 921.5 -19.5Q900 -3 877.5 4Q855 11 832 11Q796 11 764.5 -8.5Q733 -28 713.5 -68.5Q694 -109 694 -171Q694 -240 710.5 -301.5Q727 -363 762.5 -410Q798 -457 853 -484Q908 -511 984 -511Q1012 -511 1054.5 -505.5Q1097 -500 1137 -490Q1135 -454 1131.5 -396.5Q1128 -339 1123.5 -273Q1119 -207 1114 -145.5Q1109 -84 1105 -40Q1097 54 1069.5 124Q1042 194 988.5 232.5Q935 271 849 271ZM873 -78Q895 -78 914 -100.5Q933 -123 948.5 -161.5Q964 -200 976 -247.5Q988 -295 996 -344.5Q1004 -394 1006 -439Q1000 -441 986.5 -443Q973 -445 960 -445Q926 -445 901 -426.5Q876 -408 860.5 -372Q845 -336 837.5 -284.5Q830 -233 830 -166Q830 -139 835.5 -119Q841 -99 851 -88.5Q861 -78 873 -78ZM1343 -511Q1395 -511 1415.5 -479.5Q1436 -448 1436 -395Q1436 -371 1431 -330Q1426 -289 1420 -244Q1414 -199 1409 -162Q1404 -125 1404 -108Q1404 -92 1409 -87Q1414 -82 1419 -82Q1431 -82 1443 -99Q1455 -116 1468 -161L1522 -145Q1518 -124 1506.5 -97Q1495 -70 1476 -45.5Q1457 -21 1430.5 -5Q1404 11 1370 11Q1315 11 1294.5 -19Q1274 -49 1274 -102Q1274 -131 1279 -171Q1284 -211 1290.5 -253Q1297 -295 1302 -331.5Q1307 -368 1307 -392Q1307 -409 1302 -413.5Q1297 -418 1291 -418Q1280 -418 1268 -401Q1256 -384 1243 -339L1189 -355Q1193 -376 1205 -403Q1217 -430 1236.5 -454.5Q1256 -479 1282.5 -495Q1309 -511 1343 -511ZM1378 -763Q1411 -763 1431.5 -739Q1452 -715 1450 -680Q1449 -646 1427 -622.5Q1405 -599 1372 -599Q1338 -599 1317.5 -622.5Q1297 -646 1298 -680Q1300 -715 1324 -739Q1348 -763 1378 -763ZM1810 -511Q1866 -511 1911.5 -485Q1957 -459 1984 -409Q2011 -359 2011 -288Q2011 -209 1980.5 -140.5Q1950 -72 1894 -30.5Q1838 11 1760 11Q1693 11 1648 -19.5Q1603 -50 1581 -102Q1559 -154 1559 -216Q1559 -296 1589.5 -363Q1620 -430 1676.5 -470.5Q1733 -511 1810 -511ZM1795 -445Q1765 -446 1742.5 -418.5Q1720 -391 1707.5 -345Q1695 -299 1695 -244Q1695 -214 1698.5 -181Q1702 -148 1711.5 -119.5Q1721 -91 1736.5 -73Q1752 -55 1776 -55Q1802 -55 1820 -75Q1838 -95 1849.5 -126.5Q1861 -158 1866.5 -193Q1872 -228 1873 -259Q1874 -286 1871 -318Q1868 -350 1860 -379Q1852 -408 1836 -426.5Q1820 -445 1795 -445ZM2246 11Q2198 11 2157.5 -3Q2117 -17 2092 -43.5Q2067 -70 2067 -105Q2067 -136 2085.5 -155.5Q2104 -175 2131 -175Q2158 -175 2175 -157Q2192 -139 2192 -113Q2192 -106 2190.5 -98.5Q2189 -91 2186 -83Q2191 -73 2212.5 -64Q2234 -55 2249 -55Q2293 -55 2310.5 -74Q2328 -93 2328 -117Q2328 -136 2313.5 -150.5Q2299 -165 2276 -179Q2253 -193 2227 -208Q2180 -235 2149 -258Q2118 -281 2103.5 -306.5Q2089 -332 2089 -367Q2089 -402 2111 -435Q2133 -468 2175.5 -489.5Q2218 -511 2279 -511Q2319 -511 2357.5 -498Q2396 -485 2421.5 -460.5Q2447 -436 2447 -401Q2447 -375 2430 -355Q2413 -335 2384 -335Q2357 -335 2340.5 -353.5Q2324 -372 2324 -396Q2324 -404 2325.5 -411Q2327 -418 2330 -425Q2322 -436 2305.5 -440.5Q2289 -445 2275 -445Q2261 -445 2245.5 -439Q2230 -433 2219 -421.5Q2208 -410 2208 -393Q2208 -379 2214.5 -368.5Q2221 -358 2241 -344.5Q2261 -331 2301 -307Q2334 -288 2368.5 -266Q2403 -244 2426.5 -214.5Q2450 -185 2450 -143Q2450 -98 2423 -63Q2396 -28 2350 -8.5Q2304 11 2246 11Z\"/></svg>";
+RENDER_HOOKS.push({name:"logo-title",post:function(){var h=document.getElementById("ttl");if(h&&lang==="en"&&h.textContent.trim()==="Agios"){h.innerHTML=AGIOSVG}}});
 /* الأزرار */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b||!b.dataset||!b.dataset.a)return;var a=b.dataset.a;
  if(a.indexOf("dv_")!==0&&a.indexOf("vy_")!==0)return;e.stopImmediatePropagation();
@@ -4330,7 +4340,7 @@ function clrGet(){var k=clrKey();if(!k){CLR={};CLRid="";return CLR}
   try{if(window.BE&&BE.use)BE.use("db").then(function(d){if(!d||CLRid!==k)return;var r=d.collection("dmclr").doc(uid);if(r.listen)CLRu=r.listen(function(v){if(CLRid!==k||!v||!v.m)return;var ch=false;Object.keys(v.m).forEach(function(c){if((CLR[c]||0)<v.m[c]){CLR[c]=v.m[c];ch=true}});if(ch){clrSave();if(DMS.v)dmFill();dmBadge()}},function(){})}).catch(function(){})}catch(e){}}
  return CLR}
 function dmSelf(id){var a=ACC();return !!a&&(id===a.uid||id===DMS.me)}
-function dmName(id){var a=ACC(),u=UD[id];if(CFG.devUid&&id===CFG.devUid)return lang==="en"?"The Logos":"اللوغوس";if(a&&dmSelf(id)&&!(u&&u.del))return a.n||VN;if(u&&u.del)return L("مستخدم محذوف","Deleted user");if(u&&u.n)return u.n;return L("مستخدم","User")}
+function dmName(id){var a=ACC(),u=UD[id];if(CFG.devUid&&id===CFG.devUid)return lang==="en"?"Agios":"آجيوس";if(a&&dmSelf(id)&&!(u&&u.del))return a.n||VN;if(u&&u.del)return L("مستخدم محذوف","Deleted user");if(u&&u.n)return u.n;return L("مستخدم","User")}
 function dmStop(){DMK++;if(DMS.un){try{DMS.un()}catch(e){}DMS.un=null}}
 function dmStart(o){dmStop();var k=DMK;DMS.ms=null;DMS.off=false;
  dmB().then(function(d){if(k!==DMK)return;if(!d){DMS.off=true;dmFill();return}
@@ -4477,7 +4487,7 @@ RENDER_HOOKS.push({name:"stop-on-render",pre:function(){if(!PV||!isDev()||(windo
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b||!b.dataset||(b.dataset.a!=="x_po"&&b.dataset.a!=="x_pc"))return;e.stopImmediatePropagation();
  if(b.dataset.a==="x_po")PWO=true;else{["ac_pw0","ac_pw1","ac_pw2"].forEach(function(i){var x=document.getElementById(i);if(x)x.value=""});PWO=false}
  render()},true);
-/* ===== صفحة اللوغوس: معلومات المطور + رسالة له ===== */
+/* ===== صفحة آجيوس: معلومات المطور + رسالة له ===== */
 var ABT=false,ABS=false;
 var SGDL="",SGTR='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>';
 var ABED=false,SGB=null,AIB=null,ABB=null,SGM=[],SGO=false,SGE="",SGS=0,SGERR=0,ABI=[],ABX=[],ABXF=null,ABXD="";
@@ -4511,7 +4521,7 @@ document.addEventListener("input",function(e){if(e.target&&e.target.id==="sg_r")
 function rpOk(m){return !!m.u&&!(UD[m.u]&&UD[m.u].del)}
 function rpMail(m){var c=String(m.c||"").trim();return /^[^\s@<>"']+@[^\s@<>"']+$/.test(c)&&!/@phone\.logos\.app$/.test(c)?c:""}
 function rpBtns(m){var h="";if(rpOk(m))h+='<button class="btn" data-a="x_rpo" data-id="'+E(m.id)+'" style="font-size:14px">\u21A9 '+L("رد","Reply")+'</button>';var e=rpMail(m);if(e)h+='<a class="btn alt" href="mailto:'+E(e)+'" style="font-size:14px;text-decoration:none;display:inline-block">\u2709\uFE0F '+L("رد بالإيميل","Email")+'</a>';return h}
-function rpForm(m){return '<div style="margin-top:8px"><label>'+L("ردك (هيوصله في رسائله باسم اللوغوس)","Your reply (sent to their messages as The Logos)")+'</label><textarea class="acf" id="sg_r" maxlength="1000" style="min-height:90px">'+E(SGDR)+'</textarea><div class="row"><button class="btn" data-a="x_rps" data-id="'+E(m.id)+'">'+L("إرسال الرد","Send reply")+'</button><button class="btn alt" data-a="x_rpx">'+L("إلغاء","Cancel")+'</button></div></div>'}
+function rpForm(m){return '<div style="margin-top:8px"><label>'+L("ردك (هيوصله في رسائله باسم آجيوس)","Your reply (sent to their messages as Agios)")+'</label><textarea class="acf" id="sg_r" maxlength="1000" style="min-height:90px">'+E(SGDR)+'</textarea><div class="row"><button class="btn" data-a="x_rps" data-id="'+E(m.id)+'">'+L("إرسال الرد","Send reply")+'</button><button class="btn alt" data-a="x_rpx">'+L("إلغاء","Cancel")+'</button></div></div>'}
 function abRefresh(){if(window.dmRefresh)dmRefresh();if(!ABT)return;var g=document.getElementById("ab_gal");if(g)g.innerHTML=galInner();var x=document.getElementById("ab_bx");if(x&&!ABXF)x.innerHTML=abxInner();var s=document.getElementById("sg_box"),ae=document.activeElement;if(s&&isDev()&&!(ae&&(ae.id==="sg_e"||ae.id==="sg_r")))s.innerHTML=inboxInner()}
 function aboutHTML(){var a=CFG.abt||{},en=lang==="en",ti=(en&&a.te)?a.te:a.t,bo=(en&&a.xe)?a.xe:a.x,dv=isDev();
  var h='<button class="btn alt" data-a="x_abx">'+L("رجوع","Back")+'</button>';
@@ -4593,7 +4603,10 @@ function dvList(){return CFG.dv&&CFG.dv.length?CFG.dv:DV.map(function(r){return{
 function fqList(){return CFG.fq&&CFG.fq.length?CFG.fq:FQ.map(function(q){return{a:q[0],t:q[1],ae:q[2],te:q[3]}})}
 function dvRes(it,en){if(it.k){var B=bibGet(it.k,en),ix=KEYS.indexOf(it.k),tx;if(!B||(en&&(!BEN[it.k]||BEN[it.k]===1)))return{r:vref(bn(ALL[ix]),it.c,it.v,en),t:"…",w:1};if(en&&B.e&&B.e[it.c-1]&&B.e[it.c-1][it.v-1])tx=String(B.e[it.c-1][it.v-1]).replace(/^¶\s*/,"").replace(/[\[\]]/g,"");else tx=B.a[it.c-1][it.v-1];return{r:vref(bn(ALL[ix]),it.c,it.v,en),t:tx}}return en?{r:it.re||it.r,t:it.te||it.t}:{r:it.r,t:it.t}}
 function fqRes(it,en){return en?{r:it.ae||it.a,t:it.te||it.t}:{r:it.a,t:it.t}}
-function dlyPick(kind,l){var p=CFG[kind+"t"],i=(p&&p.d===dlyDay()&&l[p.i])?p.i:dlyIdx()%l.length;return i}
+/* ترتيب اليوم في السنة (0-364): تقويم ثابت من 365 يومًا، فيأخذ 29 فبراير نفس قول 28 فبراير، ويظهر نفس القول في نفس التاريخ كل سنة */
+function dlyYearDay(){var d=new Date(),m=d.getMonth(),n=d.getDate();if(m===1&&n>28)n=28;return[0,31,59,90,120,151,181,212,243,273,304,334][m]+n-1}
+/* أقوال الآباء: القول رقم (اليوم في السنة) من القائمة؛ لو القائمة أقل من 365 يتكرر الموجود بالترتيب. باقي الأقسام بدورة الأيام المعتادة */
+function dlyPick(kind,l){var p=CFG[kind+"t"],i=(p&&p.d===dlyDay()&&l[p.i])?p.i:(kind==="fq"?dlyYearDay():dlyIdx())%l.length;return i}
 function dlyHeart(id){var h=(DLK[id]&&DLK[id].h)||[],me=h.indexOf(UID2)>-1;return '<button class="btn alt" data-a="dhl" data-k="'+id+'" style="padding:4px 10px;font-size:14px;min-height:0">'+(me?"\u2764\uFE0F":"\u{1F90D}")+" "+(h.length+((DLK[id]&&DLK[id].hx)||0))+'</button>'}
 function dlyForm(kind){var f=DME.f,v=kind==="dv",lb=v?[L("الشاهد (مثال: يوحنا ٣: ١٦)","Reference (Arabic)"),L("نص الآية","Verse text"),L("الشاهد بالإنجليزي (اختياري)","Reference in English (optional)"),L("نص الآية بالإنجليزي (اختياري)","Verse in English (optional)")]:[L("القائل","Author"),L("القول","Saying"),L("القائل بالإنجليزي (اختياري)","Author in English (optional)"),L("القول بالإنجليزي (اختياري)","Saying in English (optional)")],h='<div style="margin-top:10px">';
  for(var i=0;i<4;i++)h+='<label>'+lb[i]+'</label>'+(i%2?'<textarea class="acf" id="dg_f'+i+'" dir="auto" style="min-height:80px">':'<input class="acf" id="dg_f'+i+'" dir="auto" maxlength="120" value="')+E(f[i]||"")+(i%2?'</textarea>':'">');
@@ -4657,7 +4670,7 @@ document.addEventListener("pointerdown",function(e){var b=e.target.closest&&e.ta
 ["pointerup","pointercancel","pointerleave","scroll"].forEach(function(t){document.addEventListener(t,stop,true)})})();
 /* المحفوظات: صفحة مستقلة بدل ما تظهر جوه الصفحة الشخصية */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(b&&b.dataset&&b.dataset.a==="vp_sv")try{app.scrollTop=0;window.scrollTo(0,0)}catch(x){}});
-/* رد المطور باسم اللوغوس + منع انتحال الاسم */
+/* رد المطور باسم آجيوس + منع انتحال الاسم */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b||!b.dataset||!b.dataset.a||b.dataset.a.indexOf("x_rp")!==0)return;e.stopImmediatePropagation();if(!isDev())return;var a=b.dataset.a,id=b.dataset.id;
  if(a==="x_rpo"){SGR=id;SGDR="";abRefresh();return}
  if(a==="x_rpx"){SGR="";abRefresh();return}
@@ -4665,7 +4678,7 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
   BE.use("dm").then(function(d){if(!d)throw 0;return d.send(m.u,tx.slice(0,1000))}).then(function(){if(SGB)SGB.doc(m.id).set(Object.assign({},m,{rp:Date.now()})).catch(function(){});SGR="";SGDR="";alert(L("تم إرسال ردك ✓","Reply sent ✓"));abRefresh()}).catch(function(){b.disabled=false;alert(L("الرد ما اتبعتش. اتأكد من الاتصال وقواعد dms","Reply not sent. Check your connection and the dms rules"))})}
 },true);
 function nmN(x){return String(x||"").normalize("NFKD").replace(/[0]/g,"o").replace(/[1!|]/g,"l").replace(/[3]/g,"e").replace(/[4@]/g,"a").replace(/[5$]/g,"s").replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/[^a-zA-Z\u0621-\u064A]/g,"").toLowerCase()}
-window.nmBad=function(x,em){if(isDev()||(em&&em===DEV_ID))return false;return /logos|لوغوس|لوجوس|لوغس|لوجس|لوقوس|لوجوز/.test(nmN(x))};
+window.nmBad=function(x,em){if(isDev()||(em&&em===DEV_ID))return false;return /agios|aghios|اجيوس|اغيوس|اجيوز|اغيوز|ايجيوس|اجيس|اغيس/.test(nmN(x))};
 (function(){var uf=window.unFree,uc=window.unClaim;if(uf)window.unFree=function(x){return nmBad(x)?Promise.resolve(false):uf(x)};if(uc)window.unClaim=function(x){return nmBad(x)?Promise.reject(new Error("blocked")):uc(x)}})();
 RENDER_HOOKS.push({name:"dev-uid",post:function(){try{var q=isDev()?ACCS[DEV_ID]:null;if(q&&q.uid&&CFG.devUid!==q.uid){CFG.devUid=q.uid;cfSave()}}catch(x){}}});
 /* فتح صفحة عن التطبيق بالضغط على الاسم + المستطيلات الإضافية */
