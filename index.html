@@ -611,11 +611,6 @@ html[dir="ltr"] span>button.btn[data-a="chh"] {
 nav button {
   white-space: nowrap;
 }
-.yov {
-  position: absolute;
-  inset: 0 0 60px 0;
-  z-index: 1;
-}
 .ra {
   z-index: 2;
 }
@@ -1242,9 +1237,12 @@ p.verse.vhl {
 /* ====== أزرار الريلز الجانبية (.reel .ra) ====== */
 
 .reel .ra {
+  flex-direction: row;
   gap: 6px;
-  align-items: flex-start;
-  bottom: 46px;
+  align-items: center;
+  top: 8px;
+  bottom: auto;
+  right: 96px;
 }
 .reel .ra .btn {
   width: auto;
@@ -3154,11 +3152,11 @@ function bvid(){
  if(!l.length)return h+'<div class="card"><p class="muted" style="margin:0">'+L("لا توجد فيديوهات بعد.","No videos yet.")+'</p></div>';
  h+='<div class="reels">';
  l.forEach(function(p){var pub=PUB.indexOf(p)>-1,y=ytId(p.s),u=safe(p.s);
-  h+='<div class="reel">'+(y?'<iframe data-s="https://www.youtube.com/embed/'+y+'?autoplay=1&mute=1&loop=1&playlist='+y+'&playsinline=1&controls=0&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1" allow="autoplay;encrypted-media;clipboard-write;web-share;picture-in-picture"></iframe><div class="yov"></div>':'<video src="'+E(u)+'" loop muted playsinline preload="metadata"></video>')+'<div class="rc">'+(pub?'':'<span class="bdg" style="color:#fff;border-color:#fff">🔒 '+L("أنا بس","Only me")+'</span>')+((lang==="en"&&p.be?p.be:p.b)?'<p>'+E(lang==="en"&&p.be?p.be:p.b)+'</p>':'')+'</div><div class="ra">'+(OWN?'<button class="btn" data-a="vx_e" data-id="'+p.id+'">'+PEN+'</button>':'')+'</div></div>'});
+  h+='<div class="reel">'+(y?'<iframe data-s="https://www.youtube.com/embed/'+y+'?autoplay=1&mute=1&loop=1&playlist='+y+'&playsinline=1&controls=0&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1" allow="autoplay;encrypted-media;clipboard-write;web-share;picture-in-picture"></iframe>':'<video src="'+E(u)+'" loop muted playsinline preload="metadata"></video>')+'<div class="rc">'+(pub?'':'<span class="bdg" style="color:#fff;border-color:#fff">🔒 '+L("أنا بس","Only me")+'</span>')+((lang==="en"&&p.be?p.be:p.b)?'<p>'+E(lang==="en"&&p.be?p.be:p.b)+'</p>':'')+'</div><div class="ra">'+(OWN?'<button class="btn" data-a="vx_e" data-id="'+p.id+'">'+PEN+'</button>':'')+'</div></div>'});
  return h+'</div>'}
-function vobs(){var rs=document.querySelectorAll(".reel");if(!rs.length||!window.IntersectionObserver)return;var io=new IntersectionObserver(function(es){es.forEach(function(e){var r=e.target,m=r.querySelector("video"),f=r.querySelector("iframe");if(e.isIntersecting){if(m)m.play().catch(function(){});if(f&&!f.getAttribute("src")){f.src=f.dataset.s;r.dataset.p="";r.dataset.u=""}}else{if(r===document.fullscreenElement||r===document.webkitFullscreenElement||r.classList.contains("rfx"))return;if(m)m.pause();if(f&&f.getAttribute("src"))f.removeAttribute("src")}})},{root:rs[0].parentNode,threshold:.6});rs.forEach(function(r){io.observe(r)})}
+function vobs(){var rs=document.querySelectorAll(".reel");if(!rs.length||!window.IntersectionObserver)return;var io=new IntersectionObserver(function(es){es.forEach(function(e){var r=e.target,m=r.querySelector("video"),f=r.querySelector("iframe");if(e.isIntersecting){if(m)m.play().catch(function(){});if(f&&!f.getAttribute("src")){f.src=f.dataset.s;r.dataset.u=""}}else{if(r===document.fullscreenElement||r===document.webkitFullscreenElement||r.classList.contains("rfx"))return;if(m)m.pause();if(f&&f.getAttribute("src"))f.removeAttribute("src")}})},{root:rs[0].parentNode,threshold:.6});rs.forEach(function(r){io.observe(r)})}
 RENDER_HOOKS.push({name:"verse-observer",post:function(){vobs()}});
-document.addEventListener("click",function(e){var m=e.target.closest(".reel video"),o=e.target.closest(".yov");if(m)m.paused?m.play().catch(function(){}):m.pause();if(o){var r=o.parentNode;r.dataset.p=r.dataset.p?"":"1";ytc(r,r.dataset.p?"pauseVideo":"playVideo")}});
+document.addEventListener("click",function(e){var m=e.target.closest(".reel video");if(m)m.paused?m.play().catch(function(){}):m.pause()});
 document.addEventListener("change",function(e){var x=e.target;if(x.id!=="vf_f"||!x.files[0]||!ASSETS)return;alert(L("جارٍ الرفع…","Uploading…"));ASSETS.upload(x.files[0]).then(function(r){document.getElementById("vf_s").value=r.url;alert(L("تم الرفع. اضغط احفظ","Uploaded. Press Save"))}).catch(function(){alert(L("فشل الرفع","Upload failed"))})});
 document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||!b.dataset.a)return;var a=b.dataset.a,id=b.dataset.id;if(a.indexOf("vp_")!==0&&a.indexOf("vx_")!==0)return;e.stopImmediatePropagation();
  if(a==="vp_sv"){SS=!SS}else if(a==="vp_ei"){EI=!EI}else if(a==="vp_o"){if(postOK())CF=1}else if(a==="vp_x"){CF=0}
@@ -3975,7 +3973,7 @@ bvid=function(){if(MS&&catT(MS)==="g")return gamePage();if(MS===""||!cget(MS)){M
  if(!l.length)return h+'<div class="card"><p class="muted" style="margin:0">'+L("لا توجد فيديوهات بعد.","No videos yet.")+'</p></div>'+backBar(cn(MS),1);
  h+='<div class="reels">';
  l.forEach(function(p){var mine=VV.some(function(x){return x.id===p.id}),y=ytId(p.s),u=safe(p.s),cap=(lang==="en"&&p.be)?p.be:p.b;
-  h+='<div class="reel">'+(y?'<iframe data-s="https://www.youtube.com/embed/'+y+'?autoplay=1&mute=1&loop=1&playlist='+y+'&playsinline=1&controls=0&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1" allow="autoplay;encrypted-media;clipboard-write;web-share;picture-in-picture"></iframe><div class="yov"></div>':'<video src="'+E(u)+'" loop muted playsinline preload="metadata"></video>')
+  h+='<div class="reel">'+(y?'<iframe data-s="https://www.youtube.com/embed/'+y+'?autoplay=1&mute=1&loop=1&playlist='+y+'&playsinline=1&controls=0&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1" allow="autoplay;encrypted-media;clipboard-write;web-share;picture-in-picture"></iframe>':'<video src="'+E(u)+'" loop muted playsinline preload="metadata"></video>')
    +'<div class="rc">'+(p.pv?'<span class="bdg" style="color:#fff;border-color:#fff">🔒 '+L("أنا بس","Only me")+'</span>':'')+(cap?'<p>'+E(cap)+'</p>':'')+'</div><div class="ra">'
    +((dv&&mine)?'<button class="btn" data-a="vy_e" data-id="'+E(p.id)+'">'+PEN+'</button>':'')+'</div></div>'});
  return h+'</div>'+backBar(cn(MS),1)};
