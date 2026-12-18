@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>آجيوس</title>
+<title>Agios</title>
 <link rel="manifest" href="manifest.json">
 <!-- Firebase: ابدأ الاتصال والتحميل من أول الصفحة. رقم النسخة (10.14.1) لازم يطابق المتغير B في سكربت الـ module -->
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#4B1420">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="آجيوس">
+<meta name="apple-mobile-web-app-title" content="Agios">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-512.png">
 <!-- الخطوط: اتصال مبكر، والـ stylesheet بتتحمّل بدون ما تعطّل أول عرض (media=print ثم all بعد التحميل).
@@ -2655,13 +2655,13 @@ try{
 var B="https://www.gstatic.com/firebasejs/10.14.1/";
 /* الملفات التلاتة بتتحمّل بالتوازي (قبل كده كل واحد كان بيستنى اللي قبله) */
 var M=await Promise.all(["firebase-app.js","firebase-firestore.js","firebase-auth.js"].map(function(f){return import(B+f)})),A=M[0],F=M[1],Au=M[2];
-var app=A.initializeApp({apiKey:"AIzaSyCsE3hj7tC8OBBWt1tw2xtGYiGRFk6_qK0",authDomain:"logos-bibleapp.firebaseapp.com",projectId:"logos-bibleapp",storageBucket:"logos-bibleapp.firebasestorage.app",messagingSenderId:"30723467376",appId:"1:30723467376:web:8db3d956f6c85f3792ecb5"});
+var app=A.initializeApp({apiKey:"AIzaSyAiwH8o9H85NnE8edUxTwRSozI3pioheHM",authDomain:"agiosapp.firebaseapp.com",projectId:"agiosapp",storageBucket:"agiosapp.firebasestorage.app",messagingSenderId:"64644075687",appId:"1:64644075687:web:442eba0a94c02c659ecb82"});
 var AC_KEY="";
 if(AC_KEY){try{var AK=await import(B+"firebase-app-check.js");AK.initializeAppCheck(app,{provider:new AK.ReCaptchaV3Provider(AC_KEY),isTokenAutoRefreshEnabled:true})}catch(e){}}
 var auth=Au.getAuth(app);auth.languageCode="ar";
 var db;try{db=F.initializeFirestore(app,{ignoreUndefinedProperties:true,localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(_){db=F.initializeFirestore(app,{ignoreUndefinedProperties:true})}
 var cid=function(x){return String(x).replace(/\//g,"_")};
-var toE=function(e){return e.indexOf("@")>-1?e:e+"@phone.logos.app"};
+var toE=function(e){return e.indexOf("@")>-1?e:e+"@phone.agios.app"};
 var pr=function(){var u=auth.currentUser;return u?F.doc(db,"profiles",u.uid):null};
 var dmReady=function(){return auth.authStateReady?auth.authStateReady():new Promise(function(r){var s;s=Au.onAuthStateChanged(auth,function(){setTimeout(function(){if(s)s()});r()})})};
 var T=function(d){var x=d.data({serverTimestamps:"estimate"});["ts","dts"].forEach(function(k){if(x&&x[k]&&typeof x[k].toMillis==="function")x[k]=x[k].toMillis()});return x};
@@ -2787,7 +2787,7 @@ doc:function(id){var r=F.doc(db,c,cid(id));return{set:function(v){inv();return F
 });
 window.__nurR({
 signUp:async function(e,p){var r=await aliasOf(e);if(r.changed){var er=new Error("in use");er.code="auth/email-already-in-use";throw er}return Au.createUserWithEmailAndPassword(auth,toE(e),p)},
-signIn:async function(e,p){var r=await aliasOf(e);window.__realEm=r.changed?r.real.replace(/@phone\.logos\.app$/,""):"";return Au.signInWithEmailAndPassword(auth,toE(r.real),p)},
+signIn:async function(e,p){var r=await aliasOf(e);window.__realEm=r.changed?r.real.replace(/@phone\.agios\.app$/,""):"";return Au.signInWithEmailAndPassword(auth,toE(r.real),p)},
 signOut:function(){return Au.signOut(auth)},
 uid:function(){return auth.currentUser?auth.currentUser.uid:""},
 reset:async function(e){var r=await aliasOf(e);return Au.sendPasswordResetEmail(auth,toE(r.real))},
@@ -3861,7 +3861,7 @@ ACCS={};ACCS[em]=(p&&p.n)?{e:em,n:p.n,uid:NA.uid()||p.uid||UID2,ts:p.ts||Date.no
 ACUR=em;acInit();asv();if(NA.getAlias)NA.getAlias().then(function(x){var q=ACC();if(q&&(q.ae||"")!==(x||"")){q.ae=x||"";asv();render()}}).catch(function(){})}
 (function(){
 window.NURP.then(function(NA){if(!NA)return;NA.onUser(async function(u){
-if(u){if(!window.__al){window.__al=1;var em=String(u.email||"").replace(/@phone\.logos\.app$/,"");await loadAcc(em,NA);render()}}
+if(u){if(!window.__al){window.__al=1;var em=String(u.email||"").replace(/@phone\.agios\.app$/,"");await loadAcc(em,NA);render()}}
 else{window.__al=0;if(ACUR){ACCS={};ACUR="";VN="";VI={b:"",c:""};sv=[];newUid();try{["vn","vi","sv"].forEach(function(k){localStorage.removeItem(k)})}catch(x){}asv();render()}}})});
 /* emoji -> inline SVG (emoji show as empty boxes on some devices) */
 var S='<svg viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.2em;display:inline-block" aria-hidden="true">',E2='</svg>';
@@ -4559,7 +4559,7 @@ window.sgRows=function(){if(!isDev())return [];var s=sgSeen();return SGM.map(fun
  return {ts:m.ts,h:h+'</div>'}})};
 document.addEventListener("input",function(e){if(e.target&&e.target.id==="sg_r")SGDR=e.target.value});
 function rpOk(m){return !!m.u&&!(UD[m.u]&&UD[m.u].del)}
-function rpMail(m){var c=String(m.c||"").trim();return /^[^\s@<>"']+@[^\s@<>"']+$/.test(c)&&!/@phone\.logos\.app$/.test(c)?c:""}
+function rpMail(m){var c=String(m.c||"").trim();return /^[^\s@<>"']+@[^\s@<>"']+$/.test(c)&&!/@phone\.agios\.app$/.test(c)?c:""}
 function rpBtns(m){var h="";if(rpOk(m))h+='<button class="btn" data-a="x_rpo" data-id="'+E(m.id)+'" style="font-size:14px">\u21A9 '+L("رد","Reply")+'</button>';var e=rpMail(m);if(e)h+='<a class="btn alt" href="mailto:'+E(e)+'" style="font-size:14px;text-decoration:none;display:inline-block">\u2709\uFE0F '+L("رد بالإيميل","Email")+'</a>';return h}
 function rpForm(m){return '<div style="margin-top:8px"><label>'+L("ردك (هيوصله في رسائله باسم آجيوس)","Your reply (sent to their messages as Agios)")+'</label><textarea class="acf" id="sg_r" maxlength="1000" style="min-height:90px">'+E(SGDR)+'</textarea><div class="row"><button class="btn" data-a="x_rps" data-id="'+E(m.id)+'">'+L("إرسال الرد","Send reply")+'</button><button class="btn alt" data-a="x_rpx">'+L("إلغاء","Cancel")+'</button></div></div>'}
 function abRefresh(){if(window.dmRefresh)dmRefresh();if(!ABT)return;var g=document.getElementById("ab_gal");if(g)g.innerHTML=galInner();var x=document.getElementById("ab_bx");if(x&&!ABXF)x.innerHTML=abxInner();var s=document.getElementById("sg_box"),ae=document.activeElement;if(s&&isDev()&&!(ae&&(ae.id==="sg_e"||ae.id==="sg_r")))s.innerHTML=inboxInner()}
