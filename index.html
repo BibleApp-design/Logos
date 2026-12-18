@@ -1888,9 +1888,6 @@ html[dir="ltr"] span>button.btn[data-a="agx"] {
   height: 20px;
   display: block;
 }
-.reel .ra [data-a=sh_s] {
-  display: none !important;
-}
 
 /* ====== وضع الريلز الأسود (html.rl) ====== */
 
@@ -1915,8 +1912,18 @@ html.rl nav,
 html.rl nav#nav {
   display: none !important;
 }
+html.rl header {
+  padding: 8px 0 6px;
+}
+html.rl main {
+  padding: 4px 8px 8px;
+}
 html.rl .reels {
-  height: calc(100dvh - 165px);
+  height: calc(100dvh - 135px);
+  scrollbar-width: none;
+}
+html.rl .reels::-webkit-scrollbar {
+  display: none;
 }
 
 /* ====== مربع المقالات (.arbx) ====== */
@@ -3147,14 +3154,13 @@ function bvid(){
  if(!l.length)return h+'<div class="card"><p class="muted" style="margin:0">'+L("لا توجد فيديوهات بعد.","No videos yet.")+'</p></div>';
  h+='<div class="reels">';
  l.forEach(function(p){var pub=PUB.indexOf(p)>-1,y=ytId(p.s),u=safe(p.s);
-  h+='<div class="reel">'+(y?'<iframe data-s="https://www.youtube.com/embed/'+y+'?autoplay=1&mute=1&loop=1&playlist='+y+'&playsinline=1&controls=0&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1" allow="autoplay;encrypted-media;clipboard-write;web-share;picture-in-picture"></iframe><div class="yov"></div>':'<video src="'+E(u)+'" loop muted playsinline preload="metadata"></video>')+'<div class="rc">'+(pub?'':'<span class="bdg" style="color:#fff;border-color:#fff">🔒 '+L("أنا بس","Only me")+'</span>')+((lang==="en"&&p.be?p.be:p.b)?'<p>'+E(lang==="en"&&p.be?p.be:p.b)+'</p>':'')+'</div><div class="ra">'+'<button class="btn" data-a="vx_m" aria-label="sound">🔇</button>'+(OWN?'<button class="btn" data-a="vx_e" data-id="'+p.id+'">'+PEN+'</button>':'')+'</div></div>'});
+  h+='<div class="reel">'+(y?'<iframe data-s="https://www.youtube.com/embed/'+y+'?autoplay=1&mute=1&loop=1&playlist='+y+'&playsinline=1&controls=0&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1" allow="autoplay;encrypted-media;clipboard-write;web-share;picture-in-picture"></iframe><div class="yov"></div>':'<video src="'+E(u)+'" loop muted playsinline preload="metadata"></video>')+'<div class="rc">'+(pub?'':'<span class="bdg" style="color:#fff;border-color:#fff">🔒 '+L("أنا بس","Only me")+'</span>')+((lang==="en"&&p.be?p.be:p.b)?'<p>'+E(lang==="en"&&p.be?p.be:p.b)+'</p>':'')+'</div><div class="ra">'+(OWN?'<button class="btn" data-a="vx_e" data-id="'+p.id+'">'+PEN+'</button>':'')+'</div></div>'});
  return h+'</div>'}
-function vobs(){var rs=document.querySelectorAll(".reel");if(!rs.length||!window.IntersectionObserver)return;var io=new IntersectionObserver(function(es){es.forEach(function(e){var r=e.target,m=r.querySelector("video"),f=r.querySelector("iframe");if(e.isIntersecting){if(m)m.play().catch(function(){});if(f&&!f.getAttribute("src")){f.src=f.dataset.s;r.dataset.p="";r.dataset.u="";var sb=r.querySelector("[data-a=vx_m]");if(sb)sb.textContent="🔇"}}else{if(r===document.fullscreenElement||r===document.webkitFullscreenElement||r.classList.contains("rfx"))return;if(m)m.pause();if(f&&f.getAttribute("src"))f.removeAttribute("src")}})},{root:rs[0].parentNode,threshold:.6});rs.forEach(function(r){io.observe(r)})}
+function vobs(){var rs=document.querySelectorAll(".reel");if(!rs.length||!window.IntersectionObserver)return;var io=new IntersectionObserver(function(es){es.forEach(function(e){var r=e.target,m=r.querySelector("video"),f=r.querySelector("iframe");if(e.isIntersecting){if(m)m.play().catch(function(){});if(f&&!f.getAttribute("src")){f.src=f.dataset.s;r.dataset.p="";r.dataset.u=""}}else{if(r===document.fullscreenElement||r===document.webkitFullscreenElement||r.classList.contains("rfx"))return;if(m)m.pause();if(f&&f.getAttribute("src"))f.removeAttribute("src")}})},{root:rs[0].parentNode,threshold:.6});rs.forEach(function(r){io.observe(r)})}
 RENDER_HOOKS.push({name:"verse-observer",post:function(){vobs()}});
 document.addEventListener("click",function(e){var m=e.target.closest(".reel video"),o=e.target.closest(".yov");if(m)m.paused?m.play().catch(function(){}):m.pause();if(o){var r=o.parentNode;r.dataset.p=r.dataset.p?"":"1";ytc(r,r.dataset.p?"pauseVideo":"playVideo")}});
 document.addEventListener("change",function(e){var x=e.target;if(x.id!=="vf_f"||!x.files[0]||!ASSETS)return;alert(L("جارٍ الرفع…","Uploading…"));ASSETS.upload(x.files[0]).then(function(r){document.getElementById("vf_s").value=r.url;alert(L("تم الرفع. اضغط احفظ","Uploaded. Press Save"))}).catch(function(){alert(L("فشل الرفع","Upload failed"))})});
 document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||!b.dataset.a)return;var a=b.dataset.a,id=b.dataset.id;if(a.indexOf("vp_")!==0&&a.indexOf("vx_")!==0)return;e.stopImmediatePropagation();
- if(a==="vx_m"){var r=b.closest(".reel"),m=r.querySelector("video");if(m){m.muted=!m.muted;b.textContent=m.muted?"🔇":"🔊"}else{r.dataset.u=r.dataset.u?"":"1";ytc(r,r.dataset.u?"unMute":"mute");b.textContent=r.dataset.u?"🔊":"🔇"}return}
  if(a==="vp_sv"){SS=!SS}else if(a==="vp_ei"){EI=!EI}else if(a==="vp_o"){if(postOK())CF=1}else if(a==="vp_x"){CF=0}
  else if(a==="vp_p"){if(!postOK())return;var tx=v("vc_b");if(!tx)return alert(L("اكتب الآية","Write the verse"));var p={id:"v"+Date.now()+UID2.slice(0,4),u:UID2,n:PN(),x:tx,ts:srvNow(),h:[]};VP.unshift(p);CF=0;setTimeout(function(){try{pubInfo()}catch(e){}},400);vsave(p)}
  else if(a==="vp_h"){var q=f2(VP,id);if(q){if(isDev()){if(Date.now()-(window.DLP||0)>900)q.hx=(q.hx||0)+1;vsave(q)}else{q.h=q.h||[];var k=q.h.indexOf(UID2);if(k>-1)q.h.splice(k,1);else q.h.push(UID2);vsave(q)}}}
@@ -3970,8 +3976,7 @@ bvid=function(){if(MS&&catT(MS)==="g")return gamePage();if(MS===""||!cget(MS)){M
  h+='<div class="reels">';
  l.forEach(function(p){var mine=VV.some(function(x){return x.id===p.id}),y=ytId(p.s),u=safe(p.s),cap=(lang==="en"&&p.be)?p.be:p.b;
   h+='<div class="reel">'+(y?'<iframe data-s="https://www.youtube.com/embed/'+y+'?autoplay=1&mute=1&loop=1&playlist='+y+'&playsinline=1&controls=0&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1" allow="autoplay;encrypted-media;clipboard-write;web-share;picture-in-picture"></iframe><div class="yov"></div>':'<video src="'+E(u)+'" loop muted playsinline preload="metadata"></video>')
-   +'<div class="rc">'+(p.pv?'<span class="bdg" style="color:#fff;border-color:#fff">🔒 '+L("أنا بس","Only me")+'</span>':'')+(cap?'<p>'+E(cap)+'</p>':'')+'</div><div class="ra"><button class="btn" data-a="vx_m" aria-label="sound">\u{1F507}</button>'
-   +'<button class="btn" data-a="sh_s" data-u="'+E(y?"https://youtu.be/"+y:u)+'" aria-label="share">\u{1F517}</button>'+(y?'<a class="btn" href="https://www.youtube.com/watch?v='+y+'" target="_blank" rel="noopener" aria-label="YouTube">\u270D\uFE0F</a>':'')
+   +'<div class="rc">'+(p.pv?'<span class="bdg" style="color:#fff;border-color:#fff">🔒 '+L("أنا بس","Only me")+'</span>':'')+(cap?'<p>'+E(cap)+'</p>':'')+'</div><div class="ra">'
    +((dv&&mine)?'<button class="btn" data-a="vy_e" data-id="'+E(p.id)+'">'+PEN+'</button>':'')+'</div></div>'});
  return h+'</div>'+backBar(cn(MS),1)};
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest('button[data-a="sh_s"]');if(!b)return;e.stopImmediatePropagation();var u=b.dataset.u;if(navigator.share){navigator.share({title:document.title,url:u}).catch(function(){})}else{try{navigator.clipboard.writeText(u).then(function(){alert(L("اتنسخ الرابط","Link copied"))},function(){prompt("",u)})}catch(x){prompt("",u)}}},true);
@@ -4710,19 +4715,17 @@ document.addEventListener("click",function(e){var t=e.target.closest&&e.target.c
 
 <script>
 /* ===== الريلز: الصوت مفتوح تلقائي + خلفية سوداء ===== */
-var RS=true,RIO=null;
-function rSnd(r,on){var m=r.querySelector("video"),b=r.querySelector("[data-a=vx_m]");
- if(m){m.muted=!on;if(on){var p=m.play();if(p&&p.catch)p.catch(function(){m.muted=true;m.play().catch(function(){});if(b)b.textContent="\uD83D\uDD07"});}}
- else{try{ytc(r,on?"unMute":"mute")}catch(e){}r.dataset.u=on?"1":""}
- if(b)b.textContent=on?"\uD83D\uDD0A":"\uD83D\uDD07"}
+var RIO=null;
+function rSnd(r){var m=r.querySelector("video");
+ if(m){m.muted=false;var p=m.play();if(p&&p.catch)p.catch(function(){m.muted=true;m.play().catch(function(){})})}
+ else{try{ytc(r,"unMute")}catch(e){}r.dataset.u="1"}}
 function rObs(){if(RIO){try{RIO.disconnect()}catch(e){}RIO=null}var rs=document.querySelectorAll(".reel");if(!rs.length||!window.IntersectionObserver)return;
- RIO=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var r=e.target;setTimeout(function(){if(RS)rSnd(r,true)},150)}})},{root:rs[0].parentNode,threshold:.6});rs.forEach(function(r){RIO.observe(r)})}
-document.addEventListener("load",function(e){var f=e.target;if(!f||f.tagName!=="IFRAME"||!f.closest)return;var r=f.closest(".reel");if(!r||!RS)return;[600,1500,3000].forEach(function(t){setTimeout(function(){if(RS&&f.getAttribute("src"))rSnd(r,true)},t)})},true);
-document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-a=vx_m]");if(!b)return;setTimeout(function(){RS=(b.textContent==="\uD83D\uDD0A")},0)},true);
+ RIO=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var r=e.target;setTimeout(function(){rSnd(r)},150)}})},{root:rs[0].parentNode,threshold:.6});rs.forEach(function(r){RIO.observe(r)})}
+document.addEventListener("load",function(e){var f=e.target;if(!f||f.tagName!=="IFRAME"||!f.closest)return;var r=f.closest(".reel");if(!r)return;[600,1500,3000].forEach(function(t){setTimeout(function(){if(f.getAttribute("src"))rSnd(r)},t)})},true);
 RENDER_HOOKS.push({name:"reels",post:function(){rObs();rlTog()}});
-var RIC={sh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M15 4l6.5 6.2L15 16.5v-3.7c-5.2 0-8.6 1.6-11 6.2.4-6.3 4.2-10.3 11-11z"/></svg>',yt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="2.8" y="5.6" width="18.4" height="12.8" rx="4"/><path d="M10 9.4v5.2l4.6-2.6z" fill="currentColor"/></svg>',rot:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'};
+var RIC={rot:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'};
 
-function rotBtns(){document.querySelectorAll(".reel .ra").forEach(function(a){if(!a.querySelector("[data-rot]")){var b=document.createElement("button");b.className="btn";b.setAttribute("data-rot","1");b.setAttribute("aria-label","fullscreen");b.dataset.ic="1";b.innerHTML=RIC.rot;a.appendChild(b)}var s=a.querySelector('[data-a="sh_s"]');if(s&&!s.dataset.ic){s.dataset.ic="1";s.innerHTML=RIC.sh}var y=a.querySelector('a[href*="youtube.com/watch"]');if(y&&!y.dataset.ic){y.dataset.ic="1";y.innerHTML=RIC.yt}})}
+function rotBtns(){document.querySelectorAll(".reel .ra").forEach(function(a){if(a.querySelector("[data-rot]"))return;var b=document.createElement("button");b.className="btn";b.setAttribute("data-rot","1");b.setAttribute("aria-label","fullscreen");b.dataset.ic="1";b.innerHTML=RIC.rot;a.appendChild(b)})}
 function rotUn(){try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-rot]");if(!b)return;e.stopPropagation();e.preventDefault();var r=b.closest(".reel"),fs=document.fullscreenElement||document.webkitFullscreenElement;
 if(fs||r.classList.contains("rfx")){r.classList.remove("rfx");if(fs){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(x){}}rotUn();return}
