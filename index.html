@@ -1264,7 +1264,7 @@ p.verse.vhl {
 .reel .rot {
   position: absolute;
   right: 56px;
-  bottom: 47px;
+  bottom: 43px;
   z-index: 2;
   display: flex;
   align-items: center;
@@ -1286,6 +1286,14 @@ p.verse.vhl {
   width: 24px;
   height: 24px;
   display: block;
+}
+
+/* ملء الشاشة الأفقي: مشغل يوتيوب بيرفع أيقونة المشاركة، فالزر يتبعها */
+
+.reel:fullscreen .rot,
+.reel:-webkit-full-screen .rot,
+.reel.rfx .rot {
+  bottom: 72px;
 }
 
 /* ====== بطاقات الوسائط (.mdc .mdi .mdt .mdp) ====== */
