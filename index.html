@@ -1259,6 +1259,35 @@ p.verse.vhl {
   justify-content: center;
 }
 
+/* ====== زر ملء الشاشة: أيقونة فقط، شمال أيقونة المشاركة ====== */
+
+.reel .rot {
+  position: absolute;
+  right: 56px;
+  bottom: 47px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: #fff;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,.6));
+}
+.reel .rot svg {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+
 /* ====== بطاقات الوسائط (.mdc .mdi .mdt .mdp) ====== */
 
 .mdc {
@@ -4723,7 +4752,7 @@ document.addEventListener("load",function(e){var f=e.target;if(!f||f.tagName!=="
 RENDER_HOOKS.push({name:"reels",post:function(){rObs();rlTog()}});
 var RIC={rot:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'};
 
-function rotBtns(){document.querySelectorAll(".reel .ra").forEach(function(a){if(a.querySelector("[data-rot]"))return;var b=document.createElement("button");b.className="btn";b.setAttribute("data-rot","1");b.setAttribute("aria-label","fullscreen");b.dataset.ic="1";b.innerHTML=RIC.rot;a.appendChild(b)})}
+function rotBtns(){document.querySelectorAll(".reel").forEach(function(r){if(r.querySelector(":scope > [data-rot]"))return;var b=document.createElement("button");b.className="rot";b.type="button";b.setAttribute("data-rot","1");b.setAttribute("aria-label","fullscreen");b.innerHTML=RIC.rot;r.appendChild(b)})}
 function rotUn(){try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-rot]");if(!b)return;e.stopPropagation();e.preventDefault();var r=b.closest(".reel"),fs=document.fullscreenElement||document.webkitFullscreenElement;
 if(fs||r.classList.contains("rfx")){r.classList.remove("rfx");if(fs){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(x){}}rotUn();return}
