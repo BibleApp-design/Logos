@@ -36,6 +36,7 @@
   --surface: #F9F3E4;
   --ink: #2B1B15;
   --ink-muted: #6E5A4A;
+  --read-ink: #000;   /* لون نص القراءة (الكتاب المقدس والأجبية): أسود علشان العين */
   --accent: #8C2331;
   --line: #D3C2A3;
   --bar: #3B1219;
@@ -589,14 +590,14 @@ html[dir="ltr"] span>button.btn[data-a="chh"] {
   border-width: 1.5px;
 }
 
-/* الوضع العادي: خط أسود واضح */
+/* نص القراءة: أسود واضح (--read-ink) */
 .verse {
-  color: #000;
+  color: var(--read-ink);
   font-weight: 700;
 }
 .verse.en,
 .vb .verse.en {
-  color: #000;
+  color: var(--read-ink);
   font-weight: 400;
   -webkit-text-stroke: .2px currentColor;
 }
@@ -1942,6 +1943,7 @@ html[dir="ltr"] span>button.btn[data-a="agx"] {
   --bg: #000;
   --surface: #0d0d0d;
   --ink: #f2f2f2;
+  --read-ink: var(--ink);
   --ink-muted: #9a9a9a;
   --line: #262626;
   --alt-ink: var(--ink);      /* لون نص أزرار الرجوع/اللغة على الأسود */
@@ -2474,7 +2476,6 @@ html body .card, html body .card:nth-of-type(even) {
 }
 @keyframes lgIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 html body .card b, html body .po { color: var(--ink); }
-html body .verse, html body .verse.en, html body .vb .verse.en { color: var(--ink); }
 html body .muted, html body .note { color: var(--ink-muted); }
 .note { border-inline-start: 3px solid var(--gold); background: rgba(228,204,150,.18); border-radius: 0 10px 10px 0; }
 html[dir="rtl"] .note:not(.annc) { border-radius: 10px 0 0 10px; } /* مستطيل الإعلان (.annc) له نصف قطره الخاص في الاتجاهين */
