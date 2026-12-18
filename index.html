@@ -1145,8 +1145,20 @@ p.verse.vhl {
 
 .annc {
   position: relative;
+  padding-top: 14px;
+  padding-bottom: 14px;
   padding-left: 128px;
   min-height: 108px;
+  line-height: 1.45;
+}
+/* بطاقة الحالة الفارغة (مثل: اقرأ معانا في الكتاب المقدس) */
+.card.empty {
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+.card.empty .muted {
+  margin: 0;
+  line-height: 1.45;
 }
 .alc {
   position: absolute;
@@ -3178,7 +3190,7 @@ function homeHead(){
 function homeBody(){
  var all=VP.filter(function(p){return Date.now()-(p.ts||0)<864e5}).map(function(p){return{v:p,ts:p.ts}}).sort(function(a,b){return b.ts-a.ts}),h="";
  var _cut=Date.now()-1728e5,_fr=all.filter(function(x){return x.ts>=_cut});if(_fr.length<30)_fr=all.slice(0,30);var _tot=Math.min(_fr.length,150),_sh=Math.min(HMX,_tot);all=_fr.slice(0,_sh);
- if(!all.length)h+='<div class="card"><p class="muted" style="margin:0">'+L("اقرأ معانا في الكتاب المقدس <svg viewBox='0 0 12 16' width='.8em' height='1.1em' aria-hidden='true' style='vertical-align:-.17em;margin-inline-start:.3em;fill:currentColor'><path d='M4.8 0h2.4v4.6H12v2.6H7.2V16H4.8V7.2H0V4.6h4.8z'/></svg>","Read with us in the Holy Bible <svg viewBox='0 0 12 16' width='.8em' height='1.1em' aria-hidden='true' style='vertical-align:-.17em;margin-inline-start:.3em;fill:currentColor'><path d='M4.8 0h2.4v4.6H12v2.6H7.2V16H4.8V7.2H0V4.6h4.8z'/></svg>")+'</p></div>';
+ if(!all.length)h+='<div class="card empty"><p class="muted">'+L("اقرأ معانا في الكتاب المقدس <svg viewBox='0 0 12 16' width='.8em' height='1.1em' aria-hidden='true' style='vertical-align:-.17em;margin-inline-start:.3em;fill:currentColor'><path d='M4.8 0h2.4v4.6H12v2.6H7.2V16H4.8V7.2H0V4.6h4.8z'/></svg>","Read with us in the Holy Bible <svg viewBox='0 0 12 16' width='.8em' height='1.1em' aria-hidden='true' style='vertical-align:-.17em;margin-inline-start:.3em;fill:currentColor'><path d='M4.8 0h2.4v4.6H12v2.6H7.2V16H4.8V7.2H0V4.6h4.8z'/></svg>")+'</p></div>';
  all.forEach(function(x){h+=vcard(x.v)});if(_sh<_tot)h+='<div class="row" style="margin:0 0 10px"><button class="btn alt" data-a="hm_m">'+L("عرض المزيد","Show more")+' ('+(_tot-_sh)+')</button></div>';
  return h}
 function postsHTML(){return window.grHome?window.grHome():homeHead()+homeBody()}
